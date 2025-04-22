@@ -11,28 +11,28 @@
 // Import Routes
 
 import { Route as rootRoute } from "./../routes/__root"
-import { Route as TradeImport } from "./../routes/trade"
-import { Route as SendImport } from "./../routes/send"
-import { Route as NftImport } from "./../routes/nft"
+import { Route as TradeTokenImport } from "./../routes/trade-token"
+import { Route as SendTokenImport } from "./../routes/send-token"
+import { Route as NftCollectionImport } from "./../routes/nft-collection"
 import { Route as IndexImport } from "./../routes/index"
 
 // Create/Update Routes
 
-const TradeRoute = TradeImport.update({
-  id: "/trade",
-  path: "/trade",
+const TradeTokenRoute = TradeTokenImport.update({
+  id: "/trade-token",
+  path: "/trade-token",
   getParentRoute: () => rootRoute,
 } as any)
 
-const SendRoute = SendImport.update({
-  id: "/send",
-  path: "/send",
+const SendTokenRoute = SendTokenImport.update({
+  id: "/send-token",
+  path: "/send-token",
   getParentRoute: () => rootRoute,
 } as any)
 
-const NftRoute = NftImport.update({
-  id: "/nft",
-  path: "/nft",
+const NftCollectionRoute = NftCollectionImport.update({
+  id: "/nft-collection",
+  path: "/nft-collection",
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -53,25 +53,25 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof IndexImport
       parentRoute: typeof rootRoute
     }
-    "/nft": {
-      id: "/nft"
-      path: "/nft"
-      fullPath: "/nft"
-      preLoaderRoute: typeof NftImport
+    "/nft-collection": {
+      id: "/nft-collection"
+      path: "/nft-collection"
+      fullPath: "/nft-collection"
+      preLoaderRoute: typeof NftCollectionImport
       parentRoute: typeof rootRoute
     }
-    "/send": {
-      id: "/send"
-      path: "/send"
-      fullPath: "/send"
-      preLoaderRoute: typeof SendImport
+    "/send-token": {
+      id: "/send-token"
+      path: "/send-token"
+      fullPath: "/send-token"
+      preLoaderRoute: typeof SendTokenImport
       parentRoute: typeof rootRoute
     }
-    "/trade": {
-      id: "/trade"
-      path: "/trade"
-      fullPath: "/trade"
-      preLoaderRoute: typeof TradeImport
+    "/trade-token": {
+      id: "/trade-token"
+      path: "/trade-token"
+      fullPath: "/trade-token"
+      preLoaderRoute: typeof TradeTokenImport
       parentRoute: typeof rootRoute
     }
   }
@@ -81,47 +81,47 @@ declare module "@tanstack/react-router" {
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
-  "/nft": typeof NftRoute
-  "/send": typeof SendRoute
-  "/trade": typeof TradeRoute
+  "/nft-collection": typeof NftCollectionRoute
+  "/send-token": typeof SendTokenRoute
+  "/trade-token": typeof TradeTokenRoute
 }
 
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
-  "/nft": typeof NftRoute
-  "/send": typeof SendRoute
-  "/trade": typeof TradeRoute
+  "/nft-collection": typeof NftCollectionRoute
+  "/send-token": typeof SendTokenRoute
+  "/trade-token": typeof TradeTokenRoute
 }
 
 export interface FileRoutesById {
   __root__: typeof rootRoute
   "/": typeof IndexRoute
-  "/nft": typeof NftRoute
-  "/send": typeof SendRoute
-  "/trade": typeof TradeRoute
+  "/nft-collection": typeof NftCollectionRoute
+  "/send-token": typeof SendTokenRoute
+  "/trade-token": typeof TradeTokenRoute
 }
 
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: "/" | "/nft" | "/send" | "/trade"
+  fullPaths: "/" | "/nft-collection" | "/send-token" | "/trade-token"
   fileRoutesByTo: FileRoutesByTo
-  to: "/" | "/nft" | "/send" | "/trade"
-  id: "__root__" | "/" | "/nft" | "/send" | "/trade"
+  to: "/" | "/nft-collection" | "/send-token" | "/trade-token"
+  id: "__root__" | "/" | "/nft-collection" | "/send-token" | "/trade-token"
   fileRoutesById: FileRoutesById
 }
 
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  NftRoute: typeof NftRoute
-  SendRoute: typeof SendRoute
-  TradeRoute: typeof TradeRoute
+  NftCollectionRoute: typeof NftCollectionRoute
+  SendTokenRoute: typeof SendTokenRoute
+  TradeTokenRoute: typeof TradeTokenRoute
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  NftRoute: NftRoute,
-  SendRoute: SendRoute,
-  TradeRoute: TradeRoute,
+  NftCollectionRoute: NftCollectionRoute,
+  SendTokenRoute: SendTokenRoute,
+  TradeTokenRoute: TradeTokenRoute,
 }
 
 export const routeTree = rootRoute
@@ -135,22 +135,22 @@ export const routeTree = rootRoute
       "filePath": "__root.tsx",
       "children": [
         "/",
-        "/nft",
-        "/send",
-        "/trade"
+        "/nft-collection",
+        "/send-token",
+        "/trade-token"
       ]
     },
     "/": {
       "filePath": "index.tsx"
     },
-    "/nft": {
-      "filePath": "nft.tsx"
+    "/nft-collection": {
+      "filePath": "nft-collection.tsx"
     },
-    "/send": {
-      "filePath": "send.tsx"
+    "/send-token": {
+      "filePath": "send-token.tsx"
     },
-    "/trade": {
-      "filePath": "trade.tsx"
+    "/trade-token": {
+      "filePath": "trade-token.tsx"
     }
   }
 }

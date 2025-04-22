@@ -4,13 +4,14 @@ import {
   RouterProvider,
   createRouter,
 } from "@tanstack/react-router"
+import PageLoader from "./components/layouts/page-loader"
 import { routeTree } from "./generated/routes.gen"
 
 export const queryClient = new QueryClient()
 
 const router = createRouter({
   routeTree,
-  defaultPendingComponent: () => <div>Loading...</div>,
+  defaultPendingComponent: () => <PageLoader />,
   defaultErrorComponent: ({ error }) => <ErrorComponent error={error} />,
   defaultNotFoundComponent: () => <div>Not Found</div>,
   context: {

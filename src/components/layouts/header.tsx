@@ -10,13 +10,13 @@ export function Header() {
         </Link>
 
         <div className="flex gap-x-10 ">
-          <Link to="/send" className="[&.active]:font-bold">
+          <Link to="/send-token" className="[&.active]:font-bold">
             Send ERC-20
           </Link>
-          <Link to="/trade" className="[&.active]:font-bold">
+          <Link to="/trade-token" className="[&.active]:font-bold">
             Trade ERC-20
           </Link>
-          <Link to="/nft" className="[&.active]:font-bold">
+          <Link to="/nft-collection" className="[&.active]:font-bold">
             NFT Collection
           </Link>
         </div>
