@@ -55,6 +55,10 @@
 						"attributes": ["className"],
 						"functions": ["clsx", "cva", "tw"]
 					}
+				},
+				"useConsistentCurlyBraces": {
+					"level": "warn",
+					"fix": "safe"
 				}
 			}
 		}
