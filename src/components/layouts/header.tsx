@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { ConnectButton } from "@rainbow-me/rainbowkit"
-import logo from "./logo.svg"
+import logo from "@/assets/logo.svg"
 
 export function Header() {
   return (
