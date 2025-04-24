@@ -9,6 +9,7 @@ export function Header() {
         <Link to="/">
           <img src={logo} alt="logo" />
         </Link>
+
         <div className="flex gap-x-10 ">
           <Link to="/send-token" className="[&.active]:font-bold">
             Send ERC-20
