@@ -1,10 +1,16 @@
-import { QueryProvider, RouterProvider } from "./components/providers"
+import {
+  QueryProvider,
+  RouterProvider,
+  Web3Provider,
+} from "./components/providers"
 
 function App() {
   return (
-    <QueryProvider>
-      <RouterProvider />
-    </QueryProvider>
+    <Web3Provider>
+      <QueryProvider>
+        <RouterProvider />
+      </QueryProvider>
+    </Web3Provider>
   )
 }
 

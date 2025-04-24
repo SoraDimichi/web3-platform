@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router"
-import { Button } from "../ui/button"
+import { ConnectButton } from "@rainbow-me/rainbowkit"
+import logo from "./logo.svg"
 
 export function Header() {
   return (
     <header className="container flex h-[100px] w-full items-center gap-x-8 font-heading">
       <div className="flex gap-16">
         <Link to="/">
-          <div>Logo</div>
+          <img src={logo} alt="logo" />
         </Link>
-
         <div className="flex gap-x-10 ">
           <Link to="/send-token" className="[&.active]:font-bold">
             Send ERC-20
@@ -21,8 +21,9 @@ export function Header() {
           </Link>
         </div>
       </div>
-
-      <Button className="ml-auto">Connect Wallet</Button>
+      <div className="ml-auto">
+        <ConnectButton />
+      </div>
     </header>
   )
 }
