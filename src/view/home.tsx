@@ -1,16 +1,34 @@
-import { Button } from "@/components/ui/button"
+import { NftCollection, SendErc20, Stats, TradeErc20 } from "@/components/home/"
+import { Button } from "@/components/ui/"
 
 export function HomeView() {
   return (
-    <section className="fade-in container animate-in font-heading">
-      <div className="my-12 flex flex-col items-center justify-center gap-y-12">
-        <h1 className="text-center font-semibold text-4xl">
-          Web3 platform for everything in crypto
-        </h1>
-        <Button variant="secondary" size="lg">
-          Start using now
-        </Button>
-      </div>
-    </section>
+    <div className="min-h-screen bg-gradient-to-b from-[#010514] to-background">
+      <section className="fade-in container animate-in font-heading">
+        <div className="container my-12 flex flex-col items-center justify-center gap-y-12">
+          <h2 className="font-semibold text-4xl">
+            Web3 platform for everything in crypto
+          </h2>
+          <Button variant="secondary" size="lg">
+            Start using now
+          </Button>
+        </div>
+      </section>
+      <img src="/tokens.png" alt="tokens.png" />
+      <section className="container mx-auto mt-[72px] flex flex-col gap-[48px]">
+        <h3 className="justify-start text-center font-semibold text-3xl text-white">
+          Products
+        </h3>
+        <SendErc20 />
+        <TradeErc20 />
+        <NftCollection />
+      </section>
+      <section className="container mx-auto mt-[72px] flex flex-col gap-[48px]">
+        <h3 className="justify-start text-center font-semibold text-3xl text-white">
+          Statistics
+        </h3>
+        <Stats />
+      </section>
+    </div>
   )
 }
