@@ -1403,6 +1403,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@radix-ui/react-label@npm:^2.1.4":
+  version: 2.1.4
+  resolution: "@radix-ui/react-label@npm:2.1.4"
+  dependencies:
+    "@radix-ui/react-primitive": "npm:2.1.0"
+  peerDependencies:
+    "@types/react": "*"
+    "@types/react-dom": "*"
+    react: ^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc
+    react-dom: ^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+    "@types/react-dom":
+      optional: true
+  checksum: 10c0/700f5907492c16718e8bd8cf7d05fb9b5797f0d6b6a3fe9783d63e1d0e50320263f9107af415ca105b165d4245b6489f965902b53f8cc82288fa19c18f8b23c6
+  languageName: node
+  linkType: hard
+
 "@radix-ui/react-portal@npm:1.1.6":
   version: 1.1.6
   resolution: "@radix-ui/react-portal@npm:1.1.6"
@@ -6033,6 +6052,7 @@ __metadata:
     "@biomejs/biome": "npm:1.9.4"
     "@eslint/js": "npm:^9.22.0"
     "@radix-ui/react-dialog": "npm:^1.1.11"
+    "@radix-ui/react-label": "npm:^2.1.4"
     "@radix-ui/react-slot": "npm:^1.2.0"
     "@rainbow-me/rainbowkit": "npm:^2.2.4"
     "@tailwindcss/vite": "npm:^4.1.4"
