@@ -1,16 +1,19 @@
 import {
   QueryProvider,
+  RainbowKitProvider,
   RouterProvider,
-  Web3Provider,
+  WagmiProvider,
 } from "./components/providers"
 
 function App() {
   return (
-    <Web3Provider>
+    <WagmiProvider>
       <QueryProvider>
-        <RouterProvider />
+        <RainbowKitProvider>
+          <RouterProvider />
+        </RainbowKitProvider>
       </QueryProvider>
-    </Web3Provider>
+    </WagmiProvider>
   )
 }
 

@@ -1,3 +1,4 @@
 export * from "./router-provider"
 export * from "./query-provider"
-export * from "./web3-provider"
+export * from "./rainbow-kit-provider"
+export * from "./wagmi-provider"
