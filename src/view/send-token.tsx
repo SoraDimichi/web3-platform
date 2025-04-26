@@ -13,43 +13,63 @@ import { TriangleAlert } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { readContracts } from "@wagmi/core"
-import { erc20Abi } from "viem"
-import { config } from "./config"
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import config from "@/lib/wagmi-config"
+import { erc20Abi, type Address } from "viem"
+import addressSchema from "@/lib/schema-address"
+import { watchAsset } from "@wagmi/core"
 
-export const addTokenSchema = z
-  .object({
-    address: z
-      .string()
-      .regex(/^0x[a-fA-F0-9]{40}$/, "Invalid Ethereum address"),
-    name: z.string().min(1, "required"),
-    decimal: z.string().min(1, "required"),
-  })
-  .required()
+const getMeta = async (a: string): Promise<any> => {
+  const response = await fetch(
+    `https://api.coingecko.com/api/v3/coins/ethereum/contract/${a}`,
+  )
+  return response.json()
+}
+
+const readContract = async (address: Address) => {
+  const a = { address, abi: erc20Abi }
+  const names = ["name", "symbol", "decimals"]
+
+  return readContracts(config, {
+    contracts: names.map((functionName) => ({ ...a, functionName })),
+  }).then((items) =>
+    Object.fromEntries(
+      items
+        .filter((item) => item.status)
+        .map((item, i) => [names[i], item.result]),
+    ),
+  )
+}
+
+export const addTokenSchema = z.object({ address: addressSchema })
 
 export function SendTokenView() {
   const form = useForm<z.infer<typeof addTokenSchema>>({
-    resolver: zodResolver(addTokenSchema),
-    defaultValues: {
-      address: "",
-      name: "",
-      decimal: "",
-    },
+    resolver: zodResolver(addTokenSchema) as any,
+    defaultValues: { address: undefined },
   })
 
-  function onSubmit(values: z.infer<typeof addTokenSchema>) {
-    // Do something with the form values.
-    // ? This will be type-safe and validated.
-    console.log(values)
+  async function onSubmit({ address }: z.infer<typeof addTokenSchema>) {
+    const { symbol, decimals } = await readContract(address)
+    const image = (await getMeta(address)).image.small
+
+    watchAsset(config, {
+      type: "ERC20",
+      options: {
+        address,
+        symbol: `${symbol}`,
+        decimals: Number(decimals),
+        image,
+      },
+    })
   }
 
   return (
@@ -84,39 +104,36 @@ export function SendTokenView() {
                           {...field}
                         />
                       </FormControl>
-                      <FormDescription>
-                        This is your public display name.
-                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Token name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="TRX" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="decimal"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Token name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="6" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {/* <FormField */}
+                {/*   control={form.control} */}
+                {/*   name="name" */}
+                {/*   render={({ field }) => ( */}
+                {/*     <FormItem> */}
+                {/*       <FormLabel>Token name</FormLabel> */}
+                {/*       <FormControl> */}
+                {/*         <Input placeholder="TRX" {...field} /> */}
+                {/*       </FormControl> */}
+                {/*       <FormMessage /> */}
+                {/*     </FormItem> */}
+                {/*   )} */}
+                {/* /> */}
+                {/* <FormField */}
+                {/*   control={form.control} */}
+                {/*   name="decimal" */}
+                {/*   render={({ field }) => ( */}
+                {/*     <FormItem> */}
+                {/*       <FormLabel>Token name</FormLabel> */}
+                {/*       <FormControl> */}
+                {/*         <Input placeholder="6" {...field} /> */}
+                {/*       </FormControl> */}
+                {/*       <FormMessage /> */}
+                {/*     </FormItem> */}
+                {/*   )} */}
+                {/* /> */}
                 {/* <div className="grid grid-cols-1 items-center gap-4"> */}
                 {/*   <Label htmlFor="address" className="text-right"></Label> */}
                 {/*   <Input */}
