@@ -1,3 +1,5 @@
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Avatar, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -8,12 +10,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { z } from "zod"
-import { CircleCheck, TriangleAlert } from "lucide-react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import { readContracts } from "@wagmi/core"
 import {
   Form,
   FormControl,
@@ -22,18 +18,22 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
-import { Avatar, AvatarImage } from "@/components/ui/avatar"
 import { Input } from "@/components/ui/input"
-import config from "@/lib/wagmi-config"
-import { erc20Abi, type Address } from "viem"
+import { Label } from "@/components/ui/label"
 import addressSchema from "@/lib/schema-address"
+import config from "@/lib/wagmi-config"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { readContracts } from "@wagmi/core"
+import { CircleCheckBig, TriangleAlert } from "lucide-react"
 // import { watchAsset } from "@wagmi/core"
 import { useState } from "react"
-import { Label } from "@/components/ui/label"
+import { useForm } from "react-hook-form"
+import { type Address, erc20Abi } from "viem"
 import { useAccount } from "wagmi"
+import { z } from "zod"
 
 type CoingeckoImage = {
-  image: { small: string; medium: string; large: string; thumbnail: string }
+  image: { small: string; large: string; thumb: string }
 }
 
 const getCoingeckoImage = async (a: string): Promise<CoingeckoImage> => {
@@ -42,9 +42,8 @@ const getCoingeckoImage = async (a: string): Promise<CoingeckoImage> => {
     .catch(() => ({
       image: {
         small: undefined,
-        medium: undefined,
         large: undefined,
-        thumbnail: undefined,
+        thumb: undefined,
       },
     }))
 }
@@ -87,6 +86,7 @@ const DEFAULT = {
 
 export const addTokenSchema = z.object({ address: addressSchema })
 type FormValues = z.infer<typeof addTokenSchema>
+
 export function SendTokenView() {
   const form = useForm({
     resolver: zodResolver(addTokenSchema),
@@ -96,8 +96,9 @@ export function SendTokenView() {
     stage: 0,
     data: DEFAULT,
   })
-
   const { address: addressUser } = useAccount()
+
+  if (!addressUser) return null
 
   async function onSubmit({ address }: FormValues) {
     if (state.stage === 0) {
@@ -112,7 +113,6 @@ export function SendTokenView() {
     }
 
     if (state.stage === 1) {
-      if (!addressUser) return
       const [{ image }, balance] = await Promise.all([
         getCoingeckoImage(address),
         readUserBalance(addressUser, address),
@@ -122,7 +122,7 @@ export function SendTokenView() {
         stage: prev.stage + 1,
         data: {
           ...prev.data,
-          ...(image && { image: image.medium }),
+          ...(image && { image: image.large }),
           ...(balance && { balance }),
         },
       }))
@@ -146,17 +146,20 @@ export function SendTokenView() {
         <DialogTrigger asChild>
           <Button variant="outline">+ Add a custom token</Button>
         </DialogTrigger>
-        <DialogContent className="p-64px sm:h-[540px] sm:w-[540px]">
+        <DialogContent className="p-8 sm:h-[540px] sm:w-[540px]">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <DialogHeader>
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="grid grid-rows-[auto_1fr_auto_auto]"
+            >
+              <DialogHeader className="mb-6">
                 <DialogTitle>
                   {state.stage <= 2
                     ? "Add a custom token"
                     : "Successful import"}
                 </DialogTitle>
               </DialogHeader>
-              <div className="grid gap-4">
+              <div className="flex flex-col gap-4">
                 {state.stage <= 2 ? (
                   <>
                     <Alert>
@@ -168,65 +171,70 @@ export function SendTokenView() {
                       </AlertDescription>
                     </Alert>
                     {state.stage <= 1 && (
-                      <>
-                        <FormField
-                          control={form.control}
-                          name="address"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Token contract address</FormLabel>
-                              <FormControl>
-                                <Input
-                                  placeholder="0x50327C6C5A14dCADE707aBAD2e27EB517DF87ab5"
-                                  {...field}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <div className="grid grid-cols-1 items-center gap-4">
-                          <Label htmlFor="name" className="text-right">
-                            Token name
-                          </Label>
-                          <Input
-                            readOnly
-                            id="name"
-                            value={state.data.name}
-                            className="col-span-3 opacity-50"
-                          />
-                        </div>
-                        <div className="grid grid-cols-1 items-center gap-4">
-                          <Label htmlFor="decimals" className="text-right">
-                            Token decimal
-                          </Label>
-                          <Input
-                            readOnly
-                            id="decimal"
-                            className="col-span-1 opacity-50"
-                            value={state.data.decimals}
-                          />
-                        </div>
-                      </>
+                      <FormField
+                        control={form.control}
+                        name="address"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Token contract address</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="0x50327C6C5A14dCADE707aBAD2e27EB517DF87ab5"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                     )}
                     {state.stage === 2 && (
-                      <>
-                        <Avatar>
-                          <AvatarImage src={state.data.image} />
+                      <div className="grid grid-cols-[min-content_1fr] gap-x-1">
+                        <Avatar className="row-span-2 size-12">
+                          <AvatarImage
+                            src={state.data.image}
+                            className="bg-black"
+                          />
                         </Avatar>
-                        <p>{state.data.name}</p>
-                        <p>{`${state.data.balance.toString()}${state.data.symbol}`}</p>
-                      </>
+                        <p className="col-start-2 text-xl">{state.data.name}</p>
+                        <p className="col-start-2 text-muted-foreground text-sm">{`${state.data.balance.toString()} ${state.data.symbol}`}</p>
+                      </div>
                     )}
                   </>
                 ) : (
-                  <>
-                    <CircleCheck />
+                  <div className="flex h-100 flex-col items-center justify-center gap-6">
+                    <CircleCheckBig className="size-26" />
                     <div>{`${state.data.name} token has been added`}</div>
-                  </>
+                  </div>
                 )}
               </div>
-              <DialogFooter className="flex gap-4">
+              {state.stage <= 1 && (
+                <div className="mb-4 grid grid-cols-4 self-end">
+                  <div className="col-span-4 mb-6 flex flex-col gap-4">
+                    <Label htmlFor="name" className="text-right">
+                      Token name
+                    </Label>
+                    <Input
+                      readOnly
+                      id="name"
+                      value={state.data.name}
+                      className="col-span-3 uppercase opacity-50"
+                    />
+                  </div>
+                  <div className="col-span-1 mb-6 flex flex-col gap-4">
+                    <Label htmlFor="decimals" className="text-right">
+                      Token decimal
+                    </Label>
+                    <Input
+                      readOnly
+                      id="decimal"
+                      className="col-span-1 opacity-50"
+                      value={state.data.decimals}
+                    />
+                  </div>
+                </div>
+              )}
+              <DialogFooter className="flex gap-4 self-end">
                 {state.stage >= 1 && state.stage <= 2 && (
                   <Button onClick={back} type="button" className="flex-1">
                     Back
@@ -237,7 +245,7 @@ export function SendTokenView() {
                     Next
                   </Button>
                 ) : (
-                  <DialogClose asChild>
+                  <DialogClose asChild className="flex-1">
                     <Button
                       onClick={() => setState({ stage: 0, data: DEFAULT })}
                       type="button"
