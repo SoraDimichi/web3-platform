@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -9,7 +10,7 @@ import {
 } from "@/components/ui/dialog"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { z } from "zod"
-import { TriangleAlert } from "lucide-react"
+import { CircleCheck, TriangleAlert } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { readContracts } from "@wagmi/core"
@@ -21,7 +22,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarImage } from "@/components/ui/avatar"
 import { Input } from "@/components/ui/input"
 import config from "@/lib/wagmi-config"
 import { erc20Abi, type Address } from "viem"
@@ -145,11 +146,15 @@ export function SendTokenView() {
         <DialogTrigger asChild>
           <Button variant="outline">+ Add a custom token</Button>
         </DialogTrigger>
-        <DialogContent className="p-64px sm:max-w-[640px]">
+        <DialogContent className="p-64px sm:h-[540px] sm:w-[540px]">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <DialogHeader>
-                <DialogTitle>Add a custom token</DialogTitle>
+                <DialogTitle>
+                  {state.stage <= 2
+                    ? "Add a custom token"
+                    : "Successful import"}
+                </DialogTitle>
               </DialogHeader>
               <div className="grid gap-4">
                 {state.stage <= 2 ? (
@@ -215,18 +220,32 @@ export function SendTokenView() {
                     )}
                   </>
                 ) : (
-                  <div>you have finished</div>
+                  <>
+                    <CircleCheck />
+                    <div>{`${state.data.name} token has been added`}</div>
+                  </>
                 )}
               </div>
               <DialogFooter className="flex gap-4">
-                {state.stage !== 0 && (
+                {state.stage >= 1 && state.stage <= 2 && (
                   <Button onClick={back} type="button" className="flex-1">
                     Back
                   </Button>
                 )}
-                <Button type="submit" className="flex-1">
-                  Next
-                </Button>
+                {state.stage <= 2 ? (
+                  <Button type="submit" className="flex-1">
+                    Next
+                  </Button>
+                ) : (
+                  <DialogClose asChild>
+                    <Button
+                      onClick={() => setState({ stage: 0, data: DEFAULT })}
+                      type="button"
+                    >
+                      Okay
+                    </Button>
+                  </DialogClose>
+                )}
               </DialogFooter>
             </form>
           </Form>
