@@ -3,6 +3,6 @@ import { z } from "zod"
 
 const addressSchema = z
   .string()
-  .refine((value: string) => isAddress(value), "Invalid address")
+  .refine((value: string) => isAddress(value), { message: "Invalid address" })
 
 export default addressSchema
