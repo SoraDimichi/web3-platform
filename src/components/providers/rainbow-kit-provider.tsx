@@ -1,5 +1,5 @@
-import type { ReactNode } from "react"
 import { RainbowKitProvider as RKP, darkTheme } from "@rainbow-me/rainbowkit"
+import type { ReactNode } from "react"
 
 interface Web3ProviderProps {
   children: ReactNode

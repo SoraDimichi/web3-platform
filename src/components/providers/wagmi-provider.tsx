@@ -1,6 +1,6 @@
+import config from "@/lib/wagmi-config"
 import type { ReactNode } from "react"
 import { WagmiProvider as WP } from "wagmi"
-import config from "@/lib/wagmi-config"
 
 interface Web3ProviderProps {
   children: ReactNode
