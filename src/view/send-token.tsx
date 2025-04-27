@@ -21,56 +21,123 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Input } from "@/components/ui/input"
 import config from "@/lib/wagmi-config"
 import { erc20Abi, type Address } from "viem"
 import addressSchema from "@/lib/schema-address"
-import { watchAsset } from "@wagmi/core"
+// import { watchAsset } from "@wagmi/core"
+import { useState } from "react"
+import { Label } from "@/components/ui/label"
+import { useAccount } from "wagmi"
 
-const getMeta = async (a: string): Promise<any> => {
-  const response = await fetch(
-    `https://api.coingecko.com/api/v3/coins/ethereum/contract/${a}`,
-  )
-  return response.json()
+type CoingeckoImage = {
+  image: { small: string; medium: string; large: string; thumbnail: string }
 }
 
-const readContract = async (address: Address) => {
-  const a = { address, abi: erc20Abi }
-  const names = ["name", "symbol", "decimals"]
+const getCoingeckoImage = async (a: string): Promise<CoingeckoImage> => {
+  return fetch(`https://api.coingecko.com/api/v3/coins/ethereum/contract/${a}`)
+    .then((res) => res.json())
+    .catch(() => ({
+      image: {
+        small: undefined,
+        medium: undefined,
+        large: undefined,
+        thumbnail: undefined,
+      },
+    }))
+}
 
-  return readContracts(config, {
-    contracts: names.map((functionName) => ({ ...a, functionName })),
-  }).then((items) =>
-    Object.fromEntries(
-      items
-        .filter((item) => item.status)
-        .map((item, i) => [names[i], item.result]),
-    ),
-  )
+const readTokenContract = async (address: Address) => {
+  const a = { address, abi: erc20Abi }
+  const names = ["symbol", "decimals", "name"]
+  const contracts = names.map((functionName) => ({ ...a, functionName }))
+  return readContracts(config, { contracts }).then((items) => {
+    for (const item of items) {
+      if (item.status === "failure") {
+        throw Error("not enough data to add token")
+      }
+    }
+    return Object.fromEntries(
+      items.map((item, i) => [names[i], item.result]),
+    ) as { symbol: string; decimals: number; name: string }
+  })
+}
+const readUserBalance = async (addressUser: Address, addressToken: Address) =>
+  readContracts(config, {
+    contracts: [
+      {
+        address: addressToken,
+        abi: erc20Abi,
+        functionName: "balanceOf",
+        args: [addressUser],
+      },
+    ],
+  }).then(([{ result }]) => result)
+
+const DEFAULT = {
+  address: "0x0000000000000000000000000000000000000000",
+  name: "0x0000000000000000000000000000000000000000",
+  symbol: "UNKNWN",
+  decimals: 18,
+  image: "/bitmap.png",
+  balance: BigInt(0),
 }
 
 export const addTokenSchema = z.object({ address: addressSchema })
-
+type FormValues = z.infer<typeof addTokenSchema>
 export function SendTokenView() {
-  const form = useForm<z.infer<typeof addTokenSchema>>({
-    resolver: zodResolver(addTokenSchema) as any,
-    defaultValues: { address: undefined },
+  const form = useForm({
+    resolver: zodResolver(addTokenSchema),
+    defaultValues: { address: "" },
+  })
+  const [state, setState] = useState({
+    stage: 0,
+    data: DEFAULT,
   })
 
-  async function onSubmit({ address }: z.infer<typeof addTokenSchema>) {
-    const { symbol, decimals } = await readContract(address)
-    const image = (await getMeta(address)).image.small
+  const { address: addressUser } = useAccount()
 
-    watchAsset(config, {
-      type: "ERC20",
-      options: {
-        address,
-        symbol: `${symbol}`,
-        decimals: Number(decimals),
-        image,
-      },
-    })
+  async function onSubmit({ address }: FormValues) {
+    if (state.stage === 0) {
+      const { symbol, decimals, name } = await readTokenContract(address)
+
+      return setState((prev) => {
+        return {
+          stage: prev.stage + 1,
+          data: { ...prev.data, address, symbol, decimals, name },
+        }
+      })
+    }
+
+    if (state.stage === 1) {
+      if (!addressUser) return
+      const [{ image }, balance] = await Promise.all([
+        getCoingeckoImage(address),
+        readUserBalance(addressUser, address),
+      ])
+
+      return setState((prev) => ({
+        stage: prev.stage + 1,
+        data: {
+          ...prev.data,
+          ...(image && { image: image.medium }),
+          ...(balance && { balance }),
+        },
+      }))
+    }
+
+    return setState((prev) => ({ ...prev, stage: prev.stage + 1 }))
   }
+
+  const back = () =>
+    setState((prev) => {
+      if (prev.stage === 1) {
+        return { stage: 0, data: DEFAULT }
+      }
+
+      return { ...prev, stage: prev.stage - 1 }
+    })
 
   return (
     <section className="container">
@@ -84,73 +151,82 @@ export function SendTokenView() {
               <DialogHeader>
                 <DialogTitle>Add a custom token</DialogTitle>
               </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <Alert>
-                  <TriangleAlert className="h-4 w-4" />
-                  <AlertDescription>
-                    Anyone can create a token, including creating fake versions
-                    of existing tokens. Be aware of scams and security risks
-                  </AlertDescription>
-                </Alert>
-                <FormField
-                  control={form.control}
-                  name="address"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Token contract address</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="0x50327C6C5A14dCADE707aBAD2e27EB517DF87ab5"
-                          {...field}
+              <div className="grid gap-4">
+                {state.stage <= 2 ? (
+                  <>
+                    <Alert>
+                      <TriangleAlert className="h-4 w-4" />
+                      <AlertDescription>
+                        Anyone can create a token, including creating fake
+                        versions of existing tokens. Be aware of scams and
+                        security risks
+                      </AlertDescription>
+                    </Alert>
+                    {state.stage <= 1 && (
+                      <>
+                        <FormField
+                          control={form.control}
+                          name="address"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Token contract address</FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="0x50327C6C5A14dCADE707aBAD2e27EB517DF87ab5"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
                         />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                {/* <FormField */}
-                {/*   control={form.control} */}
-                {/*   name="name" */}
-                {/*   render={({ field }) => ( */}
-                {/*     <FormItem> */}
-                {/*       <FormLabel>Token name</FormLabel> */}
-                {/*       <FormControl> */}
-                {/*         <Input placeholder="TRX" {...field} /> */}
-                {/*       </FormControl> */}
-                {/*       <FormMessage /> */}
-                {/*     </FormItem> */}
-                {/*   )} */}
-                {/* /> */}
-                {/* <FormField */}
-                {/*   control={form.control} */}
-                {/*   name="decimal" */}
-                {/*   render={({ field }) => ( */}
-                {/*     <FormItem> */}
-                {/*       <FormLabel>Token name</FormLabel> */}
-                {/*       <FormControl> */}
-                {/*         <Input placeholder="6" {...field} /> */}
-                {/*       </FormControl> */}
-                {/*       <FormMessage /> */}
-                {/*     </FormItem> */}
-                {/*   )} */}
-                {/* /> */}
-                {/* <div className="grid grid-cols-1 items-center gap-4"> */}
-                {/*   <Label htmlFor="address" className="text-right"></Label> */}
-                {/*   <Input */}
-                {/*     id="address" */}
-                {/*     value="0x50327C6C5A14dCADE707aBAD2e27EB517DF87ab5" */}
-                {/*     className="col-span-3" */}
-                {/*   /> */}
-                {/* </div> */}
-                {/* <div className="grid grid-cols-1 items-center gap-4"> */}
-                {/*   <Label htmlFor="username" className="text-right"> */}
-                {/*     Token name */}
-                {/*   </Label> */}
-                {/*   <Input id="username" value="TRX" className="col-span-3" /> */}
-                {/* </div> */}
+                        <div className="grid grid-cols-1 items-center gap-4">
+                          <Label htmlFor="name" className="text-right">
+                            Token name
+                          </Label>
+                          <Input
+                            readOnly
+                            id="name"
+                            value={state.data.name}
+                            className="col-span-3 opacity-50"
+                          />
+                        </div>
+                        <div className="grid grid-cols-1 items-center gap-4">
+                          <Label htmlFor="decimals" className="text-right">
+                            Token decimal
+                          </Label>
+                          <Input
+                            readOnly
+                            id="decimal"
+                            className="col-span-1 opacity-50"
+                            value={state.data.decimals}
+                          />
+                        </div>
+                      </>
+                    )}
+                    {state.stage === 2 && (
+                      <>
+                        <Avatar>
+                          <AvatarImage src={state.data.image} />
+                        </Avatar>
+                        <p>{state.data.name}</p>
+                        <p>{`${state.data.balance.toString()}${state.data.symbol}`}</p>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <div>you have finished</div>
+                )}
               </div>
-              <DialogFooter>
-                <Button type="submit">Submit</Button>
+              <DialogFooter className="flex gap-4">
+                {state.stage !== 0 && (
+                  <Button onClick={back} type="button" className="flex-1">
+                    Back
+                  </Button>
+                )}
+                <Button type="submit" className="flex-1">
+                  Next
+                </Button>
               </DialogFooter>
             </form>
           </Form>
