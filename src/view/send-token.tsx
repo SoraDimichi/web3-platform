@@ -48,32 +48,46 @@ const getCoingeckoImage = async (a: string): Promise<CoingeckoImage> => {
     }))
 }
 
-const readTokenContract = async (address: Address) => {
+const readForFirstStage = async (address: Address) => {
   const a = { address, abi: erc20Abi }
-  const names = ["symbol", "decimals", "name"]
+  const names = ["decimals", "name"]
   const contracts = names.map((functionName) => ({ ...a, functionName }))
   return readContracts(config, { contracts }).then((items) => {
     for (const item of items) {
-      if (item.status === "failure") {
-        throw Error("not enough data to add token")
-      }
+      if (item.error) throw item.error
     }
     return Object.fromEntries(
       items.map((item, i) => [names[i], item.result]),
-    ) as { symbol: string; decimals: number; name: string }
+    ) as { decimals: number; name: string }
   })
 }
-const readUserBalance = async (addressUser: Address, addressToken: Address) =>
-  readContracts(config, {
-    contracts: [
-      {
-        address: addressToken,
-        abi: erc20Abi,
-        functionName: "balanceOf",
-        args: [addressUser],
-      },
-    ],
-  }).then(([{ result }]) => result)
+
+const readForSecondStage = async (
+  addressToken: Address,
+  addressUser: Address,
+) => {
+  const contracts = [
+    {
+      address: addressToken,
+      abi: erc20Abi,
+      functionName: "balanceOf",
+      args: [addressUser],
+    },
+    {
+      address: addressToken,
+      abi: erc20Abi,
+      functionName: "symbol",
+    },
+  ]
+  return readContracts(config, { contracts }).then((items) => {
+    for (const item of items) {
+      if (item.error) throw item.error
+    }
+    return Object.fromEntries(
+      items.map((item, i) => [contracts[i].functionName, item.result]),
+    ) as { symbol: string; balanceOf: bigint }
+  })
+}
 
 const DEFAULT = {
   address: "0x0000000000000000000000000000000000000000",
@@ -81,7 +95,7 @@ const DEFAULT = {
   symbol: "UNKNWN",
   decimals: 18,
   image: "/bitmap.png",
-  balance: BigInt(0),
+  balanceOf: BigInt(0),
 }
 
 export const addTokenSchema = z.object({ address: addressSchema })
@@ -92,40 +106,48 @@ export function SendTokenView() {
     resolver: zodResolver(addTokenSchema),
     defaultValues: { address: "" },
   })
-  const [state, setState] = useState({
-    stage: 0,
-    data: DEFAULT,
-  })
+  const [state, setState] = useState({ stage: 0, data: DEFAULT })
   const { address: addressUser } = useAccount()
 
   if (!addressUser) return null
 
   async function onSubmit({ address }: FormValues) {
-    if (state.stage === 0) {
-      const { symbol, decimals, name } = await readTokenContract(address)
+    try {
+      if (state.stage === 0) {
+        const { decimals, name } = await readForFirstStage(address)
 
-      return setState((prev) => {
-        return {
+        return setState((prev) => {
+          return {
+            stage: prev.stage + 1,
+            data: { ...prev.data, address, decimals, name },
+          }
+        })
+      }
+
+      if (state.stage === 1) {
+        if (!addressUser) throw Error("no user address provided")
+
+        const [{ image }, { balanceOf, symbol }] = await Promise.all([
+          getCoingeckoImage(address),
+          readForSecondStage(address, addressUser),
+        ])
+        return setState((prev) => ({
           stage: prev.stage + 1,
-          data: { ...prev.data, address, symbol, decimals, name },
-        }
+          data: {
+            ...prev.data,
+            balanceOf,
+            symbol,
+            ...(image && { image: image.large }),
+          },
+        }))
+      }
+    } catch (e: unknown) {
+      console.error(e)
+      const message = e instanceof Error ? e.name : String(e)
+      return form.setError("address", {
+        type: "custom",
+        message,
       })
-    }
-
-    if (state.stage === 1) {
-      const [{ image }, balance] = await Promise.all([
-        getCoingeckoImage(address),
-        readUserBalance(addressUser, address),
-      ])
-
-      return setState((prev) => ({
-        stage: prev.stage + 1,
-        data: {
-          ...prev.data,
-          ...(image && { image: image.large }),
-          ...(balance && { balance }),
-        },
-      }))
     }
 
     return setState((prev) => ({ ...prev, stage: prev.stage + 1 }))
@@ -143,10 +165,20 @@ export function SendTokenView() {
   return (
     <section className="container">
       <Dialog>
-        <DialogTrigger asChild>
-          <Button variant="outline">+ Add a custom token</Button>
+        <DialogTrigger
+          onClick={() => {
+            if (state.stage === 3) {
+              form.reset()
+              setState({ stage: 0, data: DEFAULT })
+            }
+          }}
+          asChild
+        >
+          <Button variant="ghost" size="sm">
+            + Add a custom token
+          </Button>
         </DialogTrigger>
-        <DialogContent className="p-8 sm:h-[540px] sm:w-[540px]">
+        <DialogContent className=" size-[540px] p-8">
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
@@ -181,6 +213,7 @@ export function SendTokenView() {
                               <Input
                                 placeholder="0x50327C6C5A14dCADE707aBAD2e27EB517DF87ab5"
                                 {...field}
+                                readOnly={state.stage >= 1}
                               />
                             </FormControl>
                             <FormMessage />
@@ -196,15 +229,20 @@ export function SendTokenView() {
                             className="bg-black"
                           />
                         </Avatar>
-                        <p className="col-start-2 text-xl">{state.data.name}</p>
-                        <p className="col-start-2 text-muted-foreground text-sm">{`${state.data.balance.toString()} ${state.data.symbol}`}</p>
+                        <p className="col-start-2 text-xl uppercase">
+                          {state.data.name}
+                        </p>
+                        <p className="col-start-2 text-muted-foreground text-sm">{`${state.data.balanceOf.toString()} ${state.data.symbol}`}</p>
                       </div>
                     )}
                   </>
                 ) : (
                   <div className="flex h-100 flex-col items-center justify-center gap-6">
-                    <CircleCheckBig className="size-26" />
-                    <div>{`${state.data.name} token has been added`}</div>
+                    <CircleCheckBig className="size-22" />
+                    <p>
+                      <span className="uppercase">{state.data.name}</span> token
+                      has been added
+                    </p>
                   </div>
                 )}
               </div>
@@ -236,12 +274,21 @@ export function SendTokenView() {
               )}
               <DialogFooter className="flex gap-4 self-end">
                 {state.stage >= 1 && state.stage <= 2 && (
-                  <Button onClick={back} type="button" className="flex-1">
+                  <Button
+                    onClick={back}
+                    disabled={form.formState.isSubmitting}
+                    type="button"
+                    className="flex-1"
+                  >
                     Back
                   </Button>
                 )}
                 {state.stage <= 2 ? (
-                  <Button type="submit" className="flex-1">
+                  <Button
+                    disabled={form.formState.isSubmitting}
+                    type="submit"
+                    className="flex-1"
+                  >
                     Next
                   </Button>
                 ) : (
