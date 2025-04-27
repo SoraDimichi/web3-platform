@@ -246,12 +246,7 @@ export function SendTokenView() {
                   </Button>
                 ) : (
                   <DialogClose asChild className="flex-1">
-                    <Button
-                      onClick={() => setState({ stage: 0, data: DEFAULT })}
-                      type="button"
-                    >
-                      Okay
-                    </Button>
+                    <Button type="button">Okay</Button>
                   </DialogClose>
                 )}
               </DialogFooter>
