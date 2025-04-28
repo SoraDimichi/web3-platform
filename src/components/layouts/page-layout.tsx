@@ -1,0 +1,11 @@
+import type { ReactNode } from "react"
+import { Header } from "./header"
+
+export function PageLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex h-screen flex-col">
+      <Header />
+      <main className="flex flex-1 flex-col">{children}</main>
+    </div>
+  )
+}
