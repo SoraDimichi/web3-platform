@@ -1,2 +1,2 @@
-export * from "./FeatureCard"
-export * from "./Stats.tsx"
+export * from "./feature-card"
+export * from "./stats.tsx"

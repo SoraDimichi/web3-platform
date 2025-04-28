@@ -14,7 +14,7 @@ export function HomeView() {
           </Button>
         </div>
       </section>
-      <img src="/tokens.png" alt="tokens.png" />
+      <img className="mx-auto" src="/tokens.png" alt="tokens.png" />
       <section className="container mx-auto mt-[72px] flex flex-col gap-[48px]">
         <h3 className="justify-start text-center font-semibold text-3xl text-white">
           Products

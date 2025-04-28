@@ -1,9 +1,9 @@
-import { FeatureCard } from "./FeatureCard"
+import { FeatureCard } from "./feature-card.tsx"
 
-export const NftCollection = () => {
+export const TradeErc20 = () => {
   return (
     <FeatureCard
-      title="Nft collection"
+      title="Trade ERC-20"
       description={
         <>
           Token exchange made simple and secure!
@@ -15,8 +15,12 @@ export const NftCollection = () => {
           complete. Trade tokens with minimal fees and full transparency!
         </>
       }
-      imageSrc="/nft.png"
-      backgroundClassName="bg-[#2D4BC1]"
+      titleClassName="text-black"
+      descriptionClassName="text-black"
+      imageSrc="/newoffer.png"
+      imagePosition="right"
+      imgClassName="w-[576px] self-center"
+      backgroundClassName="bg-[#FFD66C]"
     />
   )
 }

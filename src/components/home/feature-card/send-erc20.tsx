@@ -1,4 +1,4 @@
-import { FeatureCard } from "./FeatureCard"
+import { FeatureCard } from "./feature-card.tsx"
 
 export const SendErc20 = () => {
   return (
