@@ -1,8 +1,9 @@
 import type { Token } from "@/types/Token"
 import useLocalStorage from "use-local-storage"
+import type { Address } from "viem"
 
 type TokenData = Omit<Token, "address">
-type Tokens = Record<string, TokenData>
+export type Tokens = Record<Address, TokenData>
 
 function useLocalTokens() {
   const [tokens, setTokens] = useLocalStorage<Tokens>("tokens", {})
@@ -10,15 +11,15 @@ function useLocalTokens() {
   const addToken = ({ address, ...rest }: Token) =>
     setTokens((prev) => ({ ...prev, ...{ [address]: rest } }))
 
-  const removeToken = (symbol: string) => {
+  const removeToken = (address: Address) => {
     setTokens((prev) => {
-      if (!(prev && symbol in prev)) return
-      const { [symbol]: _, ...rest } = prev
+      if (!(prev && address in prev)) return
+      const { [address]: _, ...rest } = prev
       return rest
     })
   }
 
-  return { tokens, addToken, removeToken }
+  return [tokens, addToken, removeToken] as const
 }
 
 export default useLocalTokens
