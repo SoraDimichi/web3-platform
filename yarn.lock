@@ -6147,6 +6147,7 @@ __metadata:
     tw-animate-css: "npm:^1.2.8"
     typescript: "npm:~5.7.2"
     typescript-eslint: "npm:^8.26.1"
+    use-local-storage: "npm:^3.0.0"
     viem: "npm:2.x"
     vite: "npm:^6.3.1"
     wagmi: "npm:^2.14.16"
@@ -6794,6 +6795,15 @@ __metadata:
     "@types/react":
       optional: true
   checksum: 10c0/f887488c6e6075cdad4962979da1714b217bcb1ee009a9e57ce9a844bcfc4c3a99e93983dfc2e5af9e0913824d24e730090ff255e902c516dcb58d2d3837e01c
+  languageName: node
+  linkType: hard
+
+"use-local-storage@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "use-local-storage@npm:3.0.0"
+  peerDependencies:
+    react: ">=16.8.1"
+  checksum: 10c0/57b4a29600edb428aed6b84f40f6abe5675b4828acc46cd19c734e90684eea110a3a2ba3cf75cb23beca13ddfacee7b972fbc1c3262eb3581d3c21c7246dce68
   languageName: node
   linkType: hard
 

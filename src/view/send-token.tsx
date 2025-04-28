@@ -20,12 +20,13 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import useLocalTokens from "@/hooks/useLocalTokens"
 import addressSchema from "@/lib/schema-address"
 import config from "@/lib/wagmi-config"
+import type { Token } from "@/types/Token"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { readContracts } from "@wagmi/core"
 import { CircleCheckBig, TriangleAlert } from "lucide-react"
-// import { watchAsset } from "@wagmi/core"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { type Address, erc20Abi } from "viem"
@@ -89,7 +90,7 @@ const readForSecondStage = async (
   })
 }
 
-const DEFAULT = {
+const DEFAULT: Token & { balanceOf: bigint } = {
   address: "0x0000000000000000000000000000000000000000",
   name: "0x0000000000000000000000000000000000000000",
   symbol: "UNKNWN",
@@ -101,7 +102,10 @@ const DEFAULT = {
 export const addTokenSchema = z.object({ address: addressSchema })
 type FormValues = z.infer<typeof addTokenSchema>
 
-export function SendTokenView() {
+type SendTokenViewP = (t: Token) => void
+export function SendTokenView({
+  setActive = () => {},
+}: { setActive: SendTokenViewP }) {
   const form = useForm({
     resolver: zodResolver(addTokenSchema),
     defaultValues: { address: "" },
@@ -109,11 +113,15 @@ export function SendTokenView() {
   const [state, setState] = useState({ stage: 0, data: DEFAULT })
   const { address: addressUser } = useAccount()
 
+  const { tokens, addToken } = useLocalTokens()
+
   if (!addressUser) return null
 
   async function onSubmit({ address }: FormValues) {
     try {
       if (state.stage === 0) {
+        if (tokens?.[address]) throw Error("Token already in your list")
+
         const { decimals, name } = await readForFirstStage(address)
 
         return setState((prev) => {
@@ -125,7 +133,7 @@ export function SendTokenView() {
       }
 
       if (state.stage === 1) {
-        if (!addressUser) throw Error("no user address provided")
+        if (!addressUser) throw Error("No user address provided")
 
         const [{ image }, { balanceOf, symbol }] = await Promise.all([
           getCoingeckoImage(address),
@@ -143,11 +151,23 @@ export function SendTokenView() {
       }
     } catch (e: unknown) {
       console.error(e)
-      const message = e instanceof Error ? e.name : String(e)
+      const message =
+        e instanceof Error
+          ? e.message.length < 40
+            ? e.message
+            : e.name
+          : String(e)
+
       return form.setError("address", {
         type: "custom",
         message,
       })
+    }
+
+    if (state.stage === 2) {
+      const { balanceOf: _, ...token } = state.data
+      setActive(token)
+      addToken(token)
     }
 
     return setState((prev) => ({ ...prev, stage: prev.stage + 1 }))
