@@ -1,10 +1,19 @@
-import { QueryProvider, RouterProvider } from "./components/providers"
+import {
+  QueryProvider,
+  RainbowKitProvider,
+  RouterProvider,
+  WagmiProvider,
+} from "./components/providers"
 
 function App() {
   return (
-    <QueryProvider>
-      <RouterProvider />
-    </QueryProvider>
+    <WagmiProvider>
+      <QueryProvider>
+        <RainbowKitProvider>
+          <RouterProvider />
+        </RainbowKitProvider>
+      </QueryProvider>
+    </WagmiProvider>
   )
 }
 
