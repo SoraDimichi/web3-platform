@@ -1,6 +1,6 @@
 import { FeatureCard } from "./feature-card.tsx"
 
-export const TradeErc20 = () => {
+export function TradeErc20() {
   return (
     <FeatureCard
       title="Trade ERC-20"

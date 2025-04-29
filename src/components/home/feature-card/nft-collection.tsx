@@ -1,6 +1,6 @@
 import { FeatureCard } from "./feature-card.tsx"
 
-export const NftCollection = () => {
+export function NftCollection() {
   return (
     <FeatureCard
       title="Nft collection"

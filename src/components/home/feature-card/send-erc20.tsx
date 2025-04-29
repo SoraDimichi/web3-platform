@@ -1,6 +1,6 @@
 import { FeatureCard } from "./feature-card.tsx"
 
-export const SendErc20 = () => {
+export function SendErc20() {
   return (
     <FeatureCard
       title="Send ERC-20"

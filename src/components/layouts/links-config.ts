@@ -11,4 +11,4 @@ export const linksConfig = [
     to: "/nft-collection",
     title: "NFT Collection",
   },
-]
+] as const

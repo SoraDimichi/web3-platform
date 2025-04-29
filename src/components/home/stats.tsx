@@ -18,9 +18,9 @@ const dictionary = [
     title: "Over 200",
     description: "DeFi projects",
   },
-]
+] as const
 
-export const Stats = () => {
+export function Stats() {
   return (
     <div className="inline-flex items-start justify-center gap-24 self-stretch rounded-3xl bg-indigo-950 px-6 py-24">
       {dictionary.map((item) => (

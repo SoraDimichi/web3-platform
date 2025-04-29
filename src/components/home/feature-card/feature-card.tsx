@@ -2,30 +2,34 @@ import { Button } from "@/components/ui/button.tsx"
 import type { ReactNode } from "react"
 
 type FeatureCardProps = {
-  title: string
   description: ReactNode
-  buttonText?: string
+  title: string
   imageSrc: string
+
+  // Необязательные значения
+  buttonText?: string
   imagePosition?: "left" | "right"
   backgroundClassName?: string
   titleClassName?: string
   descriptionClassName?: string
-  onButtonClick?: () => void
   imgClassName?: string
+
+  // Необязательные функции
+  onButtonClick?: () => void
 }
 
-export const FeatureCard = ({
+export function FeatureCard({
   title,
   description,
   buttonText = "Go to app",
   imageSrc,
-  imagePosition = "right",
+  imagePosition = "left",
   imgClassName,
   backgroundClassName = "bg-gradient-to-b from-[#212121] to-[#141414]",
   titleClassName = "text-white",
   descriptionClassName = "text-white",
   onButtonClick,
-}: FeatureCardProps) => {
+}: FeatureCardProps) {
   const flexDirection =
     imagePosition === "left" ? "flex-row-reverse" : "flex-row"
 
