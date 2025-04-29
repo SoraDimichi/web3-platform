@@ -1,3 +1,5 @@
+import { Address } from "viem"
+
 export const TOKENS = {
   "0xdac17f958d2ee523a2206206994597c13d831ec7": {
     name: "Tether USD",
@@ -119,3 +121,6 @@ export const TOKENS = {
       "https://coin-images.coingecko.com/coins/images/11849/large/yearn.jpg?1696511720",
   },
 }
+
+const [ADDRESS, DATA] = Object.entries(TOKENS)[0]
+export const DEFAULT_TOKEN = { address: ADDRESS as Address, ...DATA }
