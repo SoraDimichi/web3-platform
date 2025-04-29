@@ -12,7 +12,6 @@ const TokensDefault = memo(({ activate, active }: TokensDefaultP) =>
       <Button
         disabled={address === active.address}
         variant={address === active.address ? "secondary" : "default"}
-        className={active.address === address ? "bg-red" : ""}
         onClick={() => activate({ address: address as Address, ...data })}
       >
         {data.symbol}

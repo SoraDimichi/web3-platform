@@ -18,11 +18,12 @@ const buttonVariants = cva(
           "bg-accent text-accent-foreground shadow-xs hover:bg-accent/80",
         tertiary:
           "!rounded-sm rounded bg-accent text-white shadow-xs hover:bg-accent/80",
-        ghost: "",
+        ghost: "text-xs opacity-50 hover:opacity-100",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
+        xs: "h-8 gap-1.5 rounded-full px-3 has-[>svg]:px-2.5",
         sm: "h-8 gap-1.5 rounded-full px-3 has-[>svg]:px-2.5",
         lg: "h-10 rounded-full px-6 has-[>svg]:px-4",
         icon: "size-9",
