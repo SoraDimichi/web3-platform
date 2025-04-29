@@ -1,14 +1,14 @@
-import useLocalTokens from "./useLocalTokens"
-import type { Token } from "@/types/Token"
+import useLocalTokens from "@/hooks/use-local-tokens"
+import type { Token } from "@/types/token"
 import { useState } from "react"
 import type { Address } from "viem"
-import { DEFAULT_TOKEN, TOKENS } from "./consts"
+import { DEFAULT_TOKEN, TOKENS } from "@/constants/tokens"
 import DialogAddToken from "./dialog-add-token"
 import Dropdown from "./dropdown"
 
 // TODO: Ethereum should be a default currency
 
-function SendTokkenView() {
+function SendTokken() {
   const [local, add, del] = useLocalTokens()
   const [active, activate] = useState<Token>(DEFAULT_TOKEN)
 
@@ -22,7 +22,7 @@ function SendTokkenView() {
     <div>
       <DialogAddToken tokens={all} add={add} activate={activate} />
       <Dropdown
-        local={local}
+        tokens={local}
         active={active}
         activate={activate}
         remove={remove}
@@ -31,4 +31,4 @@ function SendTokkenView() {
   )
 }
 
-export default SendTokkenView
+export default SendTokken

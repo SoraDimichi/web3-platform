@@ -1,5 +1,5 @@
 import { Avatar, AvatarImage } from "@/components/ui/avatar"
-import type { State } from "./dialog-inner"
+import type { State } from "@/hooks/use-add-token-form"
 
 type AmountP = Omit<State, "deciamals">
 
