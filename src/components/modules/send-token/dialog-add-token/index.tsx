@@ -1,11 +1,10 @@
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogTrigger } from "@/components/ui/dialog"
-import type { Token } from "@/types/Token"
+import type { Token, Tokens } from "@/types/token"
 import { useState } from "react"
-import type { Tokens } from "../useLocalTokens"
 import DialogInner from "./dialog-inner"
 
-type DialogAddTokenP = {
+export type DialogAddTokenP = {
   tokens: Tokens
   activate: (t: Token) => void
   add: (t: Token) => void

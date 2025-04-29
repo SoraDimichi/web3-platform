@@ -7,3 +7,6 @@ export type Token = {
   decimals: number
   image: string
 }
+
+export type TokenData = Omit<Token, "address">
+export type Tokens = Record<Address, TokenData>

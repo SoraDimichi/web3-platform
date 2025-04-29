@@ -1,9 +1,6 @@
-import type { Token } from "@/types/Token"
+import type { Token, Tokens } from "@/types/token"
 import useLocalStorage from "use-local-storage"
 import type { Address } from "viem"
-
-type TokenData = Omit<Token, "address">
-export type Tokens = Record<Address, TokenData>
 
 function useLocalTokens() {
   const [tokens, setTokens] = useLocalStorage<Tokens>("tokens", {})

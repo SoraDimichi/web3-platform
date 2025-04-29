@@ -1,14 +1,13 @@
 import type { Address } from "viem"
-import type { Tokens } from "../useLocalTokens"
-import type { Token } from "@/types/Token"
 import TokensDefault from "./tokens-default"
 import TokensLocal from "./tokens-local"
+import type { Tokens, Token } from "@/types/token"
 
 export type DropdownP = {
   active: Token
   activate: (t: Token) => void
   remove: (a: Address) => void
-  local: Tokens
+  tokens: Tokens
 }
 
 function Dropdown(p: DropdownP) {
