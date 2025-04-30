@@ -1,9 +1,9 @@
 import { TOKENS } from "@/constants/tokens"
 import type { Token } from "@/types/token"
 import { PlusIcon } from "lucide-react"
-import type { Address } from "viem"
+import type { ComponentPropsWithoutRef } from "react"
 import { useWatchAsset } from "wagmi"
-import { Button } from "../ui"
+import { Button, Spinner } from "../ui"
 
 const tokensToShow = [
   "WBTC",
@@ -19,7 +19,7 @@ const tokensToShow = [
 ]
 
 export function SupportedTokens() {
-  const { watchAsset } = useWatchAsset()
+  const { watchAsset, isPending, variables } = useWatchAsset()
 
   const sortedTokens = Object.entries(TOKENS)
     .filter(([_, meta]) => tokensToShow.includes(meta.symbol))
@@ -39,7 +39,9 @@ export function SupportedTokens() {
             {sortedTokens.map(([address, meta]) => (
               <SupportedTokenButton
                 key={address}
-                info={{ ...meta, address: address as Address }}
+                info={{ ...meta }}
+                isLoading={isPending && variables.options.address === address}
+                disabled={isPending}
                 onClick={() => {
                   watchAsset({
                     type: "ERC20",
@@ -53,7 +55,7 @@ export function SupportedTokens() {
             ))}
           </div>
 
-          <div>Or any other ERC-20 token of yours</div>
+          <p>Or any other ERC-20 token of yours</p>
         </div>
 
         <img
@@ -66,15 +68,25 @@ export function SupportedTokens() {
   )
 }
 
-type SupportedTokenButtonProps = {
-  info: Token
-  onClick: (address: Address) => void
+type SupportedTokenButtonProps = ComponentPropsWithoutRef<"button"> & {
+  info: Omit<Token, "address">
+  isLoading?: boolean
 }
-function SupportedTokenButton({ info, onClick }: SupportedTokenButtonProps) {
-  const { address, image, symbol } = info
+
+function SupportedTokenButton({
+  info,
+  isLoading,
+  ...rest
+}: SupportedTokenButtonProps) {
+  const { image, symbol } = info
+
   return (
-    <div key={address} className="flex w-40 items-center justify-between">
-      <span className="inline-flex items-center gap-x-2">
+    <Button
+      variant="ghost"
+      className="flex w-40 items-center justify-between p-0 font-heading font-normal text-base opacity-100"
+      {...rest}
+    >
+      <span className="inline-flex w-full items-center gap-x-2">
         <img
           src={image}
           alt={image}
@@ -82,17 +94,12 @@ function SupportedTokenButton({ info, onClick }: SupportedTokenButtonProps) {
           height={32}
           className="rounded-full"
         />
-        {symbol}
+        {isLoading ? <Spinner /> : symbol}
       </span>
-      <Button
-        variant="default"
-        className="group size-8 rounded bg-primary text-foreground hover:bg-primary/80"
-        onClick={() => {
-          onClick(info.address)
-        }}
-      >
+
+      <span className="group flex size-8 shrink-0 flex-col items-center justify-center rounded bg-primary text-foreground hover:bg-primary/80">
         <PlusIcon className="size-6 group-hover:scale-105" />
-      </Button>
-    </div>
+      </span>
+    </Button>
   )
 }
