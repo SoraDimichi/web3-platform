@@ -36,13 +36,6 @@ export const TOKENS = {
     image:
       "https://coin-images.coingecko.com/coins/images/9576/large/BUSDLOGO.jpg?1696509654",
   },
-  "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48": {
-    name: "USD Coin",
-    symbol: "USDC",
-    decimals: 6,
-    image:
-      "https://coin-images.coingecko.com/coins/images/6319/large/usdc.png?1696506694",
-  },
   "0x514910771AF9Ca656af840dff83E8264EcF986CA": {
     name: "ChainLink Token",
     symbol: "LINK",
@@ -85,13 +78,6 @@ export const TOKENS = {
     image:
       "https://coin-images.coingecko.com/coins/images/6319/large/usdc.png?1696506694",
   },
-  "0x514910771af9ca656af840dff83e8264ecf986ca": {
-    name: "ChainLink Token",
-    symbol: "LINK",
-    decimals: 18,
-    image:
-      "https://coin-images.coingecko.com/coins/images/877/large/chainlink-new-logo.png?1696502009",
-  },
   "0x4e3fbd56cd56c3e72c1403e103b45db9da5b9d2b": {
     name: "Convex Token",
     symbol: "CVX",
@@ -119,6 +105,37 @@ export const TOKENS = {
     decimals: 18,
     image:
       "https://coin-images.coingecko.com/coins/images/11849/large/yearn.jpg?1696511720",
+  },
+  "0x4200000000000000000000000000000000000042": {
+    name: "Optimism",
+    symbol: "OP",
+    decimals: 18,
+    image: "https://www.optimism.io/brand/optimism-logo.svg",
+  },
+  "0x6982508145454Ce325dDbE47a25d4ec3d2311933": {
+    name: "Pepe",
+    symbol: "PEPE",
+    decimals: 18,
+    image:
+      "https://coin-images.coingecko.com/coins/images/29850/large/pepe-token.jpeg?1700195189",
+  },
+  "0xcB26E4B2eF5b1BBfe5e5D9F636C6B99795825b2d": {
+    name: "Wrapped TRON",
+    symbol: "TRX",
+    decimals: 6,
+    image: "https://cryptach.org/crypto-logo/tron.svg",
+  },
+  "0xb50721bcf8d664c30412cfbc6cf7a15145234ad1": {
+    name: "Arbitrum",
+    symbol: "ARB",
+    decimals: 18,
+    image: "https://cryptach.org/crypto-logo/arbitrum-arb-logo.svg",
+  },
+  "0x4206931337dc273a630d328da6441786bfad668f": {
+    name: "Wrapped Dogecoin",
+    symbol: "DOGE",
+    decimals: 8,
+    image: "https://cryptach.org/crypto-logo/Dogecoin%20(DOGE).svg",
   },
 }
 

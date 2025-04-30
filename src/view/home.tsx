@@ -1,4 +1,5 @@
 import { NftCollection, SendErc20, Stats, TradeErc20 } from "@/components/home/"
+import { SupportedTokens } from "@/components/home/supported-tokens"
 import { Button } from "@/components/ui/"
 
 export function HomeView() {
@@ -28,6 +29,10 @@ export function HomeView() {
           Statistics
         </h3>
         <Stats />
+      </section>
+
+      <section className="container mx-auto mt-[144px] mb-60 flex flex-col items-center">
+        <SupportedTokens />
       </section>
     </div>
   )
