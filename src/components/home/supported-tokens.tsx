@@ -2,6 +2,7 @@ import { TOKENS } from "@/constants/tokens"
 import type { Token } from "@/types/token"
 import { PlusIcon } from "lucide-react"
 import type { Address } from "viem"
+import { useWatchAsset } from "wagmi"
 import { Button } from "../ui"
 
 const tokensToShow = [
@@ -18,6 +19,8 @@ const tokensToShow = [
 ]
 
 export function SupportedTokens() {
+  const { watchAsset } = useWatchAsset()
+
   const sortedTokens = Object.entries(TOKENS)
     .filter(([_, meta]) => tokensToShow.includes(meta.symbol))
     .sort(([_addressA, metaA], [_addressB, metaB]) =>
@@ -37,6 +40,15 @@ export function SupportedTokens() {
               <SupportedTokenButton
                 key={address}
                 info={{ ...meta, address: address as Address }}
+                onClick={() => {
+                  watchAsset({
+                    type: "ERC20",
+                    options: {
+                      address: address,
+                      ...meta,
+                    },
+                  })
+                }}
               />
             ))}
           </div>
@@ -56,8 +68,9 @@ export function SupportedTokens() {
 
 type SupportedTokenButtonProps = {
   info: Token
+  onClick: (address: Address) => void
 }
-function SupportedTokenButton({ info }: SupportedTokenButtonProps) {
+function SupportedTokenButton({ info, onClick }: SupportedTokenButtonProps) {
   const { address, image, symbol } = info
   return (
     <div key={address} className="flex w-40 items-center justify-between">
@@ -74,6 +87,9 @@ function SupportedTokenButton({ info }: SupportedTokenButtonProps) {
       <Button
         variant="default"
         className="group size-8 rounded bg-primary text-foreground hover:bg-primary/80"
+        onClick={() => {
+          onClick(info.address)
+        }}
       >
         <PlusIcon className="size-6 group-hover:scale-105" />
       </Button>
