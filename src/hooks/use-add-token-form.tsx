@@ -50,15 +50,18 @@ function useAddTokenForm(p: UseAddTokenFormP) {
   })
 
   const reset = () => {
-    close()
     form.reset()
     setState({ stage: 0, data: DEFAULT_STATE })
   }
 
-  const handleZeroStage = async (address: Address) => {
-    if (tokens?.[address]) {
-      activate({ address, ...tokens[address] })
-      return reset()
+  const stage0 = async (address: Address) => {
+    const previoslyAddedToken = tokens?.[address]
+    if (previoslyAddedToken) {
+      activate({ address, ...previoslyAddedToken })
+      return setState((prev) => ({
+        data: { ...prev.data, name: previoslyAddedToken.name },
+        stage: 3,
+      }))
     }
 
     const { decimals, name } = await readForZeroStage(address)
@@ -69,7 +72,7 @@ function useAddTokenForm(p: UseAddTokenFormP) {
     }))
   }
 
-  const handleFirstStage = async (address: Address) => {
+  const stage1 = async (address: Address) => {
     if (!addressUser) throw Error("No user address provided")
     const data = await readForFirstStage(address, addressUser)
 
@@ -79,29 +82,18 @@ function useAddTokenForm(p: UseAddTokenFormP) {
     }))
   }
 
-  const handleSecondStage = () => {
+  const stage2 = () => {
     const { balanceOf: _, ...token } = data
     activate(token)
     add(token)
     setState((prev) => ({ ...prev, stage: prev.stage + 1 }))
   }
 
-  const stageHandler = () => {
-    switch (stage) {
-      case 0:
-        return handleZeroStage
-      case 1:
-        return handleFirstStage
-      case 2:
-        return handleSecondStage
-      default:
-        return reset
-    }
-  }
+  const stageHandler = [stage0, stage1, stage2, close]
 
   async function onSubmit({ address }: FormValues) {
     try {
-      return stageHandler()(address)
+      return stageHandler[stage](address)
     } catch (e: unknown) {
       return form.setError("address", {
         type: "custom",

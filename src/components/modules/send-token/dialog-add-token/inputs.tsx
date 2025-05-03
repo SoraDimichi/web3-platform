@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/form"
 import type { UseFormReturn } from "react-hook-form"
 import type { State } from "@/hooks/use-add-token-form"
+import { useAccount } from "wagmi"
 
 type InputsP = {
   stage: number
@@ -16,8 +17,12 @@ type InputsP = {
   form: UseFormReturn<{ address: string }>
 }
 function Inputs({ stage, data, form }: InputsP) {
+  const { isConnected } = useAccount()
   return (
-    <div className="mb-6 grid grid-cols-4 self-end">
+    <fieldset
+      disabled={!isConnected}
+      className="mb-6 grid grid-cols-4 self-end"
+    >
       <FormField
         control={form.control}
         name="address"
@@ -59,7 +64,7 @@ function Inputs({ stage, data, form }: InputsP) {
           value={data.decimals}
         />
       </div>
-    </div>
+    </fieldset>
   )
 }
 
