@@ -3,6 +3,8 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog"
 import type { Token, Tokens } from "@/types/token"
 import { useState } from "react"
 import DialogInner from "./dialog-inner"
+import useAddTokenForm from "@/hooks/use-add-token-form"
+import { useAccount } from "wagmi"
 
 export type DialogAddTokenP = {
   tokens: Tokens
@@ -10,17 +12,26 @@ export type DialogAddTokenP = {
   add: (t: Token) => void
 }
 
-function DialogAddToken(p: DialogAddTokenP) {
+function DialogAddToken({ ...p }: DialogAddTokenP) {
   const [open, setOpen] = useState(false)
+  const { address: addressUser } = useAccount()
+
+  const close = () => setOpen(false)
+  const props = useAddTokenForm({ ...p, addressUser, close })
+
+  const onOpenChange = () => {
+    props.reset()
+    setOpen(true)
+  }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="xs">
           + Add a custom token
         </Button>
       </DialogTrigger>
-      <DialogInner {...p} close={() => setOpen(false)} />
+      <DialogInner {...props} />
     </Dialog>
   )
 }
