@@ -55,7 +55,7 @@ function useAddTokenForm(p: UseAddTokenFormP) {
   }
 
   const stage0 = async (address: Address) => {
-    const previouslyAddedToken = tokens?.[address]
+    const previouslyAddedToken = tokens.get(address)
     if (previouslyAddedToken) {
       activate({ address, ...previouslyAddedToken })
       return setState((prev) => ({

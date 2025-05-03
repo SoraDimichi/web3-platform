@@ -9,4 +9,4 @@ export type Token = {
 }
 
 export type TokenData = Omit<Token, "address">
-export type Tokens = Record<Address, TokenData>
+export type Tokens = Map<Address, TokenData>

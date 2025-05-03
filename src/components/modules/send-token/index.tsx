@@ -1,8 +1,8 @@
 import useLocalTokens from "@/hooks/use-local-tokens"
-import type { Token } from "@/types/token"
+import type { Token, Tokens } from "@/types/token"
 import { useState } from "react"
 import type { Address } from "viem"
-import { DEFAULT_TOKEN, TOKENS } from "@/constants/tokens"
+import { DEFAULT_TOKEN, TOKENS_MAP } from "@/constants/tokens"
 import DialogAddToken from "./dialog-add-token"
 import Dropdown from "./dropdown"
 
@@ -17,7 +17,8 @@ function SendTokken() {
     del(address)
   }
 
-  const all = { ...TOKENS, ...local }
+  const all: Tokens = new Map([...TOKENS_MAP])
+
   return (
     <div>
       <DialogAddToken tokens={all} add={add} activate={activate} />

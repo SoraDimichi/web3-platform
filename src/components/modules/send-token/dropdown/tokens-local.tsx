@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import type { DropdownP } from "."
 
 function TokensLocal({ active, activate, remove, tokens: local }: DropdownP) {
-  return Object.entries(local).map(([address, data]) => (
+  return [...local.entries()].map(([address, data]) => (
     <div key={address}>
       <Button
         variant={address === active.address ? "secondary" : "default"}
