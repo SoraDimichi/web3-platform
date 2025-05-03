@@ -22,7 +22,7 @@ function DialogAddToken({ ...p }: DialogAddTokenP) {
   const props = useAddTokenForm({ ...p, addressUser, close })
 
   const onOpenChange = (open: boolean) => {
-    if (props.stage === 3) props.reset()
+    if (open && props.stage === 3) props.reset()
     setOpen(open)
   }
 
