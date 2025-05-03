@@ -55,11 +55,11 @@ function useAddTokenForm(p: UseAddTokenFormP) {
   }
 
   const stage0 = async (address: Address) => {
-    const previoslyAddedToken = tokens?.[address]
-    if (previoslyAddedToken) {
-      activate({ address, ...previoslyAddedToken })
+    const previouslyAddedToken = tokens?.[address]
+    if (previouslyAddedToken) {
+      activate({ address, ...previouslyAddedToken })
       return setState((prev) => ({
-        data: { ...prev.data, name: previoslyAddedToken.name },
+        data: { ...prev.data, name: previouslyAddedToken.name },
         stage: 3,
       }))
     }
