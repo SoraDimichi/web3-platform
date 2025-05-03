@@ -17,7 +17,7 @@ function SendTokken() {
     del(address)
   }
 
-  const all: Tokens = new Map([...TOKENS_MAP])
+  const all: Tokens = new Map([...TOKENS_MAP, ...local])
 
   return (
     <div>

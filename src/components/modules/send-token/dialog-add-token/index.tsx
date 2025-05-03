@@ -16,12 +16,14 @@ function DialogAddToken({ ...p }: DialogAddTokenP) {
   const [open, setOpen] = useState(false)
   const { address: addressUser } = useAccount()
 
-  const close = () => setOpen(false)
+  const close = () => {
+    setOpen(false)
+  }
   const props = useAddTokenForm({ ...p, addressUser, close })
 
-  const onOpenChange = () => {
-    props.reset()
-    setOpen(true)
+  const onOpenChange = (open: boolean) => {
+    if (props.stage === 3) props.reset()
+    setOpen(open)
   }
 
   return (
