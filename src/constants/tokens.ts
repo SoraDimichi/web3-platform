@@ -1,7 +1,6 @@
 import type { Tokens } from "@/types/token"
-import type { Address } from "viem"
 
-export const TOKENS = {
+const TOKENS = {
   "0xdac17f958d2ee523a2206206994597c13d831ec7": {
     name: "Tether USD",
     symbol: "USDT",
@@ -141,5 +140,5 @@ export const TOKENS = {
 } as const
 
 export const TOKENS_MAP = new Map(Object.entries(TOKENS)) as Tokens
-const [ADDRESS, DATA] = Object.entries(TOKENS)[0]
-export const DEFAULT_TOKEN = { address: ADDRESS as Address, ...DATA }
+const [ADDRESS, DATA] = [...TOKENS_MAP.entries()][0]
+export const DEFAULT_TOKEN = { address: ADDRESS, ...DATA }
