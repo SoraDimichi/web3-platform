@@ -21,11 +21,18 @@ const tokensToShow = [
 export function SupportedTokens() {
   const { watchAsset, isPending, variables } = useWatchAsset()
 
-  const sortedTokens = Object.entries(TOKENS)
-    .filter(([_, meta]) => tokensToShow.includes(meta.symbol))
-    .sort(([_addressA, metaA], [_addressB, metaB]) =>
-      metaA.symbol > metaB.symbol ? 1 : -1,
-    )
+  const handleWatchAsset = (token: Token) => {
+    watchAsset({
+      type: "ERC20",
+      options: token,
+    })
+  }
+
+  const sortedTokens = TOKENS.filter(([_, meta]) =>
+    tokensToShow.includes(meta.symbol),
+  ).sort(([_addressA, metaA], [_addressB, metaB]) =>
+    metaA.symbol > metaB.symbol ? 1 : -1,
+  )
 
   return (
     <>
@@ -39,17 +46,11 @@ export function SupportedTokens() {
             {sortedTokens.map(([address, meta]) => (
               <SupportedTokenButton
                 key={address}
-                info={{ ...meta }}
+                meta={meta}
                 isLoading={isPending && variables.options.address === address}
                 disabled={isPending}
                 onClick={() => {
-                  watchAsset({
-                    type: "ERC20",
-                    options: {
-                      address: address,
-                      ...meta,
-                    },
-                  })
+                  handleWatchAsset({ ...meta, address })
                 }}
               />
             ))}
@@ -69,37 +70,43 @@ export function SupportedTokens() {
 }
 
 type SupportedTokenButtonProps = ComponentPropsWithoutRef<"button"> & {
-  info: Omit<Token, "address">
+  meta: Omit<Token, "address">
   isLoading?: boolean
 }
 
 function SupportedTokenButton({
-  info,
+  meta,
   isLoading,
   ...rest
 }: SupportedTokenButtonProps) {
-  const { image, symbol } = info
+  const { image, symbol } = meta
 
   return (
     <Button
       variant="ghost"
-      className="flex w-40 items-center justify-between p-0 font-heading font-normal text-base opacity-100"
+      className="flex w-40 items-center justify-center p-0 font-heading font-normal text-base opacity-100"
       {...rest}
     >
-      <span className="inline-flex w-full items-center gap-x-2">
-        <img
-          src={image}
-          alt={image}
-          width={32}
-          height={32}
-          className="rounded-full"
-        />
-        {isLoading ? <Spinner /> : symbol}
-      </span>
+      {isLoading ? (
+        <Spinner />
+      ) : (
+        <>
+          <span className="inline-flex w-full items-center gap-x-2">
+            <img
+              src={image}
+              alt={image}
+              width={32}
+              height={32}
+              className="rounded-full"
+            />
+            {symbol}
+          </span>
 
-      <span className="group flex size-8 shrink-0 flex-col items-center justify-center rounded bg-primary text-foreground hover:bg-primary/80">
-        <PlusIcon className="size-6 group-hover:scale-105" />
-      </span>
+          <span className="group flex size-8 shrink-0 flex-col items-center justify-center rounded bg-primary text-foreground hover:bg-primary/80">
+            <PlusIcon className="size-6 group-hover:scale-105" />
+          </span>
+        </>
+      )}
     </Button>
   )
 }
