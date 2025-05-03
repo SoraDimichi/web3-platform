@@ -3,16 +3,24 @@ import useLocalStorage from "use-local-storage"
 import type { Address } from "viem"
 
 function useLocalTokens() {
-  const [tokens, setTokens] = useLocalStorage<Tokens>("tokens", {})
+  const [tokens, setTokens] = useLocalStorage<Tokens>("tokens", [])
 
-  const addToken = ({ address, ...rest }: Token) =>
-    setTokens((prev) => ({ ...prev, ...{ [address]: rest } }))
+  const addToken = ({ address, ...meta }: Token) =>
+    setTokens((prev) => {
+      if (!prev) {
+        return prev
+      }
+
+      return [...prev, [address, meta]]
+    })
 
   const removeToken = (address: Address) => {
     setTokens((prev) => {
-      if (!(prev && address in prev)) return
-      const { [address]: _, ...rest } = prev
-      return rest
+      if (!prev) {
+        return prev
+      }
+
+      return prev.filter(([a]) => a === address)
     })
   }
 

@@ -1,19 +1,18 @@
-import type { Address } from "viem"
-import { TOKENS } from "@/constants/tokens"
 import { Button } from "@/components/ui/button"
+import { TOKENS } from "@/constants/tokens"
 import { memo } from "react"
 import type { DropdownP } from "."
 
 type TokensDefaultP = Pick<DropdownP, "activate" | "active">
 const TokensDefault = memo(({ activate, active }: TokensDefaultP) =>
-  Object.entries(TOKENS).map(([address, data]) => (
+  TOKENS.map(([address, meta]) => (
     <div key={address}>
       <Button
         disabled={address === active.address}
         variant={address === active.address ? "secondary" : "default"}
-        onClick={() => activate({ address: address as Address, ...data })}
+        onClick={() => activate({ ...meta, address })}
       >
-        {data.symbol}
+        {meta.symbol}
       </Button>
     </div>
   )),

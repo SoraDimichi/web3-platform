@@ -1,7 +1,7 @@
+import type { Token, Tokens } from "@/types/token"
 import type { Address } from "viem"
 import TokensDefault from "./tokens-default"
 import TokensLocal from "./tokens-local"
-import type { Tokens, Token } from "@/types/token"
 
 export type DropdownP = {
   active: Token
