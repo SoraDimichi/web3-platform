@@ -138,7 +138,7 @@ export const TOKENS = {
       decimals: 18,
       image: "https://cryptach.org/crypto-logo/arbitrum-arb-logo.svg",
     },
-    "0x4206931337dc273a630d328da6441786bfad668f": {
+    "0xd409ffeb2f2e9dB0A75483a6417776CD6D7Ce774": {
       name: "Wrapped Dogecoin",
       symbol: "DOGE",
       decimals: 8,
@@ -357,11 +357,25 @@ export const TOKENS = {
   },
 } as const
 
+export const DEFAULT_TOKEN = {
+  address: undefined,
+  name: "Ether",
+  symbol: "ETH",
+  decimals: 18,
+  image: "https://cryptach.org/crypto-logo/ethereum-eth-logo.svg",
+}
+
+export const DEFAULT_TOKEN_ADDRESS =
+  "0x0000000000000000000000000000000000000000"
+
 export const TOKENS_MAP = Object.fromEntries(
-  Object.entries(TOKENS).map(([chain, tokens]) => [
-    chain,
-    new Map(Object.entries(tokens)),
-  ]),
+  Object.entries(TOKENS).map(([chain, tokens]) => {
+    const withDefault = {
+      [DEFAULT_TOKEN_ADDRESS]: DEFAULT_TOKEN,
+      ...tokens,
+    }
+    return [chain, new Map(Object.entries(withDefault))]
+  }),
 ) as TokensByChain
 
 export const LANDING_PAGE_TOKENS = [
