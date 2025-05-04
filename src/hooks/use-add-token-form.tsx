@@ -1,12 +1,11 @@
+import { readForFirstStage, readForZeroStage } from "@/lib/api/add-token"
 import addressSchema from "@/lib/schema-address"
+import type { Token, Tokens } from "@/types/token"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
-import { z } from "zod"
-import { readForZeroStage, readForFirstStage } from "@/lib/api/add-token"
-import type { Token, Tokens } from "@/types/token"
 import type { Address } from "viem"
-import { useReadContracts } from "wagmi"
+import { z } from "zod"
 
 export const addTokenSchema = z.object({ address: addressSchema })
 type FormValues = z.infer<typeof addTokenSchema>

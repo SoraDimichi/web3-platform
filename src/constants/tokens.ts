@@ -1,4 +1,5 @@
 import type { TokensByChain } from "@/types/token"
+import type { Address } from "viem"
 import { mainnet, polygonAmoy, sepolia } from "wagmi/chains"
 
 export const MAIN_NET_ID = mainnet.id
@@ -146,14 +147,14 @@ export const TOKENS = {
     },
   },
   [SEPOLIA]: {
-    "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+    "0x8aC43Ed0652168827FA3906577dD44e4819B11D1": {
       name: "Tether USD",
       symbol: "USDT",
       decimals: 6,
       image:
         "https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661",
     },
-    "0x6B175474E89094C44Da98b954EedeAC495271d0F": {
+    "0xA68ecAb53bdcFdC753378a088CfB29d42915617E": {
       name: "Dai Stablecoin",
       symbol: "DAI",
       decimals: 18,
@@ -181,7 +182,7 @@ export const TOKENS = {
       image:
         "https://coin-images.coingecko.com/coins/images/9576/large/BUSDLOGO.jpg?1696509654",
     },
-    "0x514910771AF9Ca656af840dff83E8264EcF986CA": {
+    "0x53BB015921600B6E4b373125B90143090F957d50": {
       name: "ChainLink Token",
       symbol: "LINK",
       decimals: 18,
@@ -216,7 +217,7 @@ export const TOKENS = {
       image:
         "https://coin-images.coingecko.com/coins/images/7598/large/wrapped_bitcoin_wbtc.png?1696507857",
     },
-    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+    "0x85d30853B690eEfa87854f240a81b4621b13FDF8": {
       name: "USD Coin",
       symbol: "USDC",
       decimals: 6,
@@ -251,26 +252,26 @@ export const TOKENS = {
       image:
         "https://coin-images.coingecko.com/coins/images/11849/large/yearn.jpg?1696511720",
     },
-    "0x4200000000000000000000000000000000000042": {
+    "0x54d412Fee228E13A42F38bC760faEFfDFE838536": {
       name: "Optimism",
       symbol: "OP",
       decimals: 18,
       image: "https://www.optimism.io/brand/optimism-logo.svg",
     },
-    "0x6982508145454Ce325dDbE47a25d4ec3d2311933": {
+    "0x8903FE8C94F3b7db3482d53ccE000998d112cC7d": {
       name: "Pepe",
       symbol: "PEPE",
       decimals: 18,
       image:
         "https://coin-images.coingecko.com/coins/images/29850/large/pepe-token.jpeg?1700195189",
     },
-    "0xcB26E4B2eF5b1BBfe5e5D9F636C6B99795825b2c": {
+    "0xd445682a9B9FE0aE4053056E005f9393413407e1": {
       name: "Wrapped TRON",
       symbol: "TRX",
       decimals: 6,
       image: "https://cryptach.org/crypto-logo/tron.svg",
     },
-    "0xb50721bcf8d664c30412cfbc6cf7a15145234ad1": {
+    "0xf300c9bf1A045844f17B093a6D56BC33685e5D05": {
       name: "Arbitrum",
       symbol: "ARB",
       decimals: 18,
@@ -357,11 +358,25 @@ export const TOKENS = {
   },
 } as const
 
+export const DEFAULT_TOKEN_ADDRESS: Address =
+  "0x0000000000000000000000000000000000000000"
+
+export const DEFAULT_TOKEN = {
+  address: DEFAULT_TOKEN_ADDRESS,
+  name: "Ether",
+  symbol: "ETH",
+  decimals: 18,
+  image: "https://cryptach.org/crypto-logo/ethereum-eth-logo.svg",
+}
+
 export const TOKENS_MAP = Object.fromEntries(
-  Object.entries(TOKENS).map(([chain, tokens]) => [
-    chain,
-    new Map(Object.entries(tokens)),
-  ]),
+  Object.entries(TOKENS).map(([chain, tokens]) => {
+    const withDefault = {
+      [DEFAULT_TOKEN_ADDRESS]: DEFAULT_TOKEN,
+      ...tokens,
+    }
+    return [chain, new Map(Object.entries(withDefault))]
+  }),
 ) as TokensByChain
 
 export const LANDING_PAGE_TOKENS = [

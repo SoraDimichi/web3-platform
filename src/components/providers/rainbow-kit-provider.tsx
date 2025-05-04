@@ -1,10 +1,6 @@
 import { RainbowKitProvider as RKP, darkTheme } from "@rainbow-me/rainbowkit"
-import type { ReactNode } from "react"
+import type { PropsWithChildren } from "react"
 
-interface Web3ProviderProps {
-  children: ReactNode
-}
-
-export function RainbowKitProvider({ children }: Web3ProviderProps) {
+export function RainbowKitProvider({ children }: PropsWithChildren) {
   return <RKP theme={darkTheme()}>{children}</RKP>
 }

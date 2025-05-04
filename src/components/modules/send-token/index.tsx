@@ -1,48 +1,136 @@
-import useLocalTokens from "@/hooks/use-local-tokens"
-import type { Token, Tokens } from "@/types/token"
-import { useState } from "react"
-import type { Address } from "viem"
-import { MAIN_NET_ID, TOKENS_MAP } from "@/constants/tokens"
-import DialogAddToken from "./dialog-add-token"
-import Dropdown from "./dropdown"
+import TokenInput from "@/components/modules/send-token/token-input"
+import { Button } from "@/components/ui"
+import { FormField } from "@/components/ui/form.tsx"
 import { Input } from "@/components/ui/input"
-import { useAccount } from "wagmi"
-
-// TODO: Ethereum should be a default currency
+import {
+  DEFAULT_TOKEN,
+  DEFAULT_TOKEN_ADDRESS,
+  MAIN_NET_ID,
+} from "@/constants/tokens"
+import { useSendToken } from "@/hooks/useSendTokens.ts"
+import type { Token } from "@/types/token"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Form, useForm } from "react-hook-form"
+import type { Address } from "viem"
+import { useAccount, useBalance } from "wagmi"
+import { type SendTokenFormValues, schema } from "./schema"
 
 function SendToken() {
-  const [local, add, del] = useLocalTokens()
-  const { chain } = useAccount()
-
+  const { address: paymentAddress, chain } = useAccount()
   const chainId = chain?.id ?? MAIN_NET_ID
-  const [address, data] = [...TOKENS_MAP[chainId].entries()][0]
-  const DEFAULT_TOKEN = { address, ...data } as Token
 
-  const [active, activate] = useState<Token>(DEFAULT_TOKEN)
+  const form = useForm<SendTokenFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      to: "" as Address,
+      amount: "",
+      token: DEFAULT_TOKEN,
+    },
+    mode: "all",
+  })
 
-  const remove = (address: Address) => {
-    if (active.address === address) activate(DEFAULT_TOKEN)
-    del(address)
+  const {
+    control,
+    setValue,
+    watch,
+    reset,
+    formState: { errors, isValid, isSubmitting },
+  } = form
+
+  const amount = watch("amount")
+  const to = watch("to")
+  const token = watch("token")
+  const { send, error } = useSendToken({
+    to: to as Address,
+    amount,
+    token,
+  })
+
+  const {
+    data: balance,
+    refetch,
+    isLoading,
+  } = useBalance({
+    address: paymentAddress,
+    ...(token.address !== DEFAULT_TOKEN_ADDRESS
+      ? { token: token.address as Address }
+      : {}),
+    chainId,
+  })
+
+  const handleSubmitForm = async () => {
+    const ok = await send() // isSubmitSuccessful не сработал
+    await refetch()
+    if (ok) {
+      reset({
+        to: "" as Address,
+        amount: "",
+        token: token,
+      })
+    }
+  }
+  const setAmount = (value: string) =>
+    setValue("amount", value, { shouldValidate: true })
+
+  const setActiveToken = (token: Token) => {
+    setValue("token", token, { shouldValidate: true })
   }
 
-  const basic = TOKENS_MAP[chainId]
+  const isButtonDisabled = isSubmitting || !isValid
 
-  const all: Tokens = new Map([...basic.entries(), ...local.entries()])
+  const renderErrors = () => (
+    <>
+      {errors?.to?.message && (
+        <p className="mt-1 text-red-500 text-sm">{errors.to.message}</p>
+      )}
+      {errors?.amount?.message && (
+        <p className="mt-1 text-red-500 text-sm">{errors.amount.message}</p>
+      )}
+      {errors?.token?.message && (
+        <p className="mt-1 text-red-500 text-sm">{errors.token.message}</p>
+      )}
+      {error && <p className="mt-1 text-red-500 text-sm">{error}</p>}
+    </>
+  )
 
   return (
-    <div className="grid max-w-[640px] grid-flow-col grid-cols-[1fr_200px] grid-rows-2 grid-rows-[min-content_min-content] gap-x-2 gap-y-4 rounded-xl bg-[#515151] px-6 py-4">
-      <Input />
-      <p className="h-5 w-40 bg-white text-black">balance</p>
-      <Dropdown
-        className="w-full self-center"
-        tokens={local}
-        basic={basic}
-        active={active}
-        activate={activate}
-        remove={remove}
+    <Form
+      {...form}
+      onSubmit={handleSubmitForm}
+      className="justife-center mx-auto flex w-[740px] flex-col items-center gap-4 rounded-xl bg-[#333] p-4"
+    >
+      <TokenInput
+        amount={amount}
+        token={token}
+        setAmount={setAmount}
+        setToken={setActiveToken}
+        formattedBalance={balance?.formatted}
+        chainId={chainId}
+        isLoading={isLoading}
       />
-      <DialogAddToken tokens={all} add={add} activate={activate} />
-    </div>
+      <FormField
+        control={control}
+        name="to"
+        render={({ field }) => (
+          <div className="w-[640px] rounded-xl bg-[#515151]">
+            <Input
+              placeholder="0x0000000000000000000000000000000000000000"
+              {...field}
+            />
+          </div>
+        )}
+      />
+      {renderErrors()}
+      <Button
+        size="lg"
+        variant="outline"
+        className="w-[640px]"
+        type="submit"
+        disabled={isButtonDisabled}
+      >
+        {isSubmitting ? "Sending..." : "Send"}
+      </Button>
+    </Form>
   )
 }
 
