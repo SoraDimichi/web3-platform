@@ -17,10 +17,10 @@ export type DropdownP = {
   tokens: Tokens
 }
 
-function Dropdown(p: DropdownP) {
+function Dropdown(p: DropdownP & { className?: string }) {
   return (
     <DropdownMenu>
-      <Trigger active={p.active} />
+      <Trigger active={p.active} className={p.className} />
       <DropdownMenuContent>
         <DropdownMenuLabel>Custom tokens</DropdownMenuLabel>
         <DropdownMenuSeparator />
