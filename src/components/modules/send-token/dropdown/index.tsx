@@ -10,7 +10,7 @@ import TokensLocal from "./tokens-local"
 import type { Tokens, Token } from "@/types/token"
 import Trigger from "./trigger"
 
-export type DropdownP = {
+export type DropdownProps = {
   active: Token
   activate: (t: Token) => void
   remove: (a: Address) => void
@@ -18,7 +18,7 @@ export type DropdownP = {
   basic: Tokens
 }
 
-function Dropdown(p: DropdownP & { className?: string }) {
+function Dropdown(p: DropdownProps & { className?: string }) {
   return (
     <DropdownMenu>
       <Trigger active={p.active} className={p.className} />

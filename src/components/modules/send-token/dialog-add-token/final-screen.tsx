@@ -1,9 +1,9 @@
 import { CircleCheckBig } from "lucide-react"
 import type { State } from "@/hooks/use-add-token-form"
 
-type FinalScreenP = Pick<State, "name">
+type FinalProps = Pick<State, "name">
 
-function FinalScreen({ name }: FinalScreenP) {
+function Final({ name }: FinalProps) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6">
       <CircleCheckBig className="size-22" />
@@ -14,4 +14,4 @@ function FinalScreen({ name }: FinalScreenP) {
   )
 }
 
-export default FinalScreen
+export default Final

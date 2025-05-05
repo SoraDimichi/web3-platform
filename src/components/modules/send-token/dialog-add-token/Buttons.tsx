@@ -1,11 +1,11 @@
 import { Button } from "@/components/ui"
 import { DialogFooter } from "@/components/ui/dialog"
-import type { DialogInnerP } from "./dialog-inner"
+import type { DialogInnerProps } from "./dialog-inner"
 import { useAccount } from "wagmi"
 
-type ButtonsP = Pick<DialogInnerP, "form" | "back" | "stage">
+type ButtonsProps = Pick<DialogInnerProps, "form" | "back" | "stage">
 
-function Buttons({ form, back, stage }: ButtonsP) {
+function Buttons({ form, back, stage }: ButtonsProps) {
   const { isConnected } = useAccount()
 
   return (

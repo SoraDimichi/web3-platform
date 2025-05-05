@@ -30,7 +30,7 @@ const errorHandler = (e: unknown) => {
   return message
 }
 
-type UseAddTokenFormP = {
+type UseAddTokenFormProps = {
   tokens: Tokens
   activate: (t: Token) => void
   add: (t: Token) => void
@@ -38,7 +38,7 @@ type UseAddTokenFormP = {
   close: () => void
 }
 
-function useAddTokenForm(p: UseAddTokenFormP) {
+function useAddTokenForm(p: UseAddTokenFormProps) {
   const { tokens, activate, add, close, addressUser } = p
   const form = useForm({
     resolver: zodResolver(addTokenSchema),

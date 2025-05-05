@@ -4,13 +4,13 @@ import type { Token, Tokens } from "@/types/token"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarImage } from "@/components/ui/avatar"
 
-export type TokenListP = {
+export type TokenListProps = {
   active: Token
   tokens: Tokens
   activate: (a: Token) => void
 }
 
-const TokensDefault = memo(({ activate, active, tokens }: TokenListP) =>
+const TokensDefault = memo(({ activate, active, tokens }: TokenListProps) =>
   [...tokens.entries()].map(([address, data]) => (
     <DropdownMenuItem
       disabled={address === active.address}

@@ -1,9 +1,9 @@
 import { Avatar, AvatarImage } from "@/components/ui/avatar"
 import type { State } from "@/hooks/use-add-token-form"
 
-type AmountP = Omit<State, "deciamals">
+type AmountProps = Omit<State, "deciamals">
 
-function Amount({ image, name, balanceOf, symbol }: AmountP) {
+function Amount({ image, name, balanceOf, symbol }: AmountProps) {
   return (
     <div className="grid grid-cols-[min-content_1fr] gap-x-1">
       <Avatar className="row-span-2 size-12">
