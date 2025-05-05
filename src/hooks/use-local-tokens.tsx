@@ -2,25 +2,34 @@ import type { Token, Tokens } from "@/types/token"
 import useLocalStorage from "use-local-storage"
 import type { Address } from "viem"
 
+const serializer = (map: Tokens | undefined) =>
+  map ? JSON.stringify([...map.entries()]) : ""
+const parser = (str: string): Tokens => new Map(JSON.parse(str))
+
+const options = { serializer, parser }
+
 function useLocalTokens() {
-  const [tokens, setTokens] = useLocalStorage<Tokens>("tokens", [])
+  const [tokens, setTokens] = useLocalStorage<Tokens>(
+    "tokens",
+    new Map(),
+    options,
+  )
 
-  const addToken = ({ address, ...meta }: Token) =>
+  const addToken = ({ address, ...rest }: Token) =>
     setTokens((prev) => {
-      if (!prev) {
-        return prev
-      }
-
-      return [...prev, [address, meta]]
+      if (!prev) return
+      const updated = new Map(prev)
+      updated.set(address, rest)
+      return updated
     })
 
   const removeToken = (address: Address) => {
     setTokens((prev) => {
-      if (!prev) {
-        return prev
-      }
+      if (!prev?.has(address)) return prev
 
-      return prev.filter(([a]) => a === address)
+      const updated = new Map(prev)
+      updated.delete(address)
+      return updated
     })
   }
 

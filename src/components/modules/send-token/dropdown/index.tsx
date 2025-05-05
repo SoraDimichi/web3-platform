@@ -1,7 +1,14 @@
-import type { Token, Tokens } from "@/types/token"
 import type { Address } from "viem"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu"
 import TokensDefault from "./tokens-default"
 import TokensLocal from "./tokens-local"
+import type { Tokens, Token } from "@/types/token"
+import Trigger from "./trigger"
 
 export type DropdownP = {
   active: Token
@@ -10,12 +17,19 @@ export type DropdownP = {
   tokens: Tokens
 }
 
-function Dropdown(p: DropdownP) {
+function Dropdown(p: DropdownP & { className?: string }) {
   return (
-    <div>
-      <TokensLocal {...p} />
-      <TokensDefault active={p.active} activate={p.activate} />
-    </div>
+    <DropdownMenu>
+      <Trigger active={p.active} className={p.className} />
+      <DropdownMenuContent>
+        <DropdownMenuLabel>Custom tokens</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <TokensLocal {...p} />
+        <DropdownMenuLabel>Default Tokens</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <TokensDefault active={p.active} activate={p.activate} />
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 

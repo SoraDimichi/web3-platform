@@ -1,11 +1,11 @@
-import { readForFirstStage, readForZeroStage } from "@/lib/api/add-token"
 import addressSchema from "@/lib/schema-address"
-import type { Token, Tokens } from "@/types/token"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
-import type { Address } from "viem"
 import { z } from "zod"
+import { readForZeroStage, readForFirstStage } from "@/lib/api/add-token"
+import type { Token, Tokens } from "@/types/token"
+import type { Address } from "viem"
 
 export const addTokenSchema = z.object({ address: addressSchema })
 type FormValues = z.infer<typeof addTokenSchema>
@@ -55,17 +55,17 @@ function useAddTokenForm(p: UseAddTokenFormP) {
   }
 
   const stage0 = async (address: Address) => {
-    const previoslyAddedToken = tokens?.[address]
-    if (previoslyAddedToken) {
-      activate({ address, ...previoslyAddedToken })
+    const previouslyAddedToken = tokens.get(address)
+    if (previouslyAddedToken) {
+      activate({ address, ...previouslyAddedToken })
       return setState((prev) => ({
-        data: { ...prev.data, name: previoslyAddedToken.name },
+        data: { ...prev.data, name: previouslyAddedToken.name },
         stage: 3,
       }))
     }
 
     const { decimals, name } = await readForZeroStage(address)
-    
+
     setState((prev) => ({
       stage: prev.stage + 1,
       data: { ...prev.data, address, decimals, name },

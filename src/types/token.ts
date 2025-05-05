@@ -8,5 +8,5 @@ export type Token = {
   image: string
 }
 
-export type TokenMeta = Omit<Token, "address">
-export type Tokens = [Address, TokenMeta][]
+export type TokenData = Omit<Token, "address">
+export type Tokens = Map<Address, TokenData>
