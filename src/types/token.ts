@@ -10,3 +10,5 @@ export type Token = {
 
 export type TokenData = Omit<Token, "address">
 export type Tokens = Map<Address, TokenData>
+
+export type TokensByChain = Record<string, Tokens>
