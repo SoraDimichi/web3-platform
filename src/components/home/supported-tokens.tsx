@@ -1,4 +1,4 @@
-import { TOKENS } from "@/constants/tokens"
+import { TOKENS_MAP } from "@/constants/tokens"
 import type { Token } from "@/types/token"
 import { PlusIcon } from "lucide-react"
 import type { ComponentPropsWithoutRef } from "react"
@@ -42,11 +42,11 @@ export function SupportedTokens() {
     })
   }
 
-  const sortedTokens = TOKENS.filter(([_, meta]) =>
-    tokensToShow.includes(meta.symbol),
-  ).sort(([_addressA, metaA], [_addressB, metaB]) =>
-    metaA.symbol > metaB.symbol ? 1 : -1,
-  )
+  const sortedTokens = [...TOKENS_MAP]
+    .filter(([_, meta]) => tokensToShow.includes(meta.symbol))
+    .sort(([_addressA, metaA], [_addressB, metaB]) =>
+      metaA.symbol > metaB.symbol ? 1 : -1,
+    )
 
   return (
     <>
