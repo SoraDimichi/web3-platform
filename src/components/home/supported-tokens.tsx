@@ -3,7 +3,7 @@ import type { Token } from "@/types/token"
 import { PlusIcon } from "lucide-react"
 import type { ComponentPropsWithoutRef } from "react"
 import { toast } from "sonner"
-import { useWatchAsset } from "wagmi"
+import { useAccount, useWatchAsset } from "wagmi"
 import { Button, Spinner } from "../ui"
 
 const tokensToShow = [
@@ -20,13 +20,19 @@ const tokensToShow = [
 ]
 
 export function SupportedTokens() {
+  const { address } = useAccount()
+
   const { watchAsset, isPending, variables } = useWatchAsset({
     mutation: {
       onSuccess: () => {
         toast.success("The token was successfully added")
       },
       onError: ({ message }) => {
-        if (!message.includes("rejected")) {
+        if (!address) {
+          toast.warning("Couldn't add the token", {
+            description: "Please, connect your wallet",
+          })
+        } else if (!message.includes("rejected")) {
           toast.error("Couldn't add the token", {
             description: "Please, try again later",
           })
