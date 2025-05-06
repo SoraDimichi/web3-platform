@@ -41,9 +41,9 @@ export function SupportedTokens() {
     })
   }
 
-  const basic = TOKENS_MAP[chainId]
+  const tokensByChain = TOKENS_MAP[chainId]
 
-  const sortedTokens = [...basic.entries()]
+  const sortedTokens = [...tokensByChain.entries()]
     .filter(([_, meta]) => LANDING_PAGE_TOKENS.includes(meta.symbol))
     .sort(([_addressA, metaA], [_addressB, metaB]) =>
       metaA.symbol > metaB.symbol ? 1 : -1,
