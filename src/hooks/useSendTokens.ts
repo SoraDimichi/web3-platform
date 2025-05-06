@@ -18,14 +18,10 @@ export function useSendToken({
   const { data: walletClient } = useWalletClient()
   const publicClient = usePublicClient()
 
-  const [isLoading, setIsLoading] = useState(false)
-  const [isSuccess, setIsSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const send = async () => {
-    setIsSuccess(false)
     setError(null)
-    setIsLoading(true)
     try {
       const hash = token.address
         ? await walletClient?.writeContract({
@@ -44,15 +40,12 @@ export function useSendToken({
       const receipt = await publicClient?.waitForTransactionReceipt({ hash })
       if (receipt?.status !== "success") throw new Error("Tx failed")
 
-      setIsSuccess(true)
       return true
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unknown error")
       return false
-    } finally {
-      setIsLoading(false)
     }
   }
 
-  return { send, isLoading, isSuccess, error }
+  return { send, error }
 }

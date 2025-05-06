@@ -26,7 +26,7 @@ function SendToken() {
   const chainId = chain?.id ?? MAIN_NET_ID
 
   const [active, activate] = useState<Token>(DEFAULT_TOKEN)
-  const [local = new Map(), add, del] = useLocalTokens()
+  const [local, add, del] = useLocalTokens()
 
   const form = useForm({
     resolver: zodResolver(schema),
@@ -39,13 +39,13 @@ function SendToken() {
     setValue,
     watch,
     reset,
-    formState: { errors, isValid, isSubmitting },
+    formState: { errors, isValid, isSubmitting, isSubmitSuccessful },
   } = form
 
   const amount = watch("amount")
   const to = watch("to")
 
-  const { send, isSuccess, error } = useSendToken({
+  const { send, error } = useSendToken({
     to: to as Address,
     amount,
     token: active,
@@ -62,7 +62,7 @@ function SendToken() {
   const handleSubmitForm = async () => {
     await send()
     await refetch()
-    if (isSuccess) {
+    if (isSubmitSuccessful) {
       reset()
     }
   }
