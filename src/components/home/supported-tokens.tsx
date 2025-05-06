@@ -3,7 +3,9 @@ import {
   MAIN_NET_ID,
   TOKENS_MAP,
 } from "@/constants/tokens"
+import { WalletNotConnectedError } from "@/types/errors"
 import type { Token } from "@/types/token"
+import { Link } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
 import type { ComponentPropsWithoutRef } from "react"
 import { toast } from "sonner"
@@ -11,34 +13,32 @@ import { useAccount, useWatchAsset } from "wagmi"
 import { Button, Spinner } from "../ui"
 
 export function SupportedTokens() {
-  const { address, chain } = useAccount()
+  const { chain } = useAccount()
 
   const chainId = chain?.id ?? MAIN_NET_ID
 
-  const { watchAsset, isPending, variables } = useWatchAsset({
-    mutation: {
-      onSuccess: () => {
-        toast.success("The token was successfully added")
-      },
-      onError: () => {
-        if (!address) {
-          toast.warning("Couldn't add the token", {
-            description: "Please, connect your wallet",
-          })
-        } else {
+  const { watchAssetAsync, isPending, variables, reset } = useWatchAsset()
+
+  const handleWatchAsset = async (token: Token) => {
+    try {
+      await watchAssetAsync({
+        type: "ERC20",
+        options: token,
+      })
+      toast.success("The token was successfully added")
+    } catch (error) {
+      if (error instanceof WalletNotConnectedError) {
+        return
+      }
+
+      if (error instanceof Error) {
+        if (error.message.includes("rejected")) reset()
+        else
           toast.error("Couldn't add the token", {
             description: "Please, try again later",
           })
-        }
-      },
-    },
-  })
-
-  const handleWatchAsset = (token: Token) => {
-    watchAsset({
-      type: "ERC20",
-      options: token,
-    })
+      }
+    }
   }
 
   const tokensByChain = TOKENS_MAP[chainId]
@@ -46,7 +46,7 @@ export function SupportedTokens() {
   const sortedTokens = [...tokensByChain.entries()]
     .filter(([_, meta]) => LANDING_PAGE_TOKENS.includes(meta.symbol))
     .sort(([_addressA, metaA], [_addressB, metaB]) =>
-      metaA.symbol > metaB.symbol ? 1 : -1,
+      metaA.symbol.localeCompare(metaB.symbol),
     )
 
   return (
@@ -55,31 +55,45 @@ export function SupportedTokens() {
         Supported ERC-20 tokens
       </h3>
 
-      <div className="mt-12 grid max-w-[1200px] grid-cols-2">
-        <div className="flex flex-col justify-between gap-6">
-          <div className="grid h-fit grid-cols-2 items-center gap-6">
-            {sortedTokens.map(([address, meta]) => (
-              <SupportedTokenButton
-                key={address}
-                meta={meta}
-                isLoading={isPending && variables.options.address === address}
-                disabled={isPending}
-                onClick={() => {
-                  handleWatchAsset({ ...meta, address })
-                }}
-              />
-            ))}
+      {sortedTokens.length ? (
+        <div className="mt-12 grid max-w-[1200px] grid-cols-2">
+          <div className="flex flex-col justify-between gap-6">
+            <div className="grid h-fit grid-cols-2 items-center gap-6">
+              {sortedTokens.map(([address, meta]) => (
+                <SupportedTokenButton
+                  key={address}
+                  meta={meta}
+                  isLoading={
+                    isPending && variables?.options?.address === address
+                  }
+                  disabled={isPending}
+                  onClick={() => {
+                    handleWatchAsset({ ...meta, address })
+                  }}
+                />
+              ))}
+            </div>
+
+            <p>Or any other ERC-20 token of yours</p>
           </div>
 
-          <p>Or any other ERC-20 token of yours</p>
+          <img
+            src="/supported-tokens.png"
+            alt="supported tokens"
+            className="rounded-lg"
+            loading="lazy"
+          />
         </div>
-
-        <img
-          src="/supported-tokens.png"
-          alt="supported tokens"
-          className="rounded-lg"
-        />
-      </div>
+      ) : (
+        <div className="mt-14 flex w-full flex-col items-center justify-center gap-1">
+          <div>No supported tokens found on {chain?.name} :(</div>
+          <Button asChild variant="link">
+            <Link to="/send-token">
+              You can try add the token of this network here
+            </Link>
+          </Button>
+        </div>
+      )}
     </>
   )
 }
@@ -109,7 +123,7 @@ function SupportedTokenButton({
           <span className="inline-flex w-full items-center gap-x-2">
             <img
               src={image}
-              alt={image}
+              alt={symbol}
               width={32}
               height={32}
               className="rounded-full"
