@@ -1,3 +1,3 @@
-export function SendTokenView() {
-  return <section className="container">Hello, Send Token View!</section>
-}
+import SendTokenView from "@/components/modules/send-token"
+
+export default SendTokenView
