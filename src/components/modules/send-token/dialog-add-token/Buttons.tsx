@@ -1,11 +1,13 @@
 import { Button } from "@/components/ui"
 import { DialogFooter } from "@/components/ui/dialog"
-import type { DialogInnerP } from "./dialog-inner"
+import type { DialogInnerProps } from "./dialog-inner"
 import { useAccount } from "wagmi"
 
-type ButtonsP = Pick<DialogInnerP, "form" | "back" | "stage">
+type ButtonsProps = Pick<DialogInnerProps, "back" | "stage"> & {
+  isSubmitting: boolean
+}
 
-function Buttons({ form, back, stage }: ButtonsP) {
+function Buttons({ isSubmitting, back, stage }: ButtonsProps) {
   const { isConnected } = useAccount()
 
   return (
@@ -13,7 +15,7 @@ function Buttons({ form, back, stage }: ButtonsP) {
       {(stage === 1 || stage === 2) && (
         <Button
           onClick={back}
-          disabled={!isConnected || form.formState.isSubmitting}
+          disabled={!isConnected || isSubmitting}
           type="button"
           className="flex-1"
         >
@@ -21,7 +23,7 @@ function Buttons({ form, back, stage }: ButtonsP) {
         </Button>
       )}
       <Button
-        disabled={!isConnected || form.formState.isSubmitting}
+        disabled={!isConnected || isSubmitting}
         type="submit"
         className="flex-1"
       >

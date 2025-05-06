@@ -6,17 +6,17 @@ import {
 import { Form } from "@/components/ui/form"
 import Amount from "./amount"
 import Warning from "./alert"
-import FinalScreen from "./final-screen"
+import Final from "./final-screen"
 import Inputs from "./inputs"
 import type useAddTokenForm from "@/hooks/use-add-token-form"
 import Buttons from "./Buttons"
 
-export type DialogInnerP = Omit<
+export type DialogInnerProps = Omit<
   ReturnType<typeof useAddTokenForm>,
   "reset" | "close"
 >
 
-function DialogInner(p: DialogInnerP) {
+function DialogInner(p: DialogInnerProps) {
   const { stage, data, form, onSubmit, back } = p
 
   return (
@@ -42,10 +42,14 @@ function DialogInner(p: DialogInnerP) {
                 )}
               </>
             ) : (
-              <FinalScreen {...data} />
+              <Final {...data} />
             )}
           </div>
-          <Buttons back={back} stage={stage} form={form} />
+          <Buttons
+            back={back}
+            stage={stage}
+            isSubmitting={form.formState.isSubmitting}
+          />
         </form>
       </Form>
     </DialogContent>

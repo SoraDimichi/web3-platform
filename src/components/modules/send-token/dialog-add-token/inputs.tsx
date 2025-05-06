@@ -11,12 +11,12 @@ import type { UseFormReturn } from "react-hook-form"
 import type { State } from "@/hooks/use-add-token-form"
 import { useAccount } from "wagmi"
 
-type InputsP = {
+type InputsProps = {
   stage: number
   data: State
   form: UseFormReturn<{ address: string }>
 }
-function Inputs({ stage, data, form }: InputsP) {
+function Inputs({ stage, data, form }: InputsProps) {
   const { isConnected } = useAccount()
   return (
     <fieldset

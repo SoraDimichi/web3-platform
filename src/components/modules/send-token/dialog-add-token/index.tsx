@@ -6,13 +6,13 @@ import DialogInner from "./dialog-inner"
 import useAddTokenForm from "@/hooks/use-add-token-form"
 import { useAccount } from "wagmi"
 
-export type DialogAddTokenP = {
+export type DialogAddTokenProps = {
   tokens: Tokens
   activate: (t: Token) => void
   add: (t: Token) => void
 }
 
-function DialogAddToken({ ...p }: DialogAddTokenP) {
+function DialogAddToken({ ...p }: DialogAddTokenProps) {
   const [open, setOpen] = useState(false)
   const { address: addressUser } = useAccount()
 

@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils"
 import type { Token } from "@/types/token"
 import { Avatar } from "@radix-ui/react-avatar"
 
-type TriggerP = { active: Token; className?: string }
-function Trigger({ active, className }: TriggerP) {
+type TriggerProps = { active: Token; className?: string }
+function Trigger({ active, className }: TriggerProps) {
   return (
     <DropdownMenuTrigger className={cn("flex items-center gap-1", className)}>
       <Avatar className="size-6">

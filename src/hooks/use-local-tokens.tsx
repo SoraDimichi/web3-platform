@@ -1,39 +1,66 @@
-import type { Token, Tokens } from "@/types/token"
+import { MAIN_NET_ID } from "@/constants/tokens"
+import type { Token, TokenData, TokensByChain } from "@/types/token"
 import useLocalStorage from "use-local-storage"
 import type { Address } from "viem"
+import { useAccount } from "wagmi"
 
-const serializer = (map: Tokens | undefined) =>
-  map ? JSON.stringify([...map.entries()]) : ""
-const parser = (str: string): Tokens => new Map(JSON.parse(str))
+const serializer = (value?: TokensByChain) =>
+  value
+    ? JSON.stringify(
+        Object.fromEntries(
+          Object.entries(value).map(([chain, map]) => [
+            chain,
+            [...map.entries()],
+          ]),
+        ),
+      )
+    : ""
+
+const parser = (str: string): TokensByChain =>
+  Object.fromEntries(
+    Object.entries(JSON.parse(str)).map(([chain, entries]) => [
+      chain,
+      new Map(entries as Readonly<[Address, TokenData]>[]),
+    ]),
+  )
 
 const options = { serializer, parser }
 
 function useLocalTokens() {
-  const [tokens, setTokens] = useLocalStorage<Tokens>(
+  const { chain } = useAccount()
+  const [tokens, setTokens] = useLocalStorage<TokensByChain>(
     "tokens",
-    new Map(),
+    { [MAIN_NET_ID]: new Map() },
     options,
   )
+
+  const chainId = chain?.id ?? 1
 
   const addToken = ({ address, ...rest }: Token) =>
     setTokens((prev) => {
       if (!prev) return
-      const updated = new Map(prev)
+
+      const current = prev[chainId]
+
+      const updated = new Map(current)
       updated.set(address, rest)
-      return updated
+      return { ...prev, [chainId]: updated }
     })
 
   const removeToken = (address: Address) => {
     setTokens((prev) => {
-      if (!prev?.has(address)) return prev
+      if (!prev) return
 
-      const updated = new Map(prev)
+      const current = prev[chainId]
+      if (!current.has(address)) return prev
+
+      const updated = new Map(current)
       updated.delete(address)
-      return updated
+      return { ...prev, [chainId]: updated }
     })
   }
 
-  return [tokens, addToken, removeToken] as const
+  return [tokens[chainId], addToken, removeToken] as const
 }
 
 export default useLocalTokens
