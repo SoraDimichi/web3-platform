@@ -53,10 +53,13 @@ export const readForFirstStage = async (
   address: Address,
   addressUser: Address,
 ) => {
-  const [{ image }, { balanceOf, symbol }] = await Promise.all([
+  const [coingeckoData, { balanceOf, symbol }] = await Promise.all([
     getCoingeckoImage(address),
     readContractsForFirstStage(address, addressUser),
   ])
 
-  return { image: image.large, balanceOf, symbol }
+  // Добавляем проверку на существование image и image.large
+  const imageUrl = coingeckoData?.image?.large || null
+
+  return { image: imageUrl, balanceOf, symbol }
 }

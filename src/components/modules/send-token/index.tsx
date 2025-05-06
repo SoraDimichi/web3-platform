@@ -8,15 +8,13 @@ import {
   DEFAULT_TOKEN,
   DEFAULT_TOKEN_ADDRESS,
   MAIN_NET_ID,
-  TOKENS_MAP,
 } from "@/constants/tokens"
-import useLocalTokens from "@/hooks/use-local-tokens"
 import { useSendToken } from "@/hooks/useSendTokens.ts"
-import type { Token, Tokens } from "@/types/token"
+import type { Token } from "@/types/token"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useState } from "react"
 import { Form, useForm } from "react-hook-form"
-import { type Address, formatUnits } from "viem"
+import type { Address } from "viem"
 import { useAccount, useBalance } from "wagmi"
 import { schema } from "./schema"
 
@@ -24,9 +22,7 @@ function SendToken() {
   const { address: paymentAddress, chain } = useAccount()
 
   const chainId = chain?.id ?? MAIN_NET_ID
-
   const [active, activate] = useState<Token>(DEFAULT_TOKEN)
-  const [local, add, del] = useLocalTokens()
 
   const form = useForm({
     resolver: zodResolver(schema),
@@ -67,36 +63,13 @@ function SendToken() {
     }
   }
 
-  const remove = (address: Address) => {
-    if (active.address === address) activate(DEFAULT_TOKEN)
-    del(address)
-  }
-
-  const basic = TOKENS_MAP[chainId]
-
-  const all: Tokens = new Map([...basic.entries(), ...local.entries()])
-
-  const formattedBalance = formatUnits(
-    balance?.value ?? 0n,
-    balance?.decimals ?? 18,
-  )
-  const formatted = Number(formattedBalance).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 4,
-  })
-
   const tokenInputProps: TokenInputProps = {
     amount,
     setAmount: (value) => setValue("amount", value, { shouldValidate: true }),
     active,
     activate,
-    remove,
-    formattedBalance,
-    formatted,
-    local,
-    all,
-    add,
-    basic,
+    balance,
+    chainId,
   }
 
   const isButtonDisabled = isSubmitting || !isValid

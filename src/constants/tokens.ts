@@ -357,16 +357,16 @@ export const TOKENS = {
   },
 } as const
 
+export const DEFAULT_TOKEN_ADDRESS: Address =
+  "0x0000000000000000000000000000000000000000"
+
 export const DEFAULT_TOKEN = {
-  address: undefined,
+  address: DEFAULT_TOKEN_ADDRESS,
   name: "Ether",
   symbol: "ETH",
   decimals: 18,
   image: "https://cryptach.org/crypto-logo/ethereum-eth-logo.svg",
 }
-
-export const DEFAULT_TOKEN_ADDRESS =
-  "0x0000000000000000000000000000000000000000"
 
 export const TOKENS_MAP = Object.fromEntries(
   Object.entries(TOKENS).map(([chain, tokens]) => {
