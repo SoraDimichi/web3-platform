@@ -1,8 +1,9 @@
 import type { TokensByChain } from "@/types/token"
-import { mainnet, sepolia } from "wagmi/chains"
+import { mainnet, polygonAmoy, sepolia } from "wagmi/chains"
 
 export const MAIN_NET_ID = mainnet.id
 export const SEPOLIA = sepolia.id
+export const AMOY = polygonAmoy.id
 
 export const TOKENS = {
   [MAIN_NET_ID]: {
@@ -115,7 +116,8 @@ export const TOKENS = {
       name: "Optimism",
       symbol: "OP",
       decimals: 18,
-      image: "https://www.optimism.io/brand/optimism-logo.svg",
+      image:
+        "https://coin-images.coingecko.com/coins/images/25244/large/Optimism.png?1696524060",
     },
     "0x6982508145454Ce325dDbE47a25d4ec3d2311933": {
       name: "Pepe",
@@ -207,7 +209,7 @@ export const TOKENS = {
       image:
         "https://coin-images.coingecko.com/coins/images/677/large/basic-attention-token.png?1696501867",
     },
-    "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": {
+    "0x8805B377F0a28846198e81120179C4Ca5c6D5318": {
       name: "Wrapped BTC",
       symbol: "WBTC",
       decimals: 8,
@@ -279,6 +281,78 @@ export const TOKENS = {
       symbol: "DOGE",
       decimals: 18,
       image: "https://cryptach.org/crypto-logo/Dogecoin%20(DOGE).svg",
+    },
+  },
+  [AMOY]: {
+    "0x34cd8b477eb916c1c4224b2FFA80DE015cCC671b": {
+      name: "Arbitrum",
+      symbol: "ARB",
+      decimals: 18,
+      image:
+        "https://coin-images.coingecko.com/coins/images/16547/large/photo_2023-03-29_21.47.00.jpeg?1696520433",
+    },
+    "0x1519d41F48F3621bCd583aa646C95217F87D3A99": {
+      name: "Dai Stablecoin",
+      symbol: "DAI",
+      decimals: 18,
+      image:
+        "https://coin-images.coingecko.com/coins/images/9956/large/Badge_Dai.png?1696509996",
+    },
+    "0x0de27cBf804F1665eBc2F927944f54aA70cB4fC1": {
+      name: "Dogecoin",
+      symbol: "DOGE",
+      decimals: 18,
+      image:
+        "https://coin-images.coingecko.com/coins/images/5/large/dogecoin.png?1696501409",
+    },
+    "0xaa79133956a0F53Ef774c5b0e302784caF4A8Cc2": {
+      name: "ChainLink Token",
+      symbol: "LINK",
+      decimals: 18,
+      image:
+        "https://coin-images.coingecko.com/coins/images/877/large/chainlink-new-logo.png?1696502009",
+    },
+    "0x8E4eCf56B8736A83CE17213187118231D3C06FFF": {
+      name: "Optimism",
+      symbol: "OP",
+      decimals: 18,
+      image:
+        "https://coin-images.coingecko.com/coins/images/25244/large/Optimism.png?1696524060",
+    },
+    "0x0c02cb84eEF5f3EA61be9DfeC7F884dffc1fa6c0": {
+      name: "Pepe",
+      symbol: "PEPE",
+      decimals: 18,
+      image:
+        "https://coin-images.coingecko.com/coins/images/29850/large/pepe-token.jpeg?1696526736",
+    },
+    "0xEe7356FB1362fD659D03892719d424Bd8D9D8f70": {
+      name: "TRON",
+      symbol: "TRX",
+      decimals: 18,
+      image:
+        "https://coin-images.coingecko.com/coins/images/1094/large/tron-logo.png?1696502212",
+    },
+    "0x0a6DFA1eEf85B94E7e753bA222A6AcF2aE6C1a8b": {
+      name: "Tether USD",
+      symbol: "USDT",
+      decimals: 6,
+      image:
+        "https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661",
+    },
+    "0x6fD3B0bfB19Dc9C02f79E1e6E32444A390842700": {
+      name: "USD Coin",
+      symbol: "USDC",
+      decimals: 6,
+      image:
+        "https://coin-images.coingecko.com/coins/images/6319/large/usdc.png?1696507741",
+    },
+    "0x36Ea22735269Cb7AA2A931Dd871a73c0a9124f2B": {
+      name: "Wrapped Bitcoin",
+      symbol: "WBTC",
+      decimals: 8,
+      image:
+        "https://coin-images.coingecko.com/coins/images/7598/large/wrapped_bitcoin_wbtc.png?1696508326",
     },
   },
 } as const
