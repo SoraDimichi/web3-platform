@@ -1,4 +1,8 @@
-import { TOKENS_MAP } from "@/constants/tokens"
+import {
+  LANDING_PAGE_TOKENS,
+  MAIN_NET_ID,
+  TOKENS_MAP,
+} from "@/constants/tokens"
 import type { Token } from "@/types/token"
 import { PlusIcon } from "lucide-react"
 import type { ComponentPropsWithoutRef } from "react"
@@ -6,33 +10,22 @@ import { toast } from "sonner"
 import { useAccount, useWatchAsset } from "wagmi"
 import { Button, Spinner } from "../ui"
 
-const tokensToShow = [
-  "WBTC",
-  "OP",
-  "PEPE",
-  "TRX",
-  "USDC",
-  "ARB",
-  "DAI",
-  "DOGE",
-  "LINK",
-  "USDT",
-]
-
 export function SupportedTokens() {
-  const { address } = useAccount()
+  const { address, chain } = useAccount()
+
+  const chainId = chain?.id ?? MAIN_NET_ID
 
   const { watchAsset, isPending, variables } = useWatchAsset({
     mutation: {
       onSuccess: () => {
         toast.success("The token was successfully added")
       },
-      onError: ({ message }) => {
+      onError: () => {
         if (!address) {
           toast.warning("Couldn't add the token", {
             description: "Please, connect your wallet",
           })
-        } else if (!message.includes("rejected")) {
+        } else {
           toast.error("Couldn't add the token", {
             description: "Please, try again later",
           })
@@ -48,8 +41,10 @@ export function SupportedTokens() {
     })
   }
 
-  const sortedTokens = [...TOKENS_MAP]
-    .filter(([_, meta]) => tokensToShow.includes(meta.symbol))
+  const basic = TOKENS_MAP[chainId]
+
+  const sortedTokens = [...basic.entries()]
+    .filter(([_, meta]) => LANDING_PAGE_TOKENS.includes(meta.symbol))
     .sort(([_addressA, metaA], [_addressB, metaB]) =>
       metaA.symbol > metaB.symbol ? 1 : -1,
     )

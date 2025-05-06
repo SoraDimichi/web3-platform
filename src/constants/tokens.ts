@@ -150,3 +150,16 @@ export const TOKENS_MAP = Object.fromEntries(
     new Map(Object.entries(tokens)),
   ]),
 ) as TokensByChain
+
+export const LANDING_PAGE_TOKENS = [
+  "WBTC",
+  "OP",
+  "PEPE",
+  "TRX",
+  "USDC",
+  "ARB",
+  "DAI",
+  "DOGE",
+  "LINK",
+  "USDT",
+]
