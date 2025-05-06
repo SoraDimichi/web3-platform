@@ -1,6 +1,8 @@
 import type { TokensByChain } from "@/types/token"
+import { mainnet } from "wagmi/chains"
 
-export const MAIN_NET_ID = 1
+export const MAIN_NET_ID = mainnet.id
+
 export const TOKENS = {
   [MAIN_NET_ID]: {
     "0xdac17f958d2ee523a2206206994597c13d831ec7": {

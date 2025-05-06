@@ -45,7 +45,11 @@ function DialogInner(p: DialogInnerProps) {
               <Final {...data} />
             )}
           </div>
-          <Buttons back={back} stage={stage} form={form} />
+          <Buttons
+            back={back}
+            stage={stage}
+            isSubmitting={form.formState.isSubmitting}
+          />
         </form>
       </Form>
     </DialogContent>

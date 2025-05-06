@@ -3,9 +3,11 @@ import { DialogFooter } from "@/components/ui/dialog"
 import type { DialogInnerProps } from "./dialog-inner"
 import { useAccount } from "wagmi"
 
-type ButtonsProps = Pick<DialogInnerProps, "form" | "back" | "stage">
+type ButtonsProps = Pick<DialogInnerProps, "back" | "stage"> & {
+  isSubmitting: boolean
+}
 
-function Buttons({ form, back, stage }: ButtonsProps) {
+function Buttons({ isSubmitting, back, stage }: ButtonsProps) {
   const { isConnected } = useAccount()
 
   return (
@@ -13,7 +15,7 @@ function Buttons({ form, back, stage }: ButtonsProps) {
       {(stage === 1 || stage === 2) && (
         <Button
           onClick={back}
-          disabled={!isConnected || form.formState.isSubmitting}
+          disabled={!isConnected || isSubmitting}
           type="button"
           className="flex-1"
         >
@@ -21,7 +23,7 @@ function Buttons({ form, back, stage }: ButtonsProps) {
         </Button>
       )}
       <Button
-        disabled={!isConnected || form.formState.isSubmitting}
+        disabled={!isConnected || isSubmitting}
         type="submit"
         className="flex-1"
       >
