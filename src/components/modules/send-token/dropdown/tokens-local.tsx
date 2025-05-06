@@ -5,7 +5,7 @@ import { Avatar, AvatarImage } from "@/components/ui/avatar"
 import type { TokenListProps } from "./tokens-default"
 
 export type TokenListRemovableProps = TokenListProps & {
-  remove: (a: Address) => void
+  remove: (address: Address) => void
 }
 
 function TokensLocal(p: TokenListRemovableProps) {
@@ -15,14 +15,14 @@ function TokensLocal(p: TokenListRemovableProps) {
       <DropdownMenuItem
         disabled={address === active.address}
         key={address}
-        onClick={() => activate({ address: address as Address, ...data })}
+        onClick={() => activate({ address: address, ...data })}
       >
         <Avatar className="size-6">
           <AvatarImage src={data.image} className="bg-black" />
         </Avatar>
         {data.symbol}
       </DropdownMenuItem>
-      <Button onClick={() => remove(address as Address)} variant="ghost">
+      <Button onClick={() => remove(address)} variant="ghost">
         x
       </Button>
     </div>

@@ -2,7 +2,7 @@ import { MAIN_NET_ID } from "@/constants/tokens"
 import type { Token, TokenData, TokensByChain } from "@/types/token"
 import useLocalStorage from "use-local-storage"
 import type { Address } from "viem"
-import { useAccount } from "wagmi"
+import { useAccount, useReadContracts } from "wagmi"
 
 const serializer = (value?: TokensByChain) =>
   value

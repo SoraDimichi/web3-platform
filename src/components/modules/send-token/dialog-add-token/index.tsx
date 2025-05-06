@@ -8,8 +8,8 @@ import { useAccount } from "wagmi"
 
 export type DialogAddTokenProps = {
   tokens: Tokens
-  activate: (t: Token) => void
-  add: (t: Token) => void
+  activate: (token: Token) => void
+  add: (token: Token) => void
 }
 
 function DialogAddToken({ ...p }: DialogAddTokenProps) {

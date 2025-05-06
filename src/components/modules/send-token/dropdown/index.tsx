@@ -12,8 +12,8 @@ import Trigger from "./trigger"
 
 export type DropdownProps = {
   active: Token
-  activate: (t: Token) => void
-  remove: (a: Address) => void
+  activate: (token: Token) => void
+  remove: (address: Address) => void
   tokens: Tokens
   basic: Tokens
 }

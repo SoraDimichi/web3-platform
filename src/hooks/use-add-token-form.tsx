@@ -6,6 +6,7 @@ import { z } from "zod"
 import { readForZeroStage, readForFirstStage } from "@/lib/api/add-token"
 import type { Token, Tokens } from "@/types/token"
 import type { Address } from "viem"
+import { useReadContracts } from "wagmi"
 
 export const addTokenSchema = z.object({ address: addressSchema })
 type FormValues = z.infer<typeof addTokenSchema>
@@ -32,8 +33,8 @@ const errorHandler = (e: unknown) => {
 
 type UseAddTokenFormProps = {
   tokens: Tokens
-  activate: (t: Token) => void
-  add: (t: Token) => void
+  activate: (token: Token) => void
+  add: (token: Token) => void
   addressUser: Address | undefined
   close: () => void
 }
