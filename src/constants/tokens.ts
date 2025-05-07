@@ -147,6 +147,13 @@ export const TOKENS = {
     },
   },
   [SEPOLIA]: {
+      "0x8E4eCf56B8736A83CE17213187118231D3C06FFF": {
+          name: "Optimism",
+          symbol: "OP",
+          decimals: 18,
+          image:
+              "https://coin-images.coingecko.com/coins/images/25244/large/Optimism.png?1696524060",
+      },
     "0x8aC43Ed0652168827FA3906577dD44e4819B11D1": {
       name: "Tether USD",
       symbol: "USDT",
@@ -161,54 +168,12 @@ export const TOKENS = {
       image:
         "https://coin-images.coingecko.com/coins/images/9956/large/Badge_Dai.png?1696509996",
     },
-    "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2": {
-      name: "Wrapped Ether",
-      symbol: "WETH",
-      decimals: 18,
-      image:
-        "https://coin-images.coingecko.com/coins/images/2518/large/weth.png?1696503332",
-    },
-    "0xBe9895146f7AF43049ca1c1AE358B0541Ea49704": {
-      name: "Coinbase Wrapped Staked ETH",
-      symbol: "cbETH",
-      decimals: 18,
-      image:
-        "https://coin-images.coingecko.com/coins/images/27008/large/cbeth.png?1709186989",
-    },
-    "0x4fabb145d64652a948d72533023f6e7a623c7c53": {
-      name: "BUSD",
-      symbol: "BUSD",
-      decimals: 18,
-      image:
-        "https://coin-images.coingecko.com/coins/images/9576/large/BUSDLOGO.jpg?1696509654",
-    },
     "0x53BB015921600B6E4b373125B90143090F957d50": {
       name: "ChainLink Token",
       symbol: "LINK",
       decimals: 18,
       image:
         "https://coin-images.coingecko.com/coins/images/877/large/chainlink-new-logo.png?1696502009",
-    },
-    "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84": {
-      name: "Liquid staked Ether 2.0",
-      symbol: "stETH",
-      decimals: 18,
-      image:
-        "https://coin-images.coingecko.com/coins/images/13442/large/steth_logo.png?1696513206",
-    },
-    "0x0bc529c00C6401aEF6D220BE8C6Ea1667F6Ad93e": {
-      name: "yearn.finance",
-      symbol: "YFI",
-      decimals: 18,
-      image:
-        "https://coin-images.coingecko.com/coins/images/11849/large/yearn.jpg?1696511720",
-    },
-    "0x0D8775F648430679A709E98d2b0Cb6250d2887EF": {
-      name: "Basic Attention Token",
-      symbol: "BAT",
-      decimals: 18,
-      image:
-        "https://coin-images.coingecko.com/coins/images/677/large/basic-attention-token.png?1696501867",
     },
     "0x8805B377F0a28846198e81120179C4Ca5c6D5318": {
       name: "Wrapped BTC",
@@ -276,12 +241,6 @@ export const TOKENS = {
       symbol: "ARB",
       decimals: 18,
       image: "https://cryptach.org/crypto-logo/arbitrum-arb-logo.svg",
-    },
-    "0xd409ffeb2f2e9dB0A75483a6417776CD6D7Ce774": {
-      name: "Wrapped Dogecoin",
-      symbol: "DOGE",
-      decimals: 18,
-      image: "https://cryptach.org/crypto-logo/Dogecoin%20(DOGE).svg",
     },
   },
   [AMOY]: {

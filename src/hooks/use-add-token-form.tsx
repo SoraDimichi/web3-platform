@@ -1,11 +1,15 @@
-import { readForFirstStage, readForZeroStage } from "@/lib/api/add-token"
 import addressSchema from "@/lib/schema-address"
-import type { Token, Tokens } from "@/types/token"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
-import type { Address } from "viem"
 import { z } from "zod"
+import {
+  readForZeroStage,
+  readForFirstStage,
+  DEFAULT_IMAGE,
+} from "@/lib/api/add-token"
+import type { Token, Tokens } from "@/types/token"
+import type { Address } from "viem"
 
 export const addTokenSchema = z.object({ address: addressSchema })
 type FormValues = z.infer<typeof addTokenSchema>
@@ -15,7 +19,7 @@ const DEFAULT_STATE: State = {
   name: "0x0000000000000000000000000000000000000000",
   symbol: "UNKNWN",
   decimals: 18,
-  image: "/bitmap.png",
+  image: DEFAULT_IMAGE,
   balanceOf: BigInt(0),
 }
 
@@ -32,8 +36,8 @@ const errorHandler = (e: unknown) => {
 
 type UseAddTokenFormProps = {
   tokens: Tokens
-  activate: (token: Token) => void
-  add: (token: Token) => void
+  activate: (t: Token) => void
+  add: (t: Token) => void
   addressUser: Address | undefined
   close: () => void
 }
