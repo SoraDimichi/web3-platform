@@ -208,12 +208,6 @@ export const TOKENS = {
       decimals: 18,
       image: "https://cryptach.org/crypto-logo/arbitrum-arb-logo.svg",
     },
-    "0xd409ffeb2f2e9dB0A75483a6417776CD6D7Ce774": {
-      name: "Wrapped Dogecoin",
-      symbol: "DOGE",
-      decimals: 18,
-      image: "https://cryptach.org/crypto-logo/Dogecoin%20(DOGE).svg",
-    },
   },
   [AMOY]: {
     "0x34cd8b477eb916c1c4224b2FFA80DE015cCC671b": {

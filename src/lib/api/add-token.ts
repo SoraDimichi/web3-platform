@@ -59,7 +59,7 @@ export const readForFirstStage = async (
   ])
 
   // Добавляем проверку на существование image и image.large
-  const imageUrl = coingeckoData?.image?.large || null
+  const imageUrl = coingeckoData?.image?.large || "/bitmap.png"
 
   return { image: imageUrl, balanceOf, symbol }
 }
