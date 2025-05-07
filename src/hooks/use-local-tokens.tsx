@@ -26,15 +26,13 @@ const parser = (str: string): TokensByChain =>
 
 const options = { serializer, parser }
 
-const defaultTokens = Object.fromEntries(
-  [MAIN_NET_ID, SEPOLIA, AMOY].map((id) => [id, new Map()]),
-)
-
 function useLocalTokens() {
   const { chain } = useAccount()
   const [tokens, setTokens] = useLocalStorage<TokensByChain>(
     "tokens",
-    defaultTokens,
+    Object.fromEntries(
+      [MAIN_NET_ID, SEPOLIA, AMOY].map((net) => [net, new Map()]),
+    ),
     options,
   )
 
