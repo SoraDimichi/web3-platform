@@ -1,6 +1,6 @@
 import TokenInput from "@/components/modules/send-token/token-input"
 import { Button } from "@/components/ui"
-import { FormField } from "@/components/ui/form.tsx"
+import { Form, FormField } from "@/components/ui/form.tsx"
 import { Input } from "@/components/ui/input"
 import {
   DEFAULT_TOKEN,
@@ -10,7 +10,7 @@ import {
 import { useSendToken } from "@/hooks/useSendTokens.ts"
 import type { Token } from "@/types/token"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Form, useForm } from "react-hook-form"
+import { useForm } from "react-hook-form"
 import type { Address } from "viem"
 import { useAccount, useBalance } from "wagmi"
 import { type SendTokenFormValues, schema } from "./schema"
@@ -94,42 +94,41 @@ function SendTokenInner() {
   )
 
   return (
-    <Form
-      {...form}
-      className="justife-center mx-auto flex w-[740px] flex-col items-center gap-4 rounded-xl bg-[#333] p-4"
-    >
-      <TokenInput
-        amount={amount}
-        token={token}
-        setAmount={setAmount}
-        setToken={setActiveToken}
-        formattedBalance={balance?.formatted}
-        chainId={chainId}
-        isLoading={isLoading}
-      />
-      <FormField
-        control={control}
-        name="to"
-        render={({ field }) => (
-          <div className="w-[640px] rounded-xl bg-[#515151]">
-            <Input
-              placeholder="0x0000000000000000000000000000000000000000"
-              {...field}
-            />
-          </div>
-        )}
-      />
-      {renderErrors()}
-      <Button
-        size="lg"
-        variant="outline"
-        className="w-[640px]"
-        type="button"
-        disabled={isButtonDisabled}
-        onClick={form.handleSubmit(handleSubmitForm)}
-      >
-        {isSubmitting ? "Sending..." : "Send"}
-      </Button>
+    <Form {...form}>
+      <form className="justife-center mx-auto flex w-[740px] flex-col items-center gap-4 rounded-xl bg-[#333] p-4">
+        <TokenInput
+          amount={amount}
+          token={token}
+          setAmount={setAmount}
+          setToken={setActiveToken}
+          formattedBalance={balance?.formatted}
+          chainId={chainId}
+          isLoading={isLoading}
+        />
+        <FormField
+          control={control}
+          name="to"
+          render={({ field }) => (
+            <div className="w-[640px] rounded-xl bg-[#515151]">
+              <Input
+                placeholder="0x0000000000000000000000000000000000000000"
+                {...field}
+              />
+            </div>
+          )}
+        />
+        {renderErrors()}
+        <Button
+          size="lg"
+          variant="outline"
+          className="w-[640px]"
+          type="button"
+          disabled={isButtonDisabled}
+          onClick={form.handleSubmit(handleSubmitForm)}
+        >
+          {isSubmitting ? "Sending..." : "Send"}
+        </Button>
+      </form>
     </Form>
   )
 }
