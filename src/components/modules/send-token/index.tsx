@@ -96,7 +96,6 @@ function SendTokenInner() {
   return (
     <Form
       {...form}
-      onSubmit={handleSubmitForm}
       className="justife-center mx-auto flex w-[740px] flex-col items-center gap-4 rounded-xl bg-[#333] p-4"
     >
       <TokenInput
@@ -125,8 +124,9 @@ function SendTokenInner() {
         size="lg"
         variant="outline"
         className="w-[640px]"
-        type="submit"
+        type="button"
         disabled={isButtonDisabled}
+        onClick={form.handleSubmit(handleSubmitForm)}
       >
         {isSubmitting ? "Sending..." : "Send"}
       </Button>
