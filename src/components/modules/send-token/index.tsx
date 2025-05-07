@@ -18,7 +18,7 @@ import type { Address } from "viem"
 import { useAccount, useBalance } from "wagmi"
 import { schema } from "./schema"
 
-function SendToken() {
+function SendTokenInner() {
   const { address: paymentAddress, chain } = useAccount()
 
   const chainId = chain?.id ?? MAIN_NET_ID
@@ -111,6 +111,11 @@ function SendToken() {
       </Button>
     </Form>
   )
+}
+
+function SendToken() {
+  const { chain } = useAccount()
+  return <SendTokenInner key={chain?.id} />
 }
 
 export default SendToken
