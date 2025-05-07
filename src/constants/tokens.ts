@@ -147,6 +147,13 @@ export const TOKENS = {
     },
   },
   [SEPOLIA]: {
+    "0x8E4eCf56B8736A83CE17213187118231D3C06FFF": {
+      name: "Optimism",
+      symbol: "OP",
+      decimals: 18,
+      image:
+        "https://coin-images.coingecko.com/coins/images/25244/large/Optimism.png?1696524060",
+    },
     "0x8aC43Ed0652168827FA3906577dD44e4819B11D1": {
       name: "Tether USD",
       symbol: "USDT",
