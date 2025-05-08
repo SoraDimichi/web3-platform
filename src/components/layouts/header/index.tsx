@@ -1,5 +1,5 @@
 import logo from "@/assets/logo.svg"
-import { linksConfig } from "@/components/layouts/links-config.ts"
+import { HEADER_LINKS } from "@/constants/links-config"
 import { ConnectButton } from "@rainbow-me/rainbowkit"
 import { Link } from "@tanstack/react-router"
 
@@ -12,7 +12,7 @@ export function Header() {
         </Link>
 
         <div className="flex gap-x-10 ">
-          {linksConfig.map((link) => (
+          {HEADER_LINKS.map((link) => (
             <Link to={link.to} className="[&.active]:font-bold" key={link.to}>
               {link.title}
             </Link>

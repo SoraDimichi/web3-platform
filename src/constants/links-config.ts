@@ -5,7 +5,7 @@ type LinkType = {
   title: string
 }
 
-export const linksConfig: LinkType[] = [
+export const HEADER_LINKS: LinkType[] = [
   {
     to: "/send-erc-20",
     title: "Send ERC-20",
