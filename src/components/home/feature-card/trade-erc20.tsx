@@ -1,6 +1,9 @@
+import { useNavigate } from "@tanstack/react-router"
 import { FeatureCard } from "./feature-card.tsx"
 
 export function TradeErc20() {
+  const navigate = useNavigate()
+
   return (
     <FeatureCard
       title="Trade ERC-20"
@@ -21,6 +24,11 @@ export function TradeErc20() {
       imagePosition="right"
       imgClassName="w-[576px] self-center"
       backgroundClassName="bg-[#FFD66C]"
+      onButtonClick={() => {
+        navigate({
+          to: "/trade-erc-20",
+        })
+      }}
     />
   )
 }

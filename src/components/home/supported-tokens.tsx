@@ -88,7 +88,7 @@ export function SupportedTokens() {
         <div className="mt-14 flex w-full flex-col items-center justify-center gap-1">
           <div>No supported tokens found on {chain?.name} :(</div>
           <Button asChild variant="link">
-            <Link to="/send-token">
+            <Link to="/send-erc-20">
               You can try add the token of this network here
             </Link>
           </Button>

@@ -10,13 +10,16 @@ export function HomeView() {
           <h2 className="font-semibold text-4xl">
             Web3 platform for everything in crypto
           </h2>
-          <Button variant="secondary" size="lg">
-            Start using now
+          <Button asChild variant="secondary" size="lg">
+            <a href="#trade-section">Start using now</a>
           </Button>
         </div>
       </section>
       <img className="mx-auto" src="/tokens.png" alt="tokens.png" />
-      <section className="container mx-auto mt-[72px] flex flex-col gap-[48px]">
+      <section
+        id="trade-section"
+        className="container mx-auto mt-[72px] flex flex-col gap-[48px]"
+      >
         <h3 className="justify-start text-center font-semibold text-3xl text-white">
           Products
         </h3>

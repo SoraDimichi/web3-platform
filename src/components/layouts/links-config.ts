@@ -1,10 +1,17 @@
-export const linksConfig = [
+import type { LinkOptions } from "@tanstack/react-router"
+
+type LinkType = {
+  to: LinkOptions["to"]
+  title: string
+}
+
+export const linksConfig: LinkType[] = [
   {
-    to: "/send-token",
+    to: "/send-erc-20",
     title: "Send ERC-20",
   },
   {
-    to: "/trade-token",
+    to: "/trade-erc-20",
     title: "Trade ERC-20",
   },
   {

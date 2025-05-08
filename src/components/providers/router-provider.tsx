@@ -7,7 +7,7 @@ import {
 import PageLoader from "../layouts/page-loader"
 import { queryClient } from "./query-provider"
 
-const router = createRouter({
+export const router = createRouter({
   routeTree,
   defaultPendingComponent: () => <PageLoader />,
   defaultErrorComponent: ({ error }) => <ErrorComponent error={error} />,
