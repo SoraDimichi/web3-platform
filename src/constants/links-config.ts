@@ -1,8 +1,15 @@
 import type { LinkOptions } from "@tanstack/react-router"
+import {
+  CoinsIcon,
+  HistoryIcon,
+  type LucideIcon,
+  PlusCircleIcon,
+} from "lucide-react"
 
 type LinkType = {
   to: LinkOptions["to"]
   title: string
+  icon?: LucideIcon
 }
 
 export const HEADER_LINKS: LinkType[] = [
@@ -19,3 +26,17 @@ export const HEADER_LINKS: LinkType[] = [
     title: "NFT Collection",
   },
 ] as const
+
+export const TRADE_ERC_20_TABS: LinkType[] = [
+  { to: "/trade-erc-20/my-offers", title: "My offers", icon: CoinsIcon },
+  {
+    to: "/trade-erc-20/offers-history",
+    title: "History",
+    icon: HistoryIcon,
+  },
+  {
+    to: "/trade-erc-20/create-offer",
+    title: "Create offer",
+    icon: PlusCircleIcon,
+  },
+]

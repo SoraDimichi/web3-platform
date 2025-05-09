@@ -1,3 +1,4 @@
+import { TradeERC20Tabs } from "@/components/layouts/common/trade-erc-20-tabs"
 import { Outlet, createFileRoute } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/trade-erc-20")({
@@ -6,12 +7,9 @@ export const Route = createFileRoute("/trade-erc-20")({
 
 function RouteComponent() {
   return (
-    <div>
-      <div>tab1</div>
-      <div>tab2</div>
-      <div>tab3</div>
-
+    <>
+      <TradeERC20Tabs />
       <Outlet />
-    </div>
+    </>
   )
 }
