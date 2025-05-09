@@ -74,8 +74,8 @@ export function Logo() {
           y2="22.2523"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stop-color="#FFA300" stop-opacity="0.8" />
-          <stop offset="1" stop-color="#FFA300" stop-opacity="0" />
+          <stop stopColor="#FFA300" stopOpacity="0.8" />
+          <stop offset="1" stopColor="#FFA300" stopOpacity="0" />
         </linearGradient>
       </defs>
     </svg>
