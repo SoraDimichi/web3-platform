@@ -59,6 +59,9 @@
 				"useConsistentCurlyBraces": {
 					"level": "warn",
 					"fix": "safe"
+				},
+				"noIrregularWhitespace": {
+					"level": "warn"
 				}
 			}
 		}
@@ -80,5 +83,21 @@
 				}
 			}
 		}
-	]
+	],
+	"css": {
+		"parser": {
+			"allowWrongLineComments": true,
+			"cssModules": true
+		},
+		"formatter": {
+			"enabled": true,
+			"indentStyle": "tab"
+		},
+		"assists": {
+			"enabled": true
+		},
+		"linter": {
+			"enabled": true
+		}
+	}
 }
