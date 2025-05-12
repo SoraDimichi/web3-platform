@@ -2,22 +2,17 @@ import TokenInput from "@/components/modules/send-token/token-input"
 import { Button } from "@/components/ui"
 import { Form, FormField } from "@/components/ui/form.tsx"
 import { Input } from "@/components/ui/input"
-import {
-  DEFAULT_TOKEN,
-  DEFAULT_TOKEN_ADDRESS,
-  MAIN_NET_ID,
-} from "@/constants/tokens"
+import { DEFAULT_TOKEN, DEFAULT_TOKEN_ADDRESS } from "@/constants/tokens"
 import { useSendToken } from "@/hooks/useSendTokens.ts"
 import type { Token } from "@/types/token"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import type { Address } from "viem"
-import { useAccount, useBalance } from "wagmi"
+import { useAccount, useBalance, useChainId } from "wagmi"
 import { type SendTokenFormValues, schema } from "./schema"
 
-function SendTokenInner() {
-  const { address: paymentAddress, chain } = useAccount()
-  const chainId = chain?.id ?? MAIN_NET_ID
+function SendTokenInner({ chainId }: { chainId: number }) {
+  const { address: paymentAddress } = useAccount()
 
   const form = useForm<SendTokenFormValues>({
     resolver: zodResolver(schema),
@@ -134,8 +129,9 @@ function SendTokenInner() {
 }
 
 function SendToken() {
-  const { chain } = useAccount()
-  return <SendTokenInner key={chain?.id} />
+  const chainId = useChainId()
+
+  return <SendTokenInner chainId={chainId} key={chainId} />
 }
 
 export default SendToken
