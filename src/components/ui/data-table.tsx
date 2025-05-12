@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/table"
 import { MAIN_NET_ID } from "@/constants/tokens"
 import { getTokenMeta } from "@/lib/token"
+import { cn } from "@/lib/utils"
 import type { TradeOffer } from "@/types/offer"
 import {
   type ComponentPropsWithoutRef,
@@ -44,6 +45,7 @@ interface DataTableProps<TData extends { id: string }, TValue> {
   selectedRows: RowSelectionState
   setSelectedRows: Dispatch<SetStateAction<RowSelectionState>>
   actions?: TableAction[]
+  onRowClick?: (rowId: string) => void
 }
 
 export function DataTable<TData extends { id: string }, TValue>({
@@ -53,6 +55,7 @@ export function DataTable<TData extends { id: string }, TValue>({
   selectedRows,
   setSelectedRows,
   actions,
+  onRowClick,
 }: DataTableProps<TData, TValue>) {
   const { chainId } = useAccount()
 
@@ -66,6 +69,9 @@ export function DataTable<TData extends { id: string }, TValue>({
         <div className="flex items-center justify-center">
           <Checkbox
             checked={row.getIsSelected()}
+            onClick={(e) => {
+              e.stopPropagation()
+            }}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
             aria-label="Select row"
           />
@@ -155,6 +161,12 @@ export function DataTable<TData extends { id: string }, TValue>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
+                  className={cn(
+                    onRowClick ? "cursor-pointer" : "cursor-default",
+                  )}
+                  onClick={() => {
+                    onRowClick?.(row.id)
+                  }}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>

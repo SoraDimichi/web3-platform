@@ -19,6 +19,7 @@ import { Route as NftCollectionIndexImport } from "./../routes/nft-collection/in
 import { Route as TradeErc20OffersHistoryImport } from "./../routes/trade-erc-20/offers-history"
 import { Route as TradeErc20MyOffersImport } from "./../routes/trade-erc-20/my-offers"
 import { Route as TradeErc20CreateOfferImport } from "./../routes/trade-erc-20/create-offer"
+import { Route as TradeErc20OfferIndexImport } from "./../routes/trade-erc-20/$offer.index"
 
 // Create/Update Routes
 
@@ -67,6 +68,12 @@ const TradeErc20MyOffersRoute = TradeErc20MyOffersImport.update({
 const TradeErc20CreateOfferRoute = TradeErc20CreateOfferImport.update({
   id: "/create-offer",
   path: "/create-offer",
+  getParentRoute: () => TradeErc20LayoutRoute,
+} as any)
+
+const TradeErc20OfferIndexRoute = TradeErc20OfferIndexImport.update({
+  id: "/$offer/",
+  path: "/$offer/",
   getParentRoute: () => TradeErc20LayoutRoute,
 } as any)
 
@@ -130,6 +137,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof TradeErc20IndexImport
       parentRoute: typeof TradeErc20LayoutImport
     }
+    "/trade-erc-20/$offer/": {
+      id: "/trade-erc-20/$offer/"
+      path: "/$offer"
+      fullPath: "/trade-erc-20/$offer"
+      preLoaderRoute: typeof TradeErc20OfferIndexImport
+      parentRoute: typeof TradeErc20LayoutImport
+    }
   }
 }
 
@@ -140,6 +154,7 @@ interface TradeErc20LayoutRouteChildren {
   TradeErc20MyOffersRoute: typeof TradeErc20MyOffersRoute
   TradeErc20OffersHistoryRoute: typeof TradeErc20OffersHistoryRoute
   TradeErc20IndexRoute: typeof TradeErc20IndexRoute
+  TradeErc20OfferIndexRoute: typeof TradeErc20OfferIndexRoute
 }
 
 const TradeErc20LayoutRouteChildren: TradeErc20LayoutRouteChildren = {
@@ -147,6 +162,7 @@ const TradeErc20LayoutRouteChildren: TradeErc20LayoutRouteChildren = {
   TradeErc20MyOffersRoute: TradeErc20MyOffersRoute,
   TradeErc20OffersHistoryRoute: TradeErc20OffersHistoryRoute,
   TradeErc20IndexRoute: TradeErc20IndexRoute,
+  TradeErc20OfferIndexRoute: TradeErc20OfferIndexRoute,
 }
 
 const TradeErc20LayoutRouteWithChildren =
@@ -161,6 +177,7 @@ export interface FileRoutesByFullPath {
   "/nft-collection": typeof NftCollectionIndexRoute
   "/send-erc-20": typeof SendErc20IndexRoute
   "/trade-erc-20/": typeof TradeErc20IndexRoute
+  "/trade-erc-20/$offer": typeof TradeErc20OfferIndexRoute
 }
 
 export interface FileRoutesByTo {
@@ -171,6 +188,7 @@ export interface FileRoutesByTo {
   "/nft-collection": typeof NftCollectionIndexRoute
   "/send-erc-20": typeof SendErc20IndexRoute
   "/trade-erc-20": typeof TradeErc20IndexRoute
+  "/trade-erc-20/$offer": typeof TradeErc20OfferIndexRoute
 }
 
 export interface FileRoutesById {
@@ -183,6 +201,7 @@ export interface FileRoutesById {
   "/nft-collection/": typeof NftCollectionIndexRoute
   "/send-erc-20/": typeof SendErc20IndexRoute
   "/trade-erc-20/": typeof TradeErc20IndexRoute
+  "/trade-erc-20/$offer/": typeof TradeErc20OfferIndexRoute
 }
 
 export interface FileRouteTypes {
@@ -196,6 +215,7 @@ export interface FileRouteTypes {
     | "/nft-collection"
     | "/send-erc-20"
     | "/trade-erc-20/"
+    | "/trade-erc-20/$offer"
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
@@ -205,6 +225,7 @@ export interface FileRouteTypes {
     | "/nft-collection"
     | "/send-erc-20"
     | "/trade-erc-20"
+    | "/trade-erc-20/$offer"
   id:
     | "__root__"
     | "/"
@@ -215,6 +236,7 @@ export interface FileRouteTypes {
     | "/nft-collection/"
     | "/send-erc-20/"
     | "/trade-erc-20/"
+    | "/trade-erc-20/$offer/"
   fileRoutesById: FileRoutesById
 }
 
@@ -257,7 +279,8 @@ export const routeTree = rootRoute
         "/trade-erc-20/create-offer",
         "/trade-erc-20/my-offers",
         "/trade-erc-20/offers-history",
-        "/trade-erc-20/"
+        "/trade-erc-20/",
+        "/trade-erc-20/$offer/"
       ]
     },
     "/trade-erc-20/create-offer": {
@@ -280,6 +303,10 @@ export const routeTree = rootRoute
     },
     "/trade-erc-20/": {
       "filePath": "trade-erc-20/index.tsx",
+      "parent": "/trade-erc-20"
+    },
+    "/trade-erc-20/$offer/": {
+      "filePath": "trade-erc-20/$offer.index.tsx",
       "parent": "/trade-erc-20"
     }
   }

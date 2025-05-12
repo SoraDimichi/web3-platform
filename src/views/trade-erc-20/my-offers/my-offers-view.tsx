@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useReadTradeContract } from "@/generated/wagmi.gen"
 import type { TradeOffer } from "@/types/offer"
+import { useNavigate } from "@tanstack/react-router"
 import type { RowSelectionState } from "@tanstack/react-table"
 import { XIcon } from "lucide-react"
 import { useMemo, useState } from "react"
@@ -21,6 +22,7 @@ import { createOfferColumns } from "./columns"
 
 export function MyOffersView() {
   const { address, chainId } = useAccount()
+  const navigate = useNavigate()
 
   const queryOptions = {
     enabled: !!address,
@@ -78,6 +80,12 @@ export function MyOffersView() {
 
       <div className="relative flex h-full grow flex-col overflow-hidden p-1">
         <DataTable
+          onRowClick={(id) => {
+            navigate({
+              to: "/trade-erc-20/$offer",
+              params: { offer: id },
+            })
+          }}
           isLoading={isUserOffersLoading || isTakerOffersLoading}
           columns={columns}
           data={offers}
