@@ -6,7 +6,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
       data-slot="table-container"
-      className="relative max-h-full w-full overflow-y-auto"
+      className="relative h-full max-h-full w-full overflow-y-auto"
     >
       <table
         data-slot="table"
