@@ -66,7 +66,7 @@ export const createOfferColumns = (
     cell: ({ row }) => {
       const { amountFrom, tokenFrom } = row.original
 
-      const tokenMeta = getTokenMeta(tokenFrom, SEPOLIA)
+      const tokenMeta = getTokenMeta(tokenFrom, chainId || MAIN_NET_ID)
       const amount = formatTokenAmount(amountFrom, tokenMeta?.decimals)
 
       return amount
@@ -78,7 +78,7 @@ export const createOfferColumns = (
     cell: ({ row }) => {
       const { amountTo, tokenTo } = row.original
 
-      const tokenMeta = getTokenMeta(tokenTo, SEPOLIA)
+      const tokenMeta = getTokenMeta(tokenTo, chainId || MAIN_NET_ID)
       const amount = formatTokenAmount(amountTo, tokenMeta?.decimals)
 
       return amount
@@ -90,7 +90,7 @@ export const createOfferColumns = (
     cell: ({ row }) => {
       const { amountFrom, amountTo, tokenFrom, tokenTo } = row.original
 
-      const tokenFromMeta = getTokenMeta(tokenFrom, SEPOLIA)
+      const tokenFromMeta = getTokenMeta(tokenFrom, chainId || MAIN_NET_ID)
       const tokenToMeta = getTokenMeta(tokenTo, SEPOLIA)
 
       const fromDecimals = tokenFromMeta?.decimals ?? 18
@@ -144,7 +144,10 @@ export const createOfferColumns = (
     accessorKey: "optionalTaker",
     header: "Receiver",
     cell: ({ row }) => {
-      const isZeroAddress = getTokenMeta(row.original.optionalTaker, SEPOLIA)
+      const isZeroAddress = getTokenMeta(
+        row.original.optionalTaker,
+        chainId || MAIN_NET_ID,
+      )
       if (isZeroAddress) return "-"
       return shortenAddress(row.original.optionalTaker)
     },
