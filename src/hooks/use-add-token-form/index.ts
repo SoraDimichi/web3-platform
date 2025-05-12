@@ -10,7 +10,6 @@ import useReadForFirstStage from "./use-read-for-first-stage"
 import useReadForSecondStage, {
   DEFAULT_IMAGE_PATH,
 } from "./use-read-for-second-stage"
-import { useChainId } from "wagmi"
 
 export type State = Token & { balanceOf: bigint }
 
@@ -44,8 +43,6 @@ function useAddTokenForm(p: UseAddTokenFormProps) {
     stage: 0,
     data: DEFAULT_STATE,
   })
-
-  const chainId = useChainId()
 
   const readForFirstStage = useReadForFirstStage()
 

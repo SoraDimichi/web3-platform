@@ -5,45 +5,33 @@ import { type Address, erc20Abi } from "viem"
 import { useChainId } from "wagmi"
 import { MAIN_NET_ID } from "@/constants/tokens"
 
-const getBalanceOf = (
-  client: QueryClient,
-  chainId: number,
-  addressToken: Address,
-  addressUser: Address,
-) =>
-  client.fetchQuery({
-    queryFn: () =>
-      readContract(
-        { ...config, chainId },
-        {
-          address: addressToken,
-          abi: erc20Abi,
-          functionName: "balanceOf",
-          args: [addressUser],
-        },
-      ),
-    queryKey: ["getBalanceOf", addressToken, addressUser, chainId],
-    staleTime: 10000,
-  })
+const getBalanceOf =
+  (client: QueryClient) =>
+    async (chainId: number, addressToken: Address, addressUser: Address) =>
+      client.fetchQuery({
+        queryFn: () =>
+          readContract(config, {
+            address: addressToken,
+            abi: erc20Abi,
+            functionName: "balanceOf",
+            args: [addressUser],
+          }),
+        queryKey: ["getBalanceOf", addressToken, addressUser, chainId],
+        staleTime: 10000,
+      })
 
-const getSymbol = (
-  client: QueryClient,
-  chainId: number,
-  addressToken: Address,
-) =>
-  client.fetchQuery({
-    queryFn: () =>
-      readContract(
-        { ...config, chainId },
-        {
+const getSymbol =
+  (client: QueryClient) => async (chainId: number, addressToken: Address) =>
+    client.fetchQuery({
+      queryFn: () =>
+        readContract(config, {
           address: addressToken,
           abi: erc20Abi,
           functionName: "symbol",
-        },
-      ),
-    queryKey: ["getSymbol", addressToken, chainId],
-    staleTime: Number.POSITIVE_INFINITY,
-  })
+        }),
+      queryKey: ["getSymbol", addressToken, chainId],
+      staleTime: Number.POSITIVE_INFINITY,
+    })
 
 export const DEFAULT_IMAGE_PATH = "/bitmap.png"
 const DEFAULT_IMAGE = {
@@ -67,10 +55,10 @@ export const useGetCoingeckoImageQuery = () => {
   const chainId = useChainId()
 
   if (chainId !== MAIN_NET_ID) {
-    return () => Promise.resolve(DEFAULT_IMAGE)
+    return () => () => Promise.resolve(DEFAULT_IMAGE)
   }
 
-  return async (client: QueryClient, addressToken: Address) =>
+  return (client: QueryClient) => async (addressToken: Address) =>
     client.fetchQuery({
       queryFn: () => getCoingeckoImage(addressToken),
       queryKey: ["getImage", addressToken],
@@ -85,9 +73,9 @@ const useReadForSecondStage = () => {
 
   return async (addressToken: Address, addressUser: Address) => {
     const [balanceOf, symbol, { image }] = await Promise.all([
-      getBalanceOf(client, chainId, addressToken, addressUser),
-      getSymbol(client, chainId, addressToken),
-      getImage(client, addressToken),
+      getBalanceOf(client)(chainId, addressToken, addressUser),
+      getSymbol(client)(chainId, addressToken),
+      getImage(client)(addressToken),
     ])
     return { image: image.large, balanceOf, symbol }
   }

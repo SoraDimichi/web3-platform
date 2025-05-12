@@ -4,11 +4,11 @@ import { readContracts } from "@wagmi/core"
 import { type Address, erc20Abi } from "viem"
 import { useChainId } from "wagmi"
 
-const readForFirstStage = async (chainId: number, address: Address) => {
+const readForFirstStage = async (address: Address) => {
   const a = { address, abi: erc20Abi }
   const names = ["decimals", "name"]
   const contracts = names.map((functionName) => ({ ...a, functionName }))
-  return readContracts({ ...config, chainId }, { contracts }).then((items) => {
+  return readContracts(config, { contracts }).then((items) => {
     for (const item of items) {
       if (item.error) throw item.error
     }
@@ -25,7 +25,7 @@ const useReadForFirstStage = () => {
   return (address: Address) =>
     client.fetchQuery({
       queryKey: ["addTokenZeroStage", address, chainId],
-      queryFn: () => readForFirstStage(chainId, address),
+      queryFn: () => readForFirstStage(address),
       staleTime: Number.POSITIVE_INFINITY,
     })
 }
