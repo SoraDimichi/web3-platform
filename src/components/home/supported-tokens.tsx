@@ -1,15 +1,21 @@
-import { LANDING_PAGE_TOKENS, TOKENS_MAP } from "@/constants/tokens"
+import {
+  LANDING_PAGE_TOKENS,
+  MAIN_NET_ID,
+  TOKENS_MAP,
+} from "@/constants/tokens"
 import { WalletNotConnectedError } from "@/types/errors"
 import type { Token } from "@/types/token"
 import { Link } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
 import type { ComponentPropsWithoutRef } from "react"
 import { toast } from "sonner"
-import { useChainId, useWatchAsset } from "wagmi"
+import { useAccount, useWatchAsset } from "wagmi"
 import { Button, Spinner } from "../ui"
 
 export function SupportedTokens() {
-  const chainId = useChainId()
+  const { chain } = useAccount()
+
+  const chainId = chain?.id ?? MAIN_NET_ID
 
   const { watchAssetAsync, isPending, variables, reset } = useWatchAsset()
 

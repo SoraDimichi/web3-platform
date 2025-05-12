@@ -2,18 +2,18 @@ import { AMOY, MAIN_NET_ID, SEPOLIA } from "@/constants/tokens"
 import type { Token, TokenData, TokensByChain } from "@/types/token"
 import useLocalStorage from "use-local-storage"
 import type { Address } from "viem"
-import { useAccount, useChainId } from "wagmi"
+import { useChainId } from "wagmi"
 
 const serializer = (value?: TokensByChain) =>
   value
     ? JSON.stringify(
-      Object.fromEntries(
-        Object.entries(value).map(([chain, map]) => [
-          chain,
-          [...map.entries()],
-        ]),
-      ),
-    )
+        Object.fromEntries(
+          Object.entries(value).map(([chain, map]) => [
+            chain,
+            [...map.entries()],
+          ]),
+        ),
+      )
     : ""
 
 const parser = (str: string): TokensByChain =>

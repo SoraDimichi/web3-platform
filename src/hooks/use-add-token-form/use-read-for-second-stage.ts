@@ -7,18 +7,18 @@ import { MAIN_NET_ID } from "@/constants/tokens"
 
 const getBalanceOf =
   (client: QueryClient) =>
-    async (chainId: number, addressToken: Address, addressUser: Address) =>
-      client.fetchQuery({
-        queryFn: () =>
-          readContract(config, {
-            address: addressToken,
-            abi: erc20Abi,
-            functionName: "balanceOf",
-            args: [addressUser],
-          }),
-        queryKey: ["getBalanceOf", addressToken, addressUser, chainId],
-        staleTime: 10000,
-      })
+  async (chainId: number, addressToken: Address, addressUser: Address) =>
+    client.fetchQuery({
+      queryFn: () =>
+        readContract(config, {
+          address: addressToken,
+          abi: erc20Abi,
+          functionName: "balanceOf",
+          args: [addressUser],
+        }),
+      queryKey: ["getBalanceOf", addressToken, addressUser, chainId],
+      staleTime: 10000,
+    })
 
 const getSymbol =
   (client: QueryClient) => async (chainId: number, addressToken: Address) =>
