@@ -10,18 +10,22 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { useReadTradeContract } from "@/generated/wagmi.gen"
+import {
+  useReadTradeContractGetOptionalTakerTrades,
+  useReadTradeContractGetUserTrades,
+} from "@/generated/wagmi.gen"
 import type { TradeOffer } from "@/types/offer"
 import { useNavigate } from "@tanstack/react-router"
 import type { RowSelectionState } from "@tanstack/react-table"
 import { XIcon } from "lucide-react"
 import { useMemo, useState } from "react"
 import type { Address } from "viem"
-import { useAccount } from "wagmi"
+import { useAccount, useChainId } from "wagmi"
 import { createOfferColumns } from "./columns"
 
 export function MyOffersView() {
-  const { address, chainId } = useAccount()
+  const { address } = useAccount()
+  const chainId = useChainId()
   const navigate = useNavigate()
 
   const queryOptions = {
@@ -35,18 +39,45 @@ export function MyOffersView() {
     : undefined
 
   const { data: userOffers, isLoading: isUserOffersLoading } =
-    useReadTradeContract({
-      functionName: "getUserTrades",
+    useReadTradeContractGetUserTrades({
+      // functionName: "getUserTrades",
       args: queryArgs,
       query: queryOptions,
     })
 
   const { data: takerOffers, isLoading: isTakerOffersLoading } =
-    useReadTradeContract({
-      functionName: "getOptionalTakerTrades",
+    useReadTradeContractGetOptionalTakerTrades({
+      // functionName: "getOptionalTakerTrades",
       args: queryArgs,
       query: queryOptions,
     })
+
+  // еще можно сделать так, пока не знаю какой вариант лучше
+  // заметных преимуществ по стилю кода не увидел, но название хука манит использовать именно его
+  // при этом, сгенерированные хуки кажутся более готовыми к использованию
+  // const contractAddress = chainId ? getTradeContractAddress(chainId) : undefined
+  // const { data: allOffers } = useReadContracts({
+  //   contracts: [
+  //     {
+  //       ...tradeContractConfig,
+  //       functionName: "getUserTrades",
+  //       args: queryArgs,
+  //       address: contractAddress,
+  //     },
+  //     {
+  //       ...tradeContractConfig,
+  //       functionName: "getOptionalTakerTrades",
+  //       args: queryArgs,
+  //       address: contractAddress,
+  //     },
+  //   ],
+  //   query: {
+  //     select: ([usersOffers, takerOffers]) =>
+  //       [...(usersOffers.result || []), ...(takerOffers.result || [])].filter(
+  //         (offer) => offer.active,
+  //       ),
+  //   },
+  // })
 
   const offers = useMemo(
     () =>
