@@ -1,14 +1,13 @@
-import type { Address } from "viem"
+import type { tradeContractAbi } from "@/generated/wagmi.gen"
+import type { AbiParametersToPrimitiveTypes, ExtractAbiFunction } from "abitype"
 
-type OfferStatus = "Open" | "For me" | "Accepted" | "Cancelled"
-
-export type Offer = {
+// Извлекаем описание функции
+type Fn = ExtractAbiFunction<typeof tradeContractAbi, "getUserTrades">
+// Получаем outputs вручную
+type RawOutputs = Fn["outputs"] // это tuple[], как в ABI
+// Преобразуем в типы
+type Outputs = AbiParametersToPrimitiveTypes<RawOutputs>
+// Это массив tuple[], берем элемент
+export type TradeOffer = Outputs[0][number] & {
   id: string
-  from: string
-  to: string
-  amount1: string
-  amount2: string
-  rate: number
-  status: OfferStatus
-  recipient: Address
 }
