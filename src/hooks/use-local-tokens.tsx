@@ -2,18 +2,18 @@ import { AMOY, MAIN_NET_ID, SEPOLIA } from "@/constants/tokens"
 import type { Token, TokenData, TokensByChain } from "@/types/token"
 import useLocalStorage from "use-local-storage"
 import type { Address } from "viem"
-import { useAccount } from "wagmi"
+import { useAccount, useChainId } from "wagmi"
 
 const serializer = (value?: TokensByChain) =>
   value
     ? JSON.stringify(
-        Object.fromEntries(
-          Object.entries(value).map(([chain, map]) => [
-            chain,
-            [...map.entries()],
-          ]),
-        ),
-      )
+      Object.fromEntries(
+        Object.entries(value).map(([chain, map]) => [
+          chain,
+          [...map.entries()],
+        ]),
+      ),
+    )
     : ""
 
 const parser = (str: string): TokensByChain =>
@@ -27,7 +27,7 @@ const parser = (str: string): TokensByChain =>
 const options = { serializer, parser }
 
 function useLocalTokens() {
-  const { chain } = useAccount()
+  const chainId = useChainId()
   const [tokens, setTokens] = useLocalStorage<TokensByChain>(
     "tokens",
     Object.fromEntries(
@@ -35,8 +35,6 @@ function useLocalTokens() {
     ),
     options,
   )
-
-  const chainId = chain?.id ?? 1
 
   const addToken = ({ address, ...rest }: Token) =>
     setTokens((prev) => {
