@@ -38,7 +38,7 @@ const TokensList = memo(
             <Button
               onClick={(e) => {
                 e.stopPropagation()
-                remove(address as Address)
+                remove(address)
               }}
               variant="ghost"
               size="sm"

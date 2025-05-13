@@ -1,8 +1,11 @@
 import { DEFAULT_TOKEN_ADDRESS } from "@/constants/tokens.ts"
-import { useState } from "react"
 import { type Address, parseUnits } from "viem"
 import { erc20Abi } from "viem"
-import { usePublicClient, useWalletClient } from "wagmi"
+import {
+  useSendTransaction,
+  useWaitForTransactionReceipt,
+  useWriteContract,
+} from "wagmi"
 
 export function useSendToken({
   to,
@@ -16,38 +19,67 @@ export function useSendToken({
     decimals: number
   }
 }) {
-  const { data: walletClient } = useWalletClient()
-  const publicClient = usePublicClient()
+  const isNativeToken =
+    !token.address || token.address === DEFAULT_TOKEN_ADDRESS
 
-  const [error, setError] = useState<string | null>(null)
+  const {
+    writeContract,
+    isPending: isWritePending,
+    error: writeError,
+    data: txHash,
+  } = useWriteContract()
+
+  const {
+    sendTransaction,
+    isPending: isSendPending,
+    error: sendError,
+    data: nativeTxHash,
+  } = useSendTransaction()
+
+  const finalTxHash = txHash || nativeTxHash
+  const {
+    isLoading: isWaiting,
+    isSuccess,
+    error: receiptError,
+  } = useWaitForTransactionReceipt({
+    hash: finalTxHash,
+  })
+
+  const isPending = isWritePending || isSendPending || isWaiting
+  const error = writeError || sendError || receiptError
+  const errorMessage = error
+    ? error instanceof Error
+      ? error.message
+      : String(error)
+    : null
 
   const send = async () => {
-    setError(null)
     try {
-      const hash =
-        token.address !== DEFAULT_TOKEN_ADDRESS && token.address
-          ? await walletClient?.writeContract({
-              address: token.address,
-              abi: erc20Abi,
-              functionName: "transfer",
-              args: [to, parseUnits(amount, token.decimals)],
-            })
-          : await walletClient?.sendTransaction({
-              to,
-              value: parseUnits(amount, token.decimals),
-            })
-
-      if (!hash) throw new Error("No tx hash")
-
-      const receipt = await publicClient?.waitForTransactionReceipt({ hash })
-      if (receipt?.status !== "success") throw new Error("Tx failed")
-
+      if (isNativeToken) {
+        sendTransaction({
+          to,
+          value: parseUnits(amount, token.decimals),
+        })
+      } else if (token.address) {
+        writeContract({
+          address: token.address,
+          abi: erc20Abi,
+          functionName: "transfer",
+          args: [to, parseUnits(amount, token.decimals)],
+        })
+      }
       return true
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unknown error")
+      console.error("Error sending tokens:", e)
       return false
     }
   }
 
-  return { send, error }
+  return {
+    send,
+    isPending,
+    isSuccess,
+    error: errorMessage,
+    txHash: finalTxHash,
+  }
 }
