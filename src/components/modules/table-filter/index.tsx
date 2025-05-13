@@ -5,10 +5,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+
 import type { Column } from "@tanstack/react-table"
 
-// biome-ignore lint/suspicious/noExplicitAny: https://tanstack.com/table/latest/docs/framework/react/examples/filters
-export function Filter({ column }: { column: Column<any, unknown> }) {
+export function Filter<TData>({ column }: { column: Column<TData, unknown> }) {
   const columnFilterValue = column.getFilterValue() as string
   const { filter } = column.columnDef.meta ?? {}
 
