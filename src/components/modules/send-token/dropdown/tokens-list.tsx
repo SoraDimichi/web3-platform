@@ -8,8 +8,8 @@ import type { Address } from "viem"
 export type TokensListProps = {
   active: Token
   tokens: Tokens
-  activate: (t: Token) => void
-  remove: (a: Address) => void
+  activate: (token: Token) => void
+  remove: (address: Address) => void
   customTokens: Tokens
 }
 
@@ -22,7 +22,7 @@ const TokensList = memo(
         <div key={address} className="flex items-center justify-between">
           <DropdownMenuItem
             disabled={address === active.address}
-            onClick={() => activate({ address: address as Address, ...data })}
+            onClick={() => activate({ address, ...data })}
             className="flex-1"
           >
             <Avatar className="mr-2 size-6">
