@@ -4,7 +4,6 @@ import type { Token, Tokens } from "@/types/token"
 import { useState } from "react"
 import DialogInner from "./dialog-inner"
 import useAddTokenForm from "@/hooks/use-add-token-form"
-import { useAccount } from "wagmi"
 
 export type DialogAddTokenProps = {
   tokens: Tokens
@@ -14,12 +13,10 @@ export type DialogAddTokenProps = {
 
 function DialogAddToken({ ...p }: DialogAddTokenProps) {
   const [open, setOpen] = useState(false)
-  const { address: addressUser } = useAccount()
 
-  const close = () => {
-    setOpen(false)
-  }
-  const props = useAddTokenForm({ ...p, addressUser, close })
+  const close = () => setOpen(false)
+
+  const props = useAddTokenForm({ ...p, close })
 
   const onOpenChange = (open: boolean) => {
     if (open && props.stage === 3) props.reset()

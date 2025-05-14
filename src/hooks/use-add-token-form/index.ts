@@ -5,10 +5,7 @@ import { useForm } from "react-hook-form"
 import { z } from "zod"
 import type { Token, Tokens } from "@/types/token"
 import type { Address } from "viem"
-import { errorHandler } from "./error-handler"
-import useFirstStage from "./use-first-stage"
 import { DEFAULT_STATE } from "./constants"
-import useSecondStage from "./use-second-stage"
 
 export type State = Token & { balanceOf: bigint }
 
@@ -32,15 +29,6 @@ function useAddTokenForm(p: UseAddTokenFormProps) {
   const data = useRef(DEFAULT_STATE)
   const [stage, setStage] = useState(0)
 
-  const firstStageQuery = useFirstStage(
-    form.getValues("address") as Address,
-    false,
-  )
-  const secondStageQuery = useSecondStage(
-    form.getValues("address") as Address,
-    false,
-  )
-
   const reset = () => {
     form.reset()
     data.current = DEFAULT_STATE
@@ -56,17 +44,10 @@ function useAddTokenForm(p: UseAddTokenFormProps) {
       return setStage(3)
     }
 
-    return firstStageQuery.refetch({ throwOnError: true }).then((result) => {
-      data.current = { ...data.current, ...result.data }
-      return setStage(1)
-    })
+    return setStage(1)
   }
 
-  const stage1 = () =>
-    secondStageQuery.refetch({ throwOnError: true }).then((result) => {
-      data.current = { ...data.current, ...result.data }
-      return setStage(2)
-    })
+  const stage1 = () => setStage(2)
 
   const stage2 = () => {
     const { balanceOf: _, ...token } = data.current
@@ -79,21 +60,12 @@ function useAddTokenForm(p: UseAddTokenFormProps) {
   const stageHandler = [stage0, stage1, stage2, close]
 
   async function onSubmit({ address }: FormValues) {
-    try {
-      const result = await stageHandler[stage](address)
-      return result
-    } catch (e: unknown) {
-      return form.setError("address", {
-        type: "custom",
-        message: errorHandler(e),
-      })
-    }
+    stageHandler[stage](address)
   }
 
   const back = () => {
     setStage((prev) => {
       if (prev === 1) {
-        data.current = DEFAULT_STATE
         return 0
       }
       return prev - 1
@@ -105,7 +77,6 @@ function useAddTokenForm(p: UseAddTokenFormProps) {
     back,
     form,
     stage,
-    data: data.current,
     reset,
   }
 }

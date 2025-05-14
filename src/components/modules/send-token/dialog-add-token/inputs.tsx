@@ -8,15 +8,67 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import type { UseFormReturn } from "react-hook-form"
-import type { State } from "@/hooks/use-add-token-form"
 import { useAccount } from "wagmi"
+import {
+  useDecimals,
+  useName,
+} from "@/hooks/use-add-token-form/add-token-hooks"
+import type { Address } from "viem"
+import { DEFAULT_STATE } from "@/hooks/use-add-token-form/constants"
 
 type InputsProps = {
   stage: number
-  data: State
   form: UseFormReturn<{ address: string }>
 }
-function Inputs({ stage, data, form }: InputsProps) {
+
+function Decimals({ form, stage }: InputsProps) {
+  const { address } = form.watch()
+  const { isLoading, data, error } = useDecimals(
+    address as Address,
+    stage === 1,
+  )
+
+  const decimals = data ?? DEFAULT_STATE.decimals
+
+  return (
+    <div className="col-span-1 mb-6 flex flex-col gap-2">
+      <Label htmlFor="decimals" className="text-right">
+        {error?.message ?? "Token decimal"}
+      </Label>
+      <Input
+        readOnly
+        id="decimals"
+        value={isLoading ? "loading..." : decimals?.toString()}
+        className="col-span-1 opacity-50"
+      />
+    </div>
+  )
+}
+
+function Name({ form, stage }: InputsProps) {
+  const { address } = form.watch()
+  const { isLoading, data, error } = useName(address as Address, stage === 1)
+
+  const name = data ?? DEFAULT_STATE.name
+
+  return (
+    <>
+      <div className="col-span-4 mb-6 flex flex-col gap-2">
+        <Label htmlFor="name" className="text-right">
+          {error?.message ?? "Token name"}
+        </Label>
+        <Input
+          readOnly
+          id="name"
+          value={isLoading ? "loading..." : name?.toString()}
+          className="col-span-3 uppercase opacity-50"
+        />
+      </div>
+    </>
+  )
+}
+
+function Inputs({ stage, form }: InputsProps) {
   const { isConnected } = useAccount()
   return (
     <fieldset
@@ -42,28 +94,8 @@ function Inputs({ stage, data, form }: InputsProps) {
           </FormItem>
         )}
       />
-      <div className="col-span-4 mb-6 flex flex-col gap-2">
-        <Label htmlFor="name" className="text-right">
-          Token name
-        </Label>
-        <Input
-          readOnly
-          id="name"
-          value={data.name}
-          className="col-span-3 uppercase opacity-50"
-        />
-      </div>
-      <div className="col-span-1 mb-6 flex flex-col gap-2">
-        <Label htmlFor="decimals" className="text-right">
-          Token decimal
-        </Label>
-        <Input
-          readOnly
-          id="decimal"
-          className="col-span-1 opacity-50"
-          value={data.decimals}
-        />
-      </div>
+      <Name stage={stage} form={form} />
+      <Decimals stage={stage} form={form} />
     </fieldset>
   )
 }

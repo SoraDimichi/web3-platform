@@ -10,6 +10,7 @@ import Final from "./final-screen"
 import Inputs from "./inputs"
 import type useAddTokenForm from "@/hooks/use-add-token-form"
 import Buttons from "./Buttons"
+import type { Address } from "viem"
 
 export type DialogInnerProps = Omit<
   ReturnType<typeof useAddTokenForm>,
@@ -17,7 +18,7 @@ export type DialogInnerProps = Omit<
 >
 
 function DialogInner(p: DialogInnerProps) {
-  const { stage, data, form, onSubmit, back } = p
+  const { stage, form, onSubmit, back } = p
 
   return (
     <DialogContent className="size-[540px] p-8">
@@ -36,13 +37,13 @@ function DialogInner(p: DialogInnerProps) {
               <>
                 <Warning />
                 {stage <= 1 ? (
-                  <Inputs data={data} stage={stage} form={form} />
+                  <Inputs stage={stage} form={form} />
                 ) : (
-                  <Amount {...data} />
+                  <Amount address={form.watch("address") as Address} />
                 )}
               </>
             ) : (
-              <Final {...data} />
+              <Final address={form.watch("address") as Address} />
             )}
           </div>
           <Buttons
