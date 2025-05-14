@@ -1,4 +1,4 @@
-import { MAIN_NET_ID } from "@/constants/tokens"
+import { AMOY, MAIN_NET_ID, SEPOLIA } from "@/constants/tokens"
 import type { Token, TokenData, TokensByChain } from "@/types/token"
 import useLocalStorage from "use-local-storage"
 import type { Address } from "viem"
@@ -26,11 +26,15 @@ const parser = (str: string): TokensByChain =>
 
 const options = { serializer, parser }
 
+const defaultTokens = Object.fromEntries(
+  [MAIN_NET_ID, SEPOLIA, AMOY].map((id) => [id, new Map()]),
+)
+
 function useLocalTokens() {
   const { chain } = useAccount()
   const [tokens, setTokens] = useLocalStorage<TokensByChain>(
     "tokens",
-    { [MAIN_NET_ID]: new Map() },
+    defaultTokens,
     options,
   )
 

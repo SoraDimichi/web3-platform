@@ -4,11 +4,17 @@ import { type Address, erc20Abi } from "viem"
 
 type CoingeckoImage = { image: { small: string; large: string; thumb: string } }
 
+export const DEFAULT_IMAGE = "/bitmap.png"
+
 const getCoingeckoImage = async (a: string): Promise<CoingeckoImage> => {
   return fetch(`https://api.coingecko.com/api/v3/coins/ethereum/contract/${a}`)
     .then((res) => res.json())
     .catch(() => ({
-      image: { small: undefined, large: undefined, thumb: undefined },
+      image: {
+        small: DEFAULT_IMAGE,
+        large: DEFAULT_IMAGE,
+        thumb: DEFAULT_IMAGE,
+      },
     }))
 }
 
@@ -53,10 +59,12 @@ export const readForFirstStage = async (
   address: Address,
   addressUser: Address,
 ) => {
-  const [{ image }, { balanceOf, symbol }] = await Promise.all([
+  const [coingeckoData, { balanceOf, symbol }] = await Promise.all([
     getCoingeckoImage(address),
     readContractsForFirstStage(address, addressUser),
   ])
 
-  return { image: image.large, balanceOf, symbol }
+  const imageUrl = coingeckoData?.image?.large || DEFAULT_IMAGE
+
+  return { image: imageUrl, balanceOf, symbol }
 }
