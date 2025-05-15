@@ -3,7 +3,7 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog"
 import type { Token, Tokens } from "@/types/token"
 import { useState } from "react"
 import DialogInner from "./dialog-inner"
-import { Back } from "./Buttons"
+import { Back } from "./buttons"
 
 export type DialogAddTokenProps = {
   tokens: Tokens

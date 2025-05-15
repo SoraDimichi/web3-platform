@@ -1,7 +1,7 @@
 import { DialogFooter } from "@/components/ui/dialog"
 import Warning from "./alert"
 import { Decimals, Name, AddressInput } from "./inputs"
-import { Next } from "./Buttons"
+import { Next } from "./buttons"
 import type { Address } from "viem"
 import { Header } from "./header"
 import { useState } from "react"

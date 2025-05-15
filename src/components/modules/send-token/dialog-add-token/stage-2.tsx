@@ -1,6 +1,6 @@
 import { DialogFooter } from "@/components/ui/dialog"
 import { CircleCheckBig } from "lucide-react"
-import { Next } from "./Buttons"
+import { Next } from "./buttons"
 import { Header } from "./header"
 
 type FinalScreenP = {
