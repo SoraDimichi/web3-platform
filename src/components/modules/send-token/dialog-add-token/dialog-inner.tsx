@@ -16,8 +16,8 @@ type FormResolverProps = {
   setStage: (stage: number) => void
 }
 
-function FormResolver(p: FormResolverProps) {
-  const { children, tokens, activate, add, close, stage, setStage } = p
+function FormResolver(props: FormResolverProps) {
+  const { children, tokens, activate, add, close, stage, setStage } = props
   const [address, setAddress] = useState<Address>("" as Address)
 
   const stage0 = () => {
@@ -54,8 +54,8 @@ function FormResolver(p: FormResolverProps) {
   }
 }
 
-function DialogInner(p: FormResolverProps) {
-  const { activate, tokens, add, close, children, stage, setStage } = p
+function DialogInner(props: FormResolverProps) {
+  const { activate, tokens, add, close, children, stage, setStage } = props
 
   return (
     <DialogContent className="size-[540px] p-8">

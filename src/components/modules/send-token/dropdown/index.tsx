@@ -18,11 +18,14 @@ export type DropdownProps = {
   basic: Tokens
 }
 
-function Dropdown(p: DropdownProps & { className?: string }) {
+function Dropdown(props: DropdownProps & { className?: string }) {
   const [query, setQuery] = useState("")
   const [isOpen, setIsOpen] = useState(false)
 
-  const allTokens = new Map([...p.basic.entries(), ...p.tokens.entries()])
+  const allTokens = new Map([
+    ...props.basic.entries(),
+    ...props.tokens.entries(),
+  ])
 
   const filtered = Array.from(allTokens.entries()).filter(
     ([_, token]) =>
@@ -37,13 +40,13 @@ function Dropdown(p: DropdownProps & { className?: string }) {
   }
 
   const handleActivateFromList = (token: Token) => {
-    p.activate(token)
+    props.activate(token)
     setIsOpen(false)
   }
 
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
-      <Trigger active={p.active} className={p.className} />
+      <Trigger active={props.active} className={props.className} />
       <DropdownMenuContent>
         <div className="px-2 pb-2 font-semibold text-lg text-white">
           Select a token
@@ -53,26 +56,26 @@ function Dropdown(p: DropdownProps & { className?: string }) {
           <Input
             placeholder="Search asset or paste address"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(event) => setQuery(event.target.value)}
             className="w-full rounded-full bg-[#2A2A2A] px-4 py-2 text-white placeholder:text-[#888]"
           />
         </div>
 
         {query === "" && (
           <TokenChips
-            tokens={p.basic}
-            active={p.active}
-            activate={p.activate}
+            tokens={props.basic}
+            active={props.active}
+            activate={props.activate}
             onSelect={handleTokenSelect}
           />
         )}
 
         <TokensList
           tokens={filteredTokens}
-          active={p.active}
+          active={props.active}
           activate={handleActivateFromList}
-          remove={p.remove}
-          customTokens={p.tokens}
+          remove={props.remove}
+          customTokens={props.tokens}
         />
       </DropdownMenuContent>
     </DropdownMenu>

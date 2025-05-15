@@ -8,8 +8,8 @@ type FinalScreenP = {
   name: string
 }
 
-export default function FinalScreen(p: FinalScreenP) {
-  const { name, onClick } = p
+export default function FinalScreen(props: FinalScreenP) {
+  const { name, onClick } = props
 
   return (
     <>

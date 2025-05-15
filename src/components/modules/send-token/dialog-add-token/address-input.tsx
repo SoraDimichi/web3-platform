@@ -6,16 +6,16 @@ import type { Address } from "viem"
 
 type AddressInputProps = {
   value: Address
-  onChange: (val: Address) => void
+  onChange: (value: Address) => void
   error: string
-  setError: (err: string) => void
+  setError: (error: string) => void
 }
-const AddressInput = (p: AddressInputProps) => {
-  const { value, onChange, error, setError } = p
+const AddressInput = (props: AddressInputProps) => {
+  const { value, onChange, error, setError } = props
   const [touched, setTouched] = useState(false)
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const nextValue = e.target.value
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const nextValue = event.target.value
     onChange(nextValue as Address)
     if (!addressSchema.safeParse(nextValue).success) {
       setError("Invalid address")

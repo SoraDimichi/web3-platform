@@ -7,8 +7,8 @@ import { PLACEHOLDER_TOKEN } from "@/constants/placeholder-token"
 import addressSchema from "@/lib/schema-address"
 import { useState } from "react"
 
-export function Decimals(p: ReturnType<typeof useDecimalsERC20>) {
-  const decimals = p.data ?? PLACEHOLDER_TOKEN.decimals
+export function Decimals(props: ReturnType<typeof useDecimalsERC20>) {
+  const decimals = props.data ?? PLACEHOLDER_TOKEN.decimals
 
   return (
     <div className="col-span-1 mb-6 flex flex-col gap-2">
@@ -18,15 +18,15 @@ export function Decimals(p: ReturnType<typeof useDecimalsERC20>) {
       <Input
         readOnly
         id="decimals"
-        value={p.isLoading ? "loading..." : decimals?.toString()}
+        value={props.isLoading ? "loading..." : decimals?.toString()}
         className="col-span-3 uppercase opacity-50 focus:ring-0"
       />
     </div>
   )
 }
 
-export function Name(p: ReturnType<typeof useNameERC20>) {
-  const name = p.data ?? PLACEHOLDER_TOKEN.name
+export function Name(props: ReturnType<typeof useNameERC20>) {
+  const name = props.data ?? PLACEHOLDER_TOKEN.name
 
   return (
     <>
@@ -37,7 +37,7 @@ export function Name(p: ReturnType<typeof useNameERC20>) {
         <Input
           readOnly
           id="name"
-          value={p.isLoading ? "loading..." : name?.toString()}
+          value={props.isLoading ? "loading..." : name?.toString()}
           className="col-span-3 uppercase opacity-50 focus:ring-0"
         />
       </div>
@@ -51,13 +51,13 @@ type AddressInputProps = {
   error: string
   setError: (error: string) => void
 }
-export const AddressInput = (p: AddressInputProps) => {
-  const { value, onChange, error, setError } = p
+export const AddressInput = (props: AddressInputProps) => {
+  const { value, onChange, error, setError } = props
 
   const [touched, setTouched] = useState(false)
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const nextValue = e.target.value
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const nextValue = event.target.value
     onChange(nextValue as Address)
     if (!addressSchema.safeParse(nextValue).success) {
       setError("Invalid address")
