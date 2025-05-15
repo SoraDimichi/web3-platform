@@ -81,6 +81,7 @@ export function useGetCoingeckoImage(address: Address, enabled = false) {
       isSuccess: true,
       isLoading: false,
       isError: false,
+      error: null,
     }
   }
 

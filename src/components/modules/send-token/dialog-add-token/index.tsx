@@ -3,7 +3,7 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog"
 import type { Token, Tokens } from "@/types/token"
 import { useState } from "react"
 import DialogInner from "./dialog-inner"
-import useAddTokenForm from "@/hooks/use-add-token-form"
+import { Back } from "./Buttons"
 
 export type DialogAddTokenProps = {
   tokens: Tokens
@@ -11,15 +11,21 @@ export type DialogAddTokenProps = {
   add: (token: Token) => void
 }
 
-function DialogAddToken({ ...p }: DialogAddTokenProps) {
+function DialogAddToken({ activate, tokens, add }: DialogAddTokenProps) {
   const [open, setOpen] = useState(false)
+  const [stage, setStage] = useState(0)
 
   const close = () => setOpen(false)
-
-  const props = useAddTokenForm({ ...p, close })
+  const reset = () => setStage(0)
+  const back = () => {
+    setStage((prev) => {
+      if (prev === 1) return 0
+      return prev - 1
+    })
+  }
 
   const onOpenChange = (open: boolean) => {
-    if (open && props.stage === 3) props.reset()
+    if (open && stage === 3) reset()
     setOpen(open)
   }
 
@@ -30,7 +36,16 @@ function DialogAddToken({ ...p }: DialogAddTokenProps) {
           + Add a custom token
         </Button>
       </DialogTrigger>
-      <DialogInner {...props} />
+      <DialogInner
+        stage={stage}
+        setStage={setStage}
+        activate={activate}
+        tokens={tokens}
+        add={add}
+        close={close}
+      >
+        <Back onClick={back} />
+      </DialogInner>
     </Dialog>
   )
 }

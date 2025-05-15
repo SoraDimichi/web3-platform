@@ -1,13 +1,5 @@
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
-import type { UseFormReturn } from "react-hook-form"
 import { useAccount } from "wagmi"
 import {
   useDecimals,
@@ -16,17 +8,13 @@ import {
 import type { Address } from "viem"
 import { DEFAULT_STATE } from "@/hooks/use-add-token-form/constants"
 
-type InputsProps = {
-  stage: number
-  form: UseFormReturn<{ address: string }>
+type DisabledInputProps = {
+  disabled?: boolean
+  address: Address
 }
 
-function Decimals({ form, stage }: InputsProps) {
-  const { address } = form.watch()
-  const { isLoading, data, error } = useDecimals(
-    address as Address,
-    stage === 1,
-  )
+function Decimals({ address, disabled }: DisabledInputProps) {
+  const { isLoading, data, error } = useDecimals(address as Address, disabled)
 
   const decimals = data ?? DEFAULT_STATE.decimals
 
@@ -45,9 +33,8 @@ function Decimals({ form, stage }: InputsProps) {
   )
 }
 
-function Name({ form, stage }: InputsProps) {
-  const { address } = form.watch()
-  const { isLoading, data, error } = useName(address as Address, stage === 1)
+function Name({ address, disabled }: DisabledInputProps) {
+  const { isLoading, data, error } = useName(address, disabled)
 
   const name = data ?? DEFAULT_STATE.name
 
@@ -68,34 +55,35 @@ function Name({ form, stage }: InputsProps) {
   )
 }
 
-function Inputs({ stage, form }: InputsProps) {
+type InputsP = {
+  address: Address
+  setAddress?: (a: Address) => void
+}
+
+function Inputs({ address, setAddress = () => {} }: InputsP) {
   const { isConnected } = useAccount()
+
+  const disabled = !setAddress
+
   return (
     <fieldset
       disabled={!isConnected}
       className="mb-6 grid grid-cols-4 self-end"
     >
-      <FormField
-        control={form.control}
-        name="address"
-        render={({ field }) => (
-          <FormItem className="col-span-4 flex flex-col">
-            <FormLabel>Token contract address</FormLabel>
-            <FormControl>
-              <Input
-                placeholder="0x50327C6C5A14dCADE707aBAD2e27EB517DF87ab5"
-                {...field}
-                readOnly={stage === 1}
-              />
-            </FormControl>
-            <div className="mb-4 h-[20px]">
-              <FormMessage />
-            </div>
-          </FormItem>
-        )}
-      />
-      <Name stage={stage} form={form} />
-      <Decimals stage={stage} form={form} />
+      <div className="col-span-4 flex flex-col">
+        <Label>Token contract address</Label>
+        <Input
+          placeholder="0x50327C6C5A14dCADE707aBAD2e27EB517DF87ab5"
+          readOnly={disabled}
+          value={address}
+          onChange={(e) => setAddress(e.target.value as Address)}
+        />
+        {/* <div className="mb-4 h-[20px]"> */}
+        {/*   <FormMessage /> */}
+        {/* </div> */}
+      </div>
+      <Name disabled={disabled} address={address} />
+      <Decimals disabled={disabled} address={address} />
     </fieldset>
   )
 }

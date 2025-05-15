@@ -1,7 +1,5 @@
-import type { State } from "."
-
 export const DEFAULT_IMAGE_PATH = "/bitmap.png"
-export const DEFAULT_STATE: State = {
+export const DEFAULT_STATE = {
   address: "0x0000000000000000000000000000000000000000",
   name: "0x0000000000000000000000000000000000000000",
   symbol: "UNKNWN",
