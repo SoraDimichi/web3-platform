@@ -25,12 +25,12 @@ export function Back({ onClick }: { onClick: () => void }) {
   )
 }
 
-type NextP = {
+type NextProps = {
   children: string
   onClick: () => void
 } & ComponentProps<"button">
 
-export function Next({ children, onClick, ...p }: NextP) {
+export function Next({ children, onClick, ...p }: NextProps) {
   const { isConnected } = useAccount()
   const isSubmitting = useIsLoading()
 

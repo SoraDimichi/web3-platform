@@ -45,13 +45,13 @@ export function Name(p: ReturnType<typeof useNameERC20>) {
   )
 }
 
-type AddressInputP = {
+type AddressInputProps = {
   value: Address
-  onChange: (val: Address) => void
+  onChange: (value: Address) => void
   error: string
-  setError: (err: string) => void
+  setError: (error: string) => void
 }
-export const AddressInput = (p: AddressInputP) => {
+export const AddressInput = (p: AddressInputProps) => {
   const { value, onChange, error, setError } = p
 
   const [touched, setTouched] = useState(false)

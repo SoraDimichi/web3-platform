@@ -4,13 +4,14 @@ import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import type { Address } from "viem"
 
-type AddressInputP = {
+type AddressInputProps = {
   value: Address
   onChange: (val: Address) => void
   error: string
   setError: (err: string) => void
 }
-const AddressInput = ({ value, onChange, error, setError }: AddressInputP) => {
+const AddressInput = (p: AddressInputProps) => {
+  const { value, onChange, error, setError } = p
   const [touched, setTouched] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {

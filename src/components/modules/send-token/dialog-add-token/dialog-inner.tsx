@@ -6,7 +6,7 @@ import Stage0 from "./stage-0"
 import Stage1 from "./stage-1"
 import Stage2 from "./stage-2"
 
-type FormResolverP = {
+type FormResolverProps = {
   children: ReactNode
   tokens: Tokens
   activate: (token: Token) => void
@@ -16,7 +16,7 @@ type FormResolverP = {
   setStage: (s: number) => void
 }
 
-function FormResolver(p: FormResolverP) {
+function FormResolver(p: FormResolverProps) {
   const { children, tokens, activate, add, close, stage, setStage } = p
   const [address, setAddress] = useState<Address>("" as Address)
 
@@ -54,7 +54,7 @@ function FormResolver(p: FormResolverP) {
   }
 }
 
-function DialogInner(p: FormResolverP) {
+function DialogInner(p: FormResolverProps) {
   const { activate, tokens, add, close, children, stage, setStage } = p
 
   return (
