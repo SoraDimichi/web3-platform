@@ -1,10 +1,13 @@
 import { DialogFooter } from "@/components/ui/dialog"
 import Warning from "./alert"
-import Inputs from "./inputs"
+import { Decimals, Name, AddressInput } from "./inputs"
 import { Next } from "./Buttons"
 import type { Address } from "viem"
 import { Header } from "./header"
 import { useState } from "react"
+import useDecimalsERC20 from "@/hooks/use-decimals-erc-20"
+import useNameERC20 from "@/hooks/use-name-erc-20"
+import { useAccount } from "wagmi"
 
 type Stage0Props = {
   address: Address
@@ -12,23 +15,40 @@ type Stage0Props = {
   onClick: () => void
 }
 
-export function Stage0({ address, setAddress, onClick }: Stage0Props) {
+export default function Stage0({ address, setAddress, onClick }: Stage0Props) {
   const [error, setError] = useState("")
+  const d = useDecimalsERC20(address, !error && !!address)
+  const { isLoading: isLoadingDecimals, error: errorDecimals } = d
+  const n = useNameERC20(address, !error && !!address)
+  const { isLoading: isLoadingName, error: errorName } = n
+
+  const err = errorName?.message || errorDecimals?.message || error
+  const { isConnected } = useAccount()
 
   return (
     <>
       <Header>Add a custom token</Header>
       <div className="flex flex-col gap-4">
         <Warning />
-        <Inputs
-          address={address}
-          setAddress={setAddress}
-          error={error}
-          setError={setError}
-        />
+        <fieldset
+          disabled={!isConnected}
+          className="mb-6 grid grid-cols-4 self-end"
+        >
+          <AddressInput
+            value={address}
+            onChange={setAddress}
+            error={err}
+            setError={setError}
+          />
+          <Name {...n} />
+          <Decimals {...d} />
+        </fieldset>
       </div>
       <DialogFooter className="flex gap-4 self-end">
-        <Next onClick={onClick} disabled={!!error}>
+        <Next
+          onClick={onClick}
+          disabled={isLoadingName && isLoadingDecimals && !!error}
+        >
           Next
         </Next>
       </DialogFooter>

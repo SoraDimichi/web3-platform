@@ -1,89 +1,95 @@
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { useAccount } from "wagmi"
+import type useDecimalsERC20 from "@/hooks/use-decimals-erc-20"
+import type useNameERC20 from "@/hooks/use-name-erc-20"
 import type { Address } from "viem"
-import AddressInput from "./address-input"
 import { PLACEHOLDER_TOKEN } from "@/constants/placeholder-token"
-import useDecimalsERC20 from "@/hooks/use-decimals-erc-20"
-import useNameERC20 from "@/hooks/use-name-erc-20"
+import addressSchema from "@/lib/schema-address"
+import { useState } from "react"
 
-type DisabledInputProps = {
-  disabled?: boolean
-  address: Address
-}
-
-function Decimals({ address, disabled }: DisabledInputProps) {
-  const { isLoading, data, error } = useDecimalsERC20(
-    address as Address,
-    disabled,
-  )
-
-  const decimals = data ?? PLACEHOLDER_TOKEN.decimals
+export function Decimals(p: ReturnType<typeof useDecimalsERC20>) {
+  const decimals = p.data ?? PLACEHOLDER_TOKEN.decimals
 
   return (
     <div className="col-span-1 mb-6 flex flex-col gap-2">
       <Label htmlFor="decimals" className="text-right">
-        {error?.message ?? "Token decimal"}
+        {p.error?.message ?? "Token decimal"}
       </Label>
       <Input
         readOnly
         id="decimals"
-        value={isLoading ? "loading..." : decimals?.toString()}
-        className="col-span-3 uppercase opacity-50 focus-visible:ring-transparent"
+        value={p.isLoading ? "loading..." : decimals?.toString()}
+        className="col-span-3 uppercase opacity-50 focus:ring-0"
       />
     </div>
   )
 }
 
-function Name({ address, disabled }: DisabledInputProps) {
-  const { isLoading, data, error } = useNameERC20(address, disabled)
-
-  const name = data ?? PLACEHOLDER_TOKEN.name
+export function Name(p: ReturnType<typeof useNameERC20>) {
+  const name = p.data ?? PLACEHOLDER_TOKEN.name
 
   return (
     <>
       <div className="col-span-4 mb-6 flex flex-col gap-2">
         <Label htmlFor="name" className="text-right">
-          {error?.message ?? "Token name"}
+          {p.error?.message ?? "Token name"}
         </Label>
         <Input
           readOnly
           id="name"
-          value={isLoading ? "loading..." : name?.toString()}
-          className="col-span-3 uppercase opacity-50 focus-visible:ring-transparent"
+          value={p.isLoading ? "loading..." : name?.toString()}
+          className="col-span-3 uppercase opacity-50 focus:ring-0"
         />
       </div>
     </>
   )
 }
 
-type InputsP = {
-  address: Address
-  setAddress?: (a: Address) => void
-  error?: string
-  setError?: (error: string) => void
+type AddressInputP = {
+  value: Address
+  onChange: (val: Address) => void
+  error: string
+  setError: (err: string) => void
 }
-function Inputs(p: InputsP) {
-  const { isConnected } = useAccount()
-  const { address, setAddress = () => {}, error = "", setError = () => {} } = p
-  const disabled = !setAddress
+export const AddressInput = (p: AddressInputP) => {
+  const { value, onChange, error, setError } = p
+
+  const [touched, setTouched] = useState(false)
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nextValue = e.target.value
+    onChange(nextValue as Address)
+    if (!addressSchema.safeParse(nextValue).success) {
+      setError("Invalid address")
+    } else {
+      setError("")
+    }
+  }
+
+  const handleBlur = () => {
+    setTouched(true)
+    if (!addressSchema.safeParse(value).success) {
+      setError("Invalid address")
+    } else {
+      setError("")
+    }
+  }
 
   return (
-    <fieldset
-      disabled={!isConnected}
-      className="mb-6 grid grid-cols-4 self-end"
-    >
-      <AddressInput
-        value={address}
-        onChange={(val: Address) => setAddress(val)}
-        disabled={disabled}
-        error={error}
-        setError={setError}
+    <div className="col-span-4 mb-3 flex flex-col">
+      <Label className="mb-2">Token contract address</Label>
+      <Input
+        className={`border ${error && touched ? "border-red-500" : "border-gray-300"} rounded px-3 py-2`}
+        placeholder="0x50327C6C5A14dCADE707aBAD2e27EB517DF87ab5"
+        value={value}
+        onBlur={handleBlur}
+        onChange={handleChange}
       />
-      <Name disabled={disabled} address={address} />
-      <Decimals disabled={disabled} address={address} />
-    </fieldset>
+      {error && touched ? (
+        <div className="h-5 text-red-500 text-sm">{error}</div>
+      ) : (
+        <div className="h-5" />
+      )}
+    </div>
   )
 }
-
-export default Inputs

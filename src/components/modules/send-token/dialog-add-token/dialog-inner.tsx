@@ -2,10 +2,9 @@ import { DialogContent } from "@/components/ui/dialog"
 import type { Address } from "viem"
 import type { Token, Tokens } from "@/types/token"
 import { type ReactNode, useState } from "react"
-import { Stage0 } from "./stage-0"
-import { Stage1 } from "./stage-1"
-import { Stage2 } from "./stage-2"
-import FinalScreen from "./stage-3"
+import Stage0 from "./stage-0"
+import Stage1 from "./stage-1"
+import Stage2 from "./stage-2"
 
 type FormResolverP = {
   children: ReactNode
@@ -25,17 +24,16 @@ function FormResolver(p: FormResolverP) {
     const prev = tokens.get(address)
     if (prev) {
       activate({ address, ...prev })
-      return setStage(3)
+      return setStage(2)
     }
 
     return setStage(1)
   }
 
-  const stage1 = () => setStage(2)
-  const stage2 = (token: Token) => {
+  const stage1 = (token: Token) => {
     activate(token)
     add(token)
-    setStage(3)
+    setStage(2)
   }
 
   switch (stage) {
@@ -51,16 +49,7 @@ function FormResolver(p: FormResolverP) {
       )
     case 2:
       return (
-        <Stage2 address={address} onClick={stage2}>
-          {children}
-        </Stage2>
-      )
-    case 3:
-      return (
-        <FinalScreen
-          name={tokens.get(address)?.name ?? "error"}
-          onClick={close}
-        />
+        <Stage2 name={tokens.get(address)?.name ?? "error"} onClick={close} />
       )
   }
 }

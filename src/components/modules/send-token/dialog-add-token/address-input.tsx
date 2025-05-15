@@ -7,17 +7,10 @@ import type { Address } from "viem"
 type AddressInputP = {
   value: Address
   onChange: (val: Address) => void
-  disabled: boolean
   error: string
   setError: (err: string) => void
 }
-const AddressInput = ({
-  value,
-  onChange,
-  disabled,
-  error,
-  setError,
-}: AddressInputP) => {
+const AddressInput = ({ value, onChange, error, setError }: AddressInputP) => {
   const [touched, setTouched] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -45,7 +38,6 @@ const AddressInput = ({
       <Input
         className={`border ${error && touched ? "border-red-500" : "border-gray-300"} rounded px-3 py-2`}
         placeholder="0x50327C6C5A14dCADE707aBAD2e27EB517DF87ab5"
-        readOnly={disabled}
         value={value}
         onBlur={handleBlur}
         onChange={handleChange}

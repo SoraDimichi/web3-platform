@@ -25,7 +25,7 @@ function DialogAddToken({ activate, tokens, add }: DialogAddTokenProps) {
   }
 
   const onOpenChange = (open: boolean) => {
-    if (open && stage === 3) reset()
+    if (open && stage === 2) reset()
     setOpen(open)
   }
 
