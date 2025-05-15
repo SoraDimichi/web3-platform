@@ -98,9 +98,7 @@ export default function Stage1({ children, onClick, address }: Stage1Props) {
             balanceOf={balanceOf}
           />
         ) : (
-          <div className="rounded border border-red-200 bg-red-50 p-2 text-red-500">
-            {errorMessage}
-          </div>
+          errorMessage
         )}
       </div>
       <DialogFooter className="flex gap-4 self-end">

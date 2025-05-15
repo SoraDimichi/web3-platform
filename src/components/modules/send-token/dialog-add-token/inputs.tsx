@@ -13,7 +13,7 @@ export function Decimals(p: ReturnType<typeof useDecimalsERC20>) {
   return (
     <div className="col-span-1 mb-6 flex flex-col gap-2">
       <Label htmlFor="decimals" className="text-right">
-        {p.error?.message ?? "Token decimal"}
+        Token decimal
       </Label>
       <Input
         readOnly
@@ -32,7 +32,7 @@ export function Name(p: ReturnType<typeof useNameERC20>) {
     <>
       <div className="col-span-4 mb-6 flex flex-col gap-2">
         <Label htmlFor="name" className="text-right">
-          {p.error?.message ?? "Token name"}
+          Token name
         </Label>
         <Input
           readOnly
@@ -86,7 +86,9 @@ export const AddressInput = (p: AddressInputP) => {
         onChange={handleChange}
       />
       {error && touched ? (
-        <div className="h-5 text-red-500 text-sm">{error}</div>
+        <div className="h-5 text-red-500 text-sm whitespace-nowrap overflow-hidden text-ellipsis">
+          {error}
+        </div>
       ) : (
         <div className="h-5" />
       )}
