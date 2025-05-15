@@ -69,6 +69,8 @@ export default function Stage1({ children, onClick, address }: Stage1Props) {
       Boolean,
     )?.message ?? "Failed to fetch token data"
 
+  console.log(image)
+
   const handleClick = () => {
     if (!isLoading && !isError && name && symbol && image && decimals)
       onClick({ name, symbol, image, decimals, address })

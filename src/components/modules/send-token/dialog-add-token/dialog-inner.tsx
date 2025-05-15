@@ -13,7 +13,7 @@ type FormResolverProps = {
   add: (token: Token) => void
   close: () => void
   stage: number
-  setStage: (s: number) => void
+  setStage: (stage: number) => void
 }
 
 function FormResolver(p: FormResolverProps) {
