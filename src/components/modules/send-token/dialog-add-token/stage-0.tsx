@@ -18,9 +18,9 @@ type Stage0Props = {
 export default function Stage0({ address, setAddress, onClick }: Stage0Props) {
   const [error, setError] = useState("")
   const decimals = useDecimalsERC20(address, !error && !!address)
-  const { isLoading: isLoadingDecimals, error: errorDecimals } = d
+  const { isLoading: isLoadingDecimals, error: errorDecimals } = decimals
   const name = useNameERC20(address, !error && !!address)
-  const { isLoading: isLoadingName, error: errorName } = n
+  const { isLoading: isLoadingName, error: errorName } = name
 
   const err = errorName?.message || errorDecimals?.message || error
   const { isConnected } = useAccount()
