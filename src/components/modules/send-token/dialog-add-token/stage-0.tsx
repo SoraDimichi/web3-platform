@@ -17,9 +17,9 @@ type Stage0Props = {
 
 export default function Stage0({ address, setAddress, onClick }: Stage0Props) {
   const [error, setError] = useState("")
-  const d = useDecimalsERC20(address, !error && !!address)
+  const decimals = useDecimalsERC20(address, !error && !!address)
   const { isLoading: isLoadingDecimals, error: errorDecimals } = d
-  const n = useNameERC20(address, !error && !!address)
+  const name = useNameERC20(address, !error && !!address)
   const { isLoading: isLoadingName, error: errorName } = n
 
   const err = errorName?.message || errorDecimals?.message || error
@@ -40,8 +40,8 @@ export default function Stage0({ address, setAddress, onClick }: Stage0Props) {
             error={err}
             setError={setError}
           />
-          <Name {...n} />
-          <Decimals {...d} />
+          <Name {...name} />
+          <Decimals {...decimals} />
         </fieldset>
       </div>
       <DialogFooter className="flex gap-4 self-end">
