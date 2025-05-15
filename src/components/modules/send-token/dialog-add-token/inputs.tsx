@@ -1,12 +1,11 @@
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useAccount } from "wagmi"
-import {
-  useDecimals,
-  useName,
-} from "@/hooks/use-add-token-form/add-token-hooks"
 import type { Address } from "viem"
-import { DEFAULT_STATE } from "@/hooks/use-add-token-form/constants"
+import AddressInput from "./address-input"
+import { PLACEHOLDER_TOKEN } from "@/constants/placeholder-token"
+import useDecimalsERC20 from "@/hooks/use-decimals-erc-20"
+import useNameERC20 from "@/hooks/use-name-erc-20"
 
 type DisabledInputProps = {
   disabled?: boolean
@@ -14,9 +13,12 @@ type DisabledInputProps = {
 }
 
 function Decimals({ address, disabled }: DisabledInputProps) {
-  const { isLoading, data, error } = useDecimals(address as Address, disabled)
+  const { isLoading, data, error } = useDecimalsERC20(
+    address as Address,
+    disabled,
+  )
 
-  const decimals = data ?? DEFAULT_STATE.decimals
+  const decimals = data ?? PLACEHOLDER_TOKEN.decimals
 
   return (
     <div className="col-span-1 mb-6 flex flex-col gap-2">
@@ -27,16 +29,16 @@ function Decimals({ address, disabled }: DisabledInputProps) {
         readOnly
         id="decimals"
         value={isLoading ? "loading..." : decimals?.toString()}
-        className="col-span-1 opacity-50"
+        className="col-span-3 uppercase opacity-50 focus-visible:ring-transparent"
       />
     </div>
   )
 }
 
 function Name({ address, disabled }: DisabledInputProps) {
-  const { isLoading, data, error } = useName(address, disabled)
+  const { isLoading, data, error } = useNameERC20(address, disabled)
 
-  const name = data ?? DEFAULT_STATE.name
+  const name = data ?? PLACEHOLDER_TOKEN.name
 
   return (
     <>
@@ -48,7 +50,7 @@ function Name({ address, disabled }: DisabledInputProps) {
           readOnly
           id="name"
           value={isLoading ? "loading..." : name?.toString()}
-          className="col-span-3 uppercase opacity-50"
+          className="col-span-3 uppercase opacity-50 focus-visible:ring-transparent"
         />
       </div>
     </>
@@ -58,11 +60,12 @@ function Name({ address, disabled }: DisabledInputProps) {
 type InputsP = {
   address: Address
   setAddress?: (a: Address) => void
+  error?: string
+  setError?: (error: string) => void
 }
-
-function Inputs({ address, setAddress = () => {} }: InputsP) {
+function Inputs(p: InputsP) {
   const { isConnected } = useAccount()
-
+  const { address, setAddress = () => {}, error = "", setError = () => {} } = p
   const disabled = !setAddress
 
   return (
@@ -70,18 +73,13 @@ function Inputs({ address, setAddress = () => {} }: InputsP) {
       disabled={!isConnected}
       className="mb-6 grid grid-cols-4 self-end"
     >
-      <div className="col-span-4 flex flex-col">
-        <Label>Token contract address</Label>
-        <Input
-          placeholder="0x50327C6C5A14dCADE707aBAD2e27EB517DF87ab5"
-          readOnly={disabled}
-          value={address}
-          onChange={(e) => setAddress(e.target.value as Address)}
-        />
-        {/* <div className="mb-4 h-[20px]"> */}
-        {/*   <FormMessage /> */}
-        {/* </div> */}
-      </div>
+      <AddressInput
+        value={address}
+        onChange={(val: Address) => setAddress(val)}
+        disabled={disabled}
+        error={error}
+        setError={setError}
+      />
       <Name disabled={disabled} address={address} />
       <Decimals disabled={disabled} address={address} />
     </fieldset>

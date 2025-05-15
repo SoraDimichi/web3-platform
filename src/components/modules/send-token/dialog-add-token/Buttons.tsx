@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui"
-import { DialogFooter } from "@/components/ui/dialog"
 import { useAccount } from "wagmi"
 import { useIsFetching } from "@tanstack/react-query"
+import type { ComponentProps } from "react"
 
 export function useIsLoading() {
   return !!useIsFetching({
@@ -25,21 +25,23 @@ export function Back({ onClick }: { onClick: () => void }) {
   )
 }
 
-type NextP = { children: string; onClick: () => void }
+type NextP = {
+  children: string
+  onClick: () => void
+} & ComponentProps<"button">
 
-export function Next({ children, onClick }: NextP) {
+export function Next({ children, onClick, ...p }: NextP) {
   const { isConnected } = useAccount()
   const isSubmitting = useIsLoading()
 
   return (
-    <DialogFooter className="flex gap-4 self-end">
-      <Button
-        onClick={onClick}
-        disabled={!isConnected || isSubmitting}
-        className="flex-1"
-      >
-        {children}
-      </Button>
-    </DialogFooter>
+    <Button
+      {...p}
+      onClick={onClick}
+      disabled={p.disabled || !isConnected || isSubmitting}
+      className="flex-1"
+    >
+      {children}
+    </Button>
   )
 }
