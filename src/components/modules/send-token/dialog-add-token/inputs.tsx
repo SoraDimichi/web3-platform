@@ -86,7 +86,7 @@ export const AddressInput = (p: AddressInputProps) => {
         onChange={handleChange}
       />
       {error && touched ? (
-        <div className="h-5 text-red-500 text-sm whitespace-nowrap overflow-hidden text-ellipsis">
+        <div className="h-5 overflow-hidden text-ellipsis whitespace-nowrap text-red-500 text-sm">
           {error}
         </div>
       ) : (
