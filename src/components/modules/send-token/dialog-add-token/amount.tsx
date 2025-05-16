@@ -1,18 +1,17 @@
+import type { TokenData } from "@/types/token"
 import { Avatar, AvatarImage } from "@/components/ui/avatar"
-import type { State } from "@/hooks/use-add-token-form"
+import { formatUnits } from "viem"
 
-type AmountProps = Omit<State, "deciamals">
-
-function Amount({ image, name, balanceOf, symbol }: AmountProps) {
-  return (
-    <div className="grid grid-cols-[min-content_1fr] gap-x-1">
-      <Avatar className="row-span-2 size-12">
-        <AvatarImage src={image} className="bg-black" />
-      </Avatar>
-      <p className="col-start-2 text-xl uppercase">{name}</p>
-      <p className="col-start-2 text-muted-foreground text-sm">{`${balanceOf.toString()} ${symbol}`}</p>
-    </div>
-  )
-}
+const Amount = (token: TokenData & { balanceOf: bigint }) => (
+  <div className="grid grid-cols-[min-content_1fr] gap-x-1">
+    <Avatar className="row-span-2 size-12">
+      <AvatarImage src={token.image} className="bg-black" />
+    </Avatar>
+    <p className="col-start-2 text-xl uppercase">{token.name}</p>
+    <p className="col-start-2 text-muted-foreground text-sm">
+      {`${formatUnits(token.balanceOf, token.decimals)} ${token.symbol}`}
+    </p>
+  </div>
+)
 
 export default Amount

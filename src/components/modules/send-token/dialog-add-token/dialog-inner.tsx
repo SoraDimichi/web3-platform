@@ -1,57 +1,58 @@
-import {
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { Form } from "@/components/ui/form"
-import Amount from "./amount"
-import Warning from "./alert"
-import Final from "./final-screen"
-import Inputs from "./inputs"
-import type useAddTokenForm from "@/hooks/use-add-token-form"
-import Buttons from "./Buttons"
+import { DialogContent } from "@/components/ui/dialog"
+import type { Address } from "viem"
+import type { Token, Tokens } from "@/types/token"
+import type { ReactNode } from "react"
+import Stage0 from "./stage-0"
+import Stage1 from "./stage-1"
+import Stage2 from "./stage-2"
 
-export type DialogInnerProps = Omit<
-  ReturnType<typeof useAddTokenForm>,
-  "reset" | "close"
->
+type FormResolverProps = {
+  children: ReactNode
+  tokens: Tokens
+  setAddress: (address: Address) => void
+  close: () => void
+  stage: number
+  setStage2: (token: Token) => void
+  setStage1: () => void
+  address: Address
+}
 
-function DialogInner(p: DialogInnerProps) {
-  const { stage, data, form, onSubmit, back } = p
+function FormResolver(props: FormResolverProps) {
+  const {
+    children,
+    tokens,
+    setStage1,
+    setStage2,
+    setAddress,
+    stage,
+    address,
+    close,
+  } = props
 
+  switch (stage) {
+    case 0:
+      return (
+        <Stage0 address={address} setAddress={setAddress} onClick={setStage1} />
+      )
+    case 1:
+      return (
+        <Stage1 address={address} onClick={setStage2}>
+          {children}
+        </Stage1>
+      )
+    case 2:
+      return (
+        <Stage2 name={tokens.get(address)?.name ?? "error"} onClick={close} />
+      )
+  }
+}
+
+function DialogInner(props: FormResolverProps) {
   return (
     <DialogContent className="size-[540px] p-8">
-      <Form {...form}>
-        <form
-          onSubmit={onSubmit}
-          className="grid grid-rows-[auto_1fr_auto_auto]"
-        >
-          <DialogHeader className="mb-6">
-            <DialogTitle>
-              {stage <= 2 ? "Add a custom token" : "Successful import"}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="flex flex-col gap-4">
-            {stage <= 2 ? (
-              <>
-                <Warning />
-                {stage <= 1 ? (
-                  <Inputs data={data} stage={stage} form={form} />
-                ) : (
-                  <Amount {...data} />
-                )}
-              </>
-            ) : (
-              <Final {...data} />
-            )}
-          </div>
-          <Buttons
-            back={back}
-            stage={stage}
-            isSubmitting={form.formState.isSubmitting}
-          />
-        </form>
-      </Form>
+      <div className="grid grid-rows-[auto_1fr_auto_auto]">
+        <FormResolver {...props} />
+      </div>
     </DialogContent>
   )
 }

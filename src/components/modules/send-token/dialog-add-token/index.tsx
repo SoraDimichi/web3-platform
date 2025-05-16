@@ -3,8 +3,8 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog"
 import type { Token, Tokens } from "@/types/token"
 import { useState } from "react"
 import DialogInner from "./dialog-inner"
-import useAddTokenForm from "@/hooks/use-add-token-form"
-import { useAccount } from "wagmi"
+import { Back } from "./buttons"
+import type { Address } from "viem"
 
 export type DialogAddTokenProps = {
   tokens: Tokens
@@ -12,18 +12,52 @@ export type DialogAddTokenProps = {
   add: (token: Token) => void
 }
 
-function DialogAddToken({ ...p }: DialogAddTokenProps) {
+function DialogAddToken({ activate, tokens, add }: DialogAddTokenProps) {
   const [open, setOpen] = useState(false)
-  const { address: addressUser } = useAccount()
+  const [address, setAddress] = useState<Address>("" as Address)
+  const [stage, setStage] = useState(0)
 
-  const close = () => {
-    setOpen(false)
+  const close = () => setOpen(false)
+  const reset = () => {
+    setAddress("" as Address)
+    setStage(0)
   }
-  const props = useAddTokenForm({ ...p, addressUser, close })
+  const back = () => {
+    setStage((prev) => {
+      if (prev === 1) return 0
+      return prev - 1
+    })
+  }
+
+  const setStage1 = () => {
+    const prev = tokens.get(address)
+    if (prev) {
+      activate({ address, ...prev })
+      return setStage(2)
+    }
+
+    return setStage(1)
+  }
+
+  const setStage2 = (token: Token) => {
+    activate(token)
+    add(token)
+    setStage(2)
+  }
 
   const onOpenChange = (open: boolean) => {
-    if (open && props.stage === 3) props.reset()
+    if (open && stage === 2) reset()
     setOpen(open)
+  }
+
+  const props = {
+    setAddress,
+    address,
+    stage,
+    setStage2,
+    setStage1,
+    tokens,
+    close,
   }
 
   return (
@@ -33,7 +67,9 @@ function DialogAddToken({ ...p }: DialogAddTokenProps) {
           + Add a custom token
         </Button>
       </DialogTrigger>
-      <DialogInner {...props} />
+      <DialogInner {...props}>
+        <Back onClick={back} />
+      </DialogInner>
     </Dialog>
   )
 }
