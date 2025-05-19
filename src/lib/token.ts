@@ -16,7 +16,7 @@ export function shortenAddress(address: string, length = 4): string {
 export function formatTokenAmount(
   value: bigint,
   decimals = 18,
-  precision = 2,
+  precision = 6,
 ): string {
   const float = Number.parseFloat(formatUnits(value, decimals))
   return float.toFixed(precision)
@@ -27,7 +27,7 @@ export function formatRate(
   amountTo: bigint,
   fromDecimals = 18,
   toDecimals = 18,
-  precision = 2,
+  precision = 6,
 ): string {
   const from = Number.parseFloat(formatUnits(amountFrom, fromDecimals))
   const to = Number.parseFloat(formatUnits(amountTo, toDecimals))

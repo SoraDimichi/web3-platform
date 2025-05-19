@@ -96,13 +96,7 @@ export const createOfferColumns = (
       const fromDecimals = tokenFromMeta?.decimals ?? 18
       const toDecimals = tokenToMeta?.decimals ?? 18
 
-      const rateStr = formatRate(
-        amountFrom,
-        amountTo,
-        fromDecimals,
-        toDecimals,
-        2,
-      )
+      const rateStr = formatRate(amountFrom, amountTo, fromDecimals, toDecimals)
 
       return <span>{rateStr}</span>
     },
