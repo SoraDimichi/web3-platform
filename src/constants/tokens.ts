@@ -1,5 +1,5 @@
 import type { TokensByChain } from "@/types/token"
-import type { Address } from "viem"
+import type { Address } from "abitype"
 import { mainnet, polygonAmoy, sepolia } from "wagmi/chains"
 
 export const MAIN_NET_ID = mainnet.id
@@ -159,7 +159,6 @@ export const TOKENS = {
       image: "https://assets.coingecko.com/coins/images/279/large/ethereum.png",
       decimals: 18,
     },
-    "0xdac17f958d2ee523a2206206994597c13d831ec7": {
     "0x8E4eCf56B8736A83CE17213187118231D3C06FFF": {
       name: "Optimism",
       symbol: "OP",
