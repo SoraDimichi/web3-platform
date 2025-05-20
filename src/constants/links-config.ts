@@ -39,4 +39,4 @@ export const TRADE_ERC_20_TABS: LinkType[] = [
     title: "Create offer",
     icon: PlusCircleIcon,
   },
-]
+] as const
