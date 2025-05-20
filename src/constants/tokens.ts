@@ -1,5 +1,6 @@
 import type { TokensByChain } from "@/types/token"
-import type { Address } from "abitype"
+import type { Address } from "viem"
+
 import { mainnet, polygonAmoy, sepolia } from "wagmi/chains"
 
 export const MAIN_NET_ID = mainnet.id
