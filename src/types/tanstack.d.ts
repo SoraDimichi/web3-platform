@@ -1,4 +1,4 @@
-import type { router } from "@/app/providers/router-provider"
+import type { router } from "@/components/providers/router-provider"
 
 declare module "@tanstack/react-router" {
   interface Register {

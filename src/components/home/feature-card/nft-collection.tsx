@@ -1,6 +1,9 @@
+import { useNavigate } from "@tanstack/react-router"
 import { FeatureCard } from "./feature-card.tsx"
 
 export function NftCollection() {
+  const navigate = useNavigate()
+
   return (
     <FeatureCard
       title="Nft collection"
@@ -17,6 +20,11 @@ export function NftCollection() {
       }
       imageSrc="/nft.png"
       backgroundClassName="bg-[#2D4BC1]"
+      onButtonClick={() => {
+        navigate({
+          to: "/nft-collection",
+        })
+      }}
     />
   )
 }

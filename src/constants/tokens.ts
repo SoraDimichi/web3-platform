@@ -1,5 +1,6 @@
 import type { TokensByChain } from "@/types/token"
 import type { Address } from "viem"
+
 import { mainnet, polygonAmoy, sepolia } from "wagmi/chains"
 
 export const MAIN_NET_ID = mainnet.id
@@ -8,6 +9,12 @@ export const AMOY = polygonAmoy.id
 
 export const TOKENS = {
   [MAIN_NET_ID]: {
+    "0x0000000000000000000000000000000000000000": {
+      name: "Ethereum",
+      symbol: "ETH",
+      image: "https://assets.coingecko.com/coins/images/279/large/ethereum.png",
+      decimals: 18,
+    },
     "0xdac17f958d2ee523a2206206994597c13d831ec7": {
       name: "Tether USD",
       symbol: "USDT",
@@ -147,6 +154,12 @@ export const TOKENS = {
     },
   },
   [SEPOLIA]: {
+    "0x0000000000000000000000000000000000000000": {
+      name: "SepoliaETH",
+      symbol: "ETH",
+      image: "https://assets.coingecko.com/coins/images/279/large/ethereum.png",
+      decimals: 18,
+    },
     "0x8E4eCf56B8736A83CE17213187118231D3C06FFF": {
       name: "Optimism",
       symbol: "OP",
