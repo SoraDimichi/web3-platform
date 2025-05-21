@@ -29,7 +29,7 @@ function TokenInput({
     useTokenManagement(chainId)
 
   return (
-    <div className="grid w-[640px] grid-flow-col grid-cols-[1fr_200px] grid-rows-2 gap-x-2 gap-y-4 rounded-xl bg-[#515151] px-6 py-4">
+    <div className="grid w-full grid-flow-col grid-cols-[1fr_200px] grid-rows-2 gap-x-2 gap-y-4 rounded-xl bg-[#515151] px-6 py-4">
       <Input
         placeholder="0"
         value={amount}
