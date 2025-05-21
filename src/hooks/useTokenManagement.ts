@@ -21,8 +21,10 @@ export function useTokenManagement(chainId: number) {
   }
 
   return {
+    activeToken,
     localTokens,
     basicTokens,
+    setActiveToken,
     allTokens,
     addToken,
     removeToken,

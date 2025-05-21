@@ -2,24 +2,21 @@ import TokenInput from "@/components/modules/send-token/token-input"
 import { Button } from "@/components/ui"
 import { Form, FormField } from "@/components/ui/form.tsx"
 import { Input } from "@/components/ui/input"
-import { DEFAULT_TOKEN, DEFAULT_TOKEN_ADDRESS } from "@/constants/tokens"
+import { DEFAULT_TOKEN } from "@/constants/tokens"
 import { useSendToken } from "@/hooks/useSendTokens.ts"
-import type { Token } from "@/types/token"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import type { Address } from "viem"
-import { useAccount, useBalance, useChainId } from "wagmi"
+import { useChainId } from "wagmi"
 import { type SendTokenFormValues, schema } from "./schema"
 
-function SendTokenInner({ chainId }: { chainId: number }) {
-  const { address: paymentAddress } = useAccount()
-
+function SendTokenInner() {
   const form = useForm<SendTokenFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       to: "" as Address,
-      amount: "",
-      token: DEFAULT_TOKEN,
+      amount: 0n,
+      token: DEFAULT_TOKEN.address,
     },
     mode: "all",
   })
@@ -35,40 +32,24 @@ function SendTokenInner({ chainId }: { chainId: number }) {
   const amount = watch("amount")
   const to = watch("to")
   const token = watch("token")
-  const { send, error } = useSendToken({
-    to: to as Address,
-    amount,
-    token,
-  })
 
-  const {
-    data: balance,
-    refetch,
-    isLoading,
-  } = useBalance({
-    address: paymentAddress,
-    ...(token.address !== DEFAULT_TOKEN_ADDRESS
-      ? { token: token.address as Address }
-      : {}),
-    chainId,
-  })
+  const { send, error } = useSendToken({ to, amount, token })
 
-  const handleSubmitForm = async () => {
+  const handleSubmitForm = form.handleSubmit(async () => {
     const ok = await send() // isSubmitSuccessful не сработал
-    await refetch()
     if (ok) {
       reset({
         to: "" as Address,
-        amount: "",
+        amount: 0n,
         token: token,
       })
     }
-  }
+  })
 
-  const setAmount = (value: string) =>
+  const setAmount = (value: bigint) =>
     setValue("amount", value, { shouldValidate: true })
 
-  const setActiveToken = (token: Token) => {
+  const setActiveToken = (token: Address) => {
     setValue("token", token, { shouldValidate: true })
   }
 
@@ -93,13 +74,9 @@ function SendTokenInner({ chainId }: { chainId: number }) {
     <Form {...form}>
       <form className="justife-center mx-auto flex w-[740px] flex-col items-center gap-4 rounded-xl bg-[#333] p-4">
         <TokenInput
-          amount={amount}
-          token={token}
           setAmount={setAmount}
           setToken={setActiveToken}
-          formattedBalance={balance?.formatted}
-          chainId={chainId}
-          isLoading={isLoading}
+          isLoading={isSubmitting}
         />
         <FormField
           control={control}
@@ -120,7 +97,7 @@ function SendTokenInner({ chainId }: { chainId: number }) {
           className="w-[640px]"
           type="button"
           disabled={isButtonDisabled}
-          onClick={form.handleSubmit(handleSubmitForm)}
+          onClick={handleSubmitForm}
         >
           {isSubmitting ? "Sending..." : "Send"}
         </Button>
@@ -132,7 +109,7 @@ function SendTokenInner({ chainId }: { chainId: number }) {
 function SendToken() {
   const chainId = useChainId()
 
-  return <SendTokenInner chainId={chainId} key={chainId} />
+  return <SendTokenInner key={chainId} />
 }
 
 export default SendToken

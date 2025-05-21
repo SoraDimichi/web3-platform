@@ -12,7 +12,7 @@ function Trigger({ active, className }: TriggerProps) {
         <AvatarImage src={active.image} className="bg-black" />
       </Avatar>
       <p>{active.symbol}</p>
-      <p className="flex-1 px-4 text-right">v</p>
+      <p className="flex-1 text-right">v</p>
     </DropdownMenuTrigger>
   )
 }

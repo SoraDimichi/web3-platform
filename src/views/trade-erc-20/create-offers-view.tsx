@@ -2,7 +2,6 @@ import { AddressInput } from "@/components/modules/send-token/dialog-add-token/i
 import TokenInput from "@/components/modules/send-token/token-input"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import type { Token } from "@/types/token"
 import { erc20Abi, type Address } from "viem"
 import { useState } from "react"
 import { useAccount, useChainId, useWriteContract } from "wagmi"
@@ -10,7 +9,6 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui"
 import { TRADE_CONTRACT } from "@/constants/trade-contract"
 import {
-  DEFAULT_TOKEN,
   DEFAULT_TOKEN_ADDRESS,
   MAIN_NET_ID,
   MAX_UINT256,
@@ -22,11 +20,11 @@ import CopyToClipboardButton from "./copy-to-clipboard-button"
 const STEPS = ["Approve", "Create", "Share"]
 
 function NewOffer() {
-  const [amountFrom, setAmountFrom] = useState("0")
-  const [tokenFrom, setTokenFrom] = useState<Token>(DEFAULT_TOKEN)
+  const [amountFrom, setAmountFrom] = useState(0n)
+  const [tokenFrom, setTokenFrom] = useState(DEFAULT_TOKEN_ADDRESS)
 
-  const [amountTo, setAmountTo] = useState("0")
-  const [tokenTo, setTokenTo] = useState<Token>(DEFAULT_TOKEN)
+  const [amountTo, setAmountTo] = useState(0n)
+  const [tokenTo, setTokenTo] = useState(DEFAULT_TOKEN_ADDRESS)
   const [receiver, setReceiver] = useState<Address>("" as Address)
   const [step, setStep] = useState(0)
   const [error, setError] = useState("")
@@ -35,15 +33,13 @@ function NewOffer() {
 
   const toggleApprove = () => setInfiniteApproved((previous) => !previous)
 
-  const approveNumber = infiniteApproved
-    ? BigInt(Number(amountFrom) * tokenFrom.decimals)
-    : MAX_UINT256
+  const approveNumber = infiniteApproved ? amountFrom : MAX_UINT256
 
   const { writeContractAsync: approve } = useWriteContract()
 
   const handleApprove = () =>
     approve({
-      address: tokenFrom.address,
+      address: tokenFrom,
       abi: erc20Abi,
       functionName: "approve",
       args: [TRADE_CONTRACT.address[chainId], approveNumber],
@@ -62,10 +58,10 @@ function NewOffer() {
   const handleCreate = () =>
     create({
       args: [
-        tokenFrom.address,
-        tokenTo.address,
-        BigInt(Number(amountFrom) * tokenFrom.decimals),
-        BigInt(Number(amountTo) * tokenTo.decimals),
+        tokenFrom,
+        tokenTo,
+        amountFrom,
+        amountTo,
         receiver || DEFAULT_TOKEN_ADDRESS,
       ],
     })
@@ -121,23 +117,20 @@ function NewOffer() {
               <div className="flex-1">
                 <div className="mb-2 font-semibold text-xl">From</div>
                 <TokenInput
-                  chainId={chainId}
                   isLoading={false}
                   amount={amountFrom}
                   setAmount={setAmountFrom}
-                  token={tokenFrom}
                   setToken={setTokenFrom}
                 />
               </div>
               <div className="flex-1">
                 <div className="mb-2 font-semibold text-xl">To</div>
                 <TokenInput
-                  chainId={chainId}
                   isLoading={false}
                   amount={amountTo}
                   setAmount={setAmountTo}
-                  token={tokenTo}
                   setToken={setTokenTo}
+                  noBalance
                 />
               </div>
             </div>
@@ -150,10 +143,7 @@ function NewOffer() {
                   readOnly
                   id="rate"
                   type="number"
-                  value={
-                    (Number(amountTo) * tokenTo.decimals) /
-                    (Number(amountFrom) * tokenFrom.decimals) || 0
-                  }
+                  value={Number(amountTo) / Number(amountFrom) || 0}
                   className="col-span-3 uppercase opacity-50 focus:ring-0"
                 />
               </div>

@@ -1,5 +1,5 @@
 import { DEFAULT_TOKEN_ADDRESS } from "@/constants/tokens.ts"
-import { type Address, parseUnits } from "viem"
+import type { Address } from "viem"
 import { erc20Abi } from "viem"
 import {
   useSendTransaction,
@@ -13,14 +13,10 @@ export function useSendToken({
   token,
 }: {
   to: Address
-  amount: string
-  token: {
-    address?: Address
-    decimals: number
-  }
+  amount: bigint
+  token: Address
 }) {
-  const isNativeToken =
-    !token.address || token.address === DEFAULT_TOKEN_ADDRESS
+  const isNativeToken = !token || token === DEFAULT_TOKEN_ADDRESS
 
   const {
     writeContract,
@@ -58,14 +54,14 @@ export function useSendToken({
       if (isNativeToken) {
         sendTransaction({
           to,
-          value: parseUnits(amount, token.decimals),
+          value: amount,
         })
-      } else if (token.address) {
+      } else if (token) {
         writeContract({
-          address: token.address,
+          address: token,
           abi: erc20Abi,
           functionName: "transfer",
-          args: [to, parseUnits(amount, token.decimals)],
+          args: [to, amount],
         })
       }
       return true
