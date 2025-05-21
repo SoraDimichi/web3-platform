@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label"
 import type { Token } from "@/types/token"
 import { erc20Abi, type Address } from "viem"
 import { useState } from "react"
-import { useChainId, useWriteContract } from "wagmi"
+import { useAccount, useChainId, useWriteContract } from "wagmi"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui"
 import { TRADE_CONTRACT } from "@/constants/trade-contract"
@@ -57,6 +57,8 @@ function NewOffer() {
     isSuccess,
   } = useWriteTradeContractInitiateTrade()
 
+  const { status } = useAccount()
+
   const handleCreate = () =>
     create({
       args: [
@@ -70,11 +72,17 @@ function NewOffer() {
       .then(() => setStep(2))
       .catch((err) => setError(err.toString()))
 
-  if (chainId === MAIN_NET_ID)
-    return <h1>This feature works only for Sepolia and Polygon amoy nets</h1>
+  const isMainnet = chainId === MAIN_NET_ID
+  const isConnected = status === "connected"
+  const blockedInterface = isMainnet || !isConnected
 
   return (
-    <div className="w-[860px] self-center">
+    <div
+      className={cn(
+        "w-[860px] self-center",
+        blockedInterface && "pointer-events-none",
+      )}
+    >
       <div className="mb-2 grid grid-cols-[auto_1fr_auto] items-center gap-4">
         <span className="font-bold text-2xl">New offer</span>
         <span className="justify-self-end">{STEPS[step]}</span>
@@ -89,7 +97,14 @@ function NewOffer() {
           ))}
         </div>
       </div>
-      <div className="mx-auto h-[600px] w-full rounded-xl border-2 p-4 font-sans">
+      {blockedInterface && (
+        <h1>
+          {isConnected
+            ? "This feature works only for Sepolia and Polygon amoy nets"
+            : "connect to use interface"}
+        </h1>
+      )}
+      <div className="mx-auto h-[452px] w-full rounded-xl border-2 p-4 font-sans">
         {step === 2 ? (
           isSuccess && (
             <div className="flex h-full flex-col items-center justify-center gap-4">
@@ -137,7 +152,7 @@ function NewOffer() {
                   type="number"
                   value={
                     (Number(amountTo) * tokenTo.decimals) /
-                      (Number(amountFrom) * tokenFrom.decimals) || 0
+                    (Number(amountFrom) * tokenFrom.decimals) || 0
                   }
                   className="col-span-3 uppercase opacity-50 focus:ring-0"
                 />
