@@ -1,6 +1,8 @@
+import { AddressInput } from "@/components/modules/send-token/dialog-add-token/inputs";
 import TokenInput from "@/components/modules/send-token/token-input";
 import { PLACEHOLDER_TOKEN } from "@/constants/placeholder-token";
 import { Token } from "@/types/token";
+import { Address } from "abitype";
 import { useState } from "react";
 import { useChainId } from "wagmi";
 
@@ -23,10 +25,12 @@ function NewOffer() {
   const [tokenTo, setTokenTo] = useState<Token>(PLACEHOLDER_TOKEN);
 
   const [rate, setRate] = useState("2620");
-  const [receiver, setReceiver] = useState("0x0000000000000000000000000000000000000000");
+  const [receiver, setReceiver] = useState<Address>("0x0000000000000000000000000000000000000000");
+  const [error, setError] = useState("");
   const [infiniteApprove, setInfiniteApprove] = useState(false);
   const [approved, setApproved] = useState(false);
   const handleApprove = () => setApproved(true);
+
 
   const chainId = useChainId();
 
@@ -61,13 +65,7 @@ function NewOffer() {
             onChange={e => setRate(e.target.value)}
             className="w-32 bg-white border border-[#c8dbed] rounded-full px-4 py-2 text-lg font-semibold focus:outline-none"
           />
-          <input
-            type="text"
-            value={receiver}
-            onChange={e => setReceiver(e.target.value)}
-            className="flex-1 bg-white border border-[#c8dbed] rounded-full px-4 py-2 text-lg font-medium focus:outline-none"
-            placeholder="Receiver"
-          />
+          <AddressInput error={error} setError={setError} value={receiver} onChange={setReceiver} />
         </div>
 
         <div className="text-sm text-[#444] mb-2">
