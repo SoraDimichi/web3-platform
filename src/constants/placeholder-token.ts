@@ -1,7 +1,9 @@
+import type { Address } from "viem"
+
 export const DEFAULT_IMAGE_PATH = "/bitmap.png"
 export const PLACEHOLDER_TOKEN = {
-  address: "0x0000000000000000000000000000000000000000",
-  name: "0x0000000000000000000000000000000000000000",
+  address: "0x0000000000000000000000000000000000000000" as Address,
+  name: "0x0000000000000000000000000000000000000000" as Address,
   symbol: "UNKNWN",
   decimals: 18,
   image: DEFAULT_IMAGE_PATH,

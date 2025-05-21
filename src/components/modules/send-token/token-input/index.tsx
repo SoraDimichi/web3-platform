@@ -5,12 +5,13 @@ import { Input } from "@/components/ui/input.tsx"
 
 import { useTokenManagement } from "@/hooks/useTokenManagement.ts"
 import type { Token } from "@/types/token.ts"
+import type { Dispatch, SetStateAction } from "react"
 
 export interface TokenInputProps {
   amount: string
   setAmount: (value: string) => void
   token: Token
-  setToken: (token: Token) => void
+  setToken: Dispatch<SetStateAction<Token>>
   formattedBalance?: string
   chainId: number
   isLoading: boolean

@@ -64,6 +64,7 @@ function SendTokenInner({ chainId }: { chainId: number }) {
       })
     }
   }
+
   const setAmount = (value: string) =>
     setValue("amount", value, { shouldValidate: true })
 
