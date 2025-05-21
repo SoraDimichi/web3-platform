@@ -2,8 +2,6 @@ import { AddressInput } from "@/components/modules/send-token/dialog-add-token/i
 import TokenInput from "@/components/modules/send-token/token-input"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { useWaitForTransactionReceipt } from "wagmi"
-import { PLACEHOLDER_TOKEN } from "@/constants/placeholder-token"
 import type { Token } from "@/types/token"
 import { erc20Abi, type Address } from "viem"
 import { useState } from "react"
@@ -12,6 +10,7 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui"
 import { TRADE_CONTRACT } from "@/constants/trade-contract"
 import {
+  DEFAULT_TOKEN,
   DEFAULT_TOKEN_ADDRESS,
   MAIN_NET_ID,
   MAX_UINT256,
@@ -24,10 +23,10 @@ const STEPS = ["Approve", "Create", "Share"]
 
 function NewOffer() {
   const [amountFrom, setAmountFrom] = useState("0")
-  const [tokenFrom, setTokenFrom] = useState<Token>(PLACEHOLDER_TOKEN)
+  const [tokenFrom, setTokenFrom] = useState<Token>(DEFAULT_TOKEN)
 
   const [amountTo, setAmountTo] = useState("0")
-  const [tokenTo, setTokenTo] = useState<Token>(PLACEHOLDER_TOKEN)
+  const [tokenTo, setTokenTo] = useState<Token>(DEFAULT_TOKEN)
   const [receiver, setReceiver] = useState<Address>("" as Address)
   const [step, setStep] = useState(0)
   const [error, setError] = useState("")
@@ -57,8 +56,6 @@ function NewOffer() {
     data: tradeId,
     isSuccess,
   } = useWriteTradeContractInitiateTrade()
-
-  const { data } = useWaitForTransactionReceipt({ hash: tradeId })
 
   const handleCreate = () =>
     create({
@@ -92,15 +89,16 @@ function NewOffer() {
           ))}
         </div>
       </div>
-      <div className="mx-auto w-full rounded-xl border-2 p-4 font-sans">
+      <div className="mx-auto h-[600px] w-full rounded-xl border-2 p-4 font-sans">
         {step === 2 ? (
           isSuccess && (
-            <>
+            <div className="flex h-full flex-col items-center justify-center gap-4">
               <CircleCheckBig className="size-22" />
+              <h2>Offer has been created</h2>
               <CopyToClipboardButton
-                text={`${window.location.href}/${tradeId.toString()}`}
+                text={`${window.location.href}/${tradeId?.toString()}`}
               />
-            </>
+            </div>
           )
         ) : (
           <>
@@ -139,7 +137,7 @@ function NewOffer() {
                   type="number"
                   value={
                     (Number(amountTo) * tokenTo.decimals) /
-                    (Number(amountFrom) * tokenFrom.decimals) || 0
+                      (Number(amountFrom) * tokenFrom.decimals) || 0
                   }
                   className="col-span-3 uppercase opacity-50 focus:ring-0"
                 />

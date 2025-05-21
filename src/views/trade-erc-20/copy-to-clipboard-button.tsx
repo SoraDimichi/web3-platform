@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui"
-import React, { useState } from "react"
+import type React from "react"
+import { useState } from "react"
 
 const CopyToClipboardButton: React.FC<{ text: string }> = ({ text }) => {
   const [copied, setCopied] = useState(false)
@@ -19,9 +20,11 @@ const CopyToClipboardButton: React.FC<{ text: string }> = ({ text }) => {
   return (
     <Button
       onClick={handleCopy}
-      className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+      className="w-70 rounded bg-blue-500 px-4 py-2 text-white transition hover:bg-blue-600"
     >
-      {copied ? "Copied!" : "Copy"}
+      {copied
+        ? "Share the link with someone!"
+        : "Click to copy the link into clickboard"}
     </Button>
   )
 }

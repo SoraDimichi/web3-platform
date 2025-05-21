@@ -55,7 +55,6 @@ type AddressInputProps = {
 }
 export const AddressInput = (props: AddressInputProps) => {
   const { value, onChange, error, setError, className } = props
-
   const [touched, setTouched] = useState(false)
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
