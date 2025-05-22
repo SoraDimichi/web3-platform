@@ -26,7 +26,11 @@ function Balance({ activeToken, setAmount }: BalanceProps) {
       <div className="flex items-center text-white text-xs">
         {`Balance: ${formatUnits(data?.value || 0n, data?.decimals || 18)}`}
       </div>
-      <Button size="sm" onClick={() => setAmount(data?.value || 0n)}>
+      <Button
+        size="sm"
+        type="button"
+        onClick={() => setAmount(data?.value || 0n)}
+      >
         Max
       </Button>
     </div>
