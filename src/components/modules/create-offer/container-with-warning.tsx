@@ -25,7 +25,7 @@ function ContainerWithWarning({ children }: PropsWithChildren) {
         )}
       >
         {blockedInterface && (
-          <Alert>
+          <Alert className="mb-4">
             <TriangleAlert className="h-4 w-4" />
             <AlertDescription>
               {isConnected ? INVALID_NET : CONNECT_WALLET}
