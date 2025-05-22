@@ -97,6 +97,9 @@ export function MyOffersView() {
 
   const [showCancelOfferDialog, setShowCancelOfferDialog] = useState(false)
   const [txHash, setTxHash] = useState<Address | undefined>()
+  const [pendingCancelOffers, setPendingCancelOffers] = useState<Set<string>>(
+    new Set(),
+  )
 
   const selectedOffer = offers.find((o) => o.id === selectedOfferId)
 
@@ -106,20 +109,30 @@ export function MyOffersView() {
   const { writeContractAsync: cancelTrade, isPending: isCancelingTrade } =
     useWriteTradeContractCancelTrade()
 
-  const { isSuccess: isConfirmed } = useWaitForTransactionReceipt({
-    hash: txHash,
-    confirmations: 1,
-  })
+  const { isSuccess: isConfirmed, isError: isTransactionFailed } =
+    useWaitForTransactionReceipt({
+      hash: txHash,
+      confirmations: 1,
+    })
 
   useEffect(() => {
     if (isConfirmed && txHash) {
       const updateData = async () => {
         await Promise.all([refetchUserOffers(), refetchTakerOffers()])
+
+        setPendingCancelOffers(new Set())
         setSelectedRows({})
       }
       updateData()
     }
   }, [isConfirmed, txHash, refetchUserOffers, refetchTakerOffers])
+
+  useEffect(() => {
+    if (isTransactionFailed && txHash) {
+      setPendingCancelOffers(new Set())
+      setTxHash(undefined)
+    }
+  }, [isTransactionFailed, txHash])
 
   const handleCancelOffer = async () => {
     if (!selectedOfferId) return
@@ -128,10 +141,21 @@ export function MyOffersView() {
       const result = await cancelTrade({
         args: [BigInt(selectedOfferId)],
       })
+      setPendingCancelOffers((prev) => {
+        const newSet = new Set(prev)
+        newSet.add(selectedOfferId)
+        return newSet
+      })
 
       setTxHash(result)
+      setShowCancelOfferDialog(false)
     } catch (error) {
       console.error("Failed to cancel offer:", error)
+      setPendingCancelOffers((prev) => {
+        const newSet = new Set(prev)
+        newSet.delete(selectedOfferId)
+        return newSet
+      })
     }
   }
 
@@ -152,6 +176,9 @@ export function MyOffersView() {
           data={offers}
           selectedRows={selectedRows}
           setSelectedRows={setSelectedRows}
+          pendingCancelOffers={pendingCancelOffers}
+          isCancelingTrade={isCancelingTrade}
+          cancelingOfferId={selectedOfferId}
           actions={[
             {
               id: "cancel-offer",

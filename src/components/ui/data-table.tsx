@@ -25,6 +25,7 @@ import { MAIN_NET_ID } from "@/constants/tokens"
 import { getTokenMeta } from "@/lib/token"
 import { cn } from "@/lib/utils"
 import type { TradeOffer } from "@/types/offer"
+import { ClockIcon } from "lucide-react"
 import {
   type ComponentPropsWithoutRef,
   type Dispatch,
@@ -46,6 +47,9 @@ interface DataTableProps<TData extends { id: string }, TValue> {
   isLoading?: boolean
   selectedRows: RowSelectionState
   setSelectedRows: Dispatch<SetStateAction<RowSelectionState>>
+  pendingCancelOffers?: Set<string>
+  isCancelingTrade?: boolean
+  cancelingOfferId?: string
   actions?: TableAction[]
   onRowClick?: (rowId: string) => void
 }
@@ -56,6 +60,9 @@ export function DataTable<TData extends { id: string }, TValue>({
   isLoading,
   selectedRows,
   setSelectedRows,
+  pendingCancelOffers,
+  isCancelingTrade,
+  cancelingOfferId,
   actions,
   onRowClick,
 }: DataTableProps<TData, TValue>) {
@@ -70,24 +77,34 @@ export function DataTable<TData extends { id: string }, TValue>({
   const columns = useMemo<TableOptions<TData>["columns"]>(() => {
     const checkboxColumn: TableOptions<TData>["columns"][number] = {
       id: "select",
-      cell: ({ row }) => (
-        <div className="flex items-center justify-center">
-          <Checkbox
-            checked={row.getIsSelected()}
-            onClick={(e) => {
-              e.stopPropagation()
-            }}
-            onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Select row"
-          />
-        </div>
-      ),
+      cell: ({ row }) => {
+        const isBeingCancelled =
+          isCancelingTrade && row.original.id === cancelingOfferId
+        const isPendingCancellation = pendingCancelOffers?.has(row.original.id)
+
+        return (
+          <div className="flex items-center justify-center">
+            {isBeingCancelled || isPendingCancellation ? (
+              <ClockIcon className="h-4 w-4 animate-spin" />
+            ) : (
+              <Checkbox
+                checked={row.getIsSelected()}
+                onClick={(e) => {
+                  e.stopPropagation()
+                }}
+                onCheckedChange={(value) => row.toggleSelected(!!value)}
+                aria-label="Select row"
+              />
+            )}
+          </div>
+        )
+      },
       enableSorting: false,
       enableHiding: false,
     }
 
     return [checkboxColumn, ...rawColumns]
-  }, [rawColumns])
+  }, [rawColumns, pendingCancelOffers, isCancelingTrade, cancelingOfferId])
 
   const customGlobalFilter: FilterFnOption<TData> | undefined = (
     row,
