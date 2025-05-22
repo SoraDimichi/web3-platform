@@ -43,14 +43,15 @@ function TokenInput(props: TokenInputProps) {
     formatUnits(amount, activeToken.decimals),
   )
 
+  const setAmounts = (amount: string) => {
+    setAmount(parseUnits(amount, activeToken.decimals))
+    setInput(amount)
+  }
+
   const activate = (token: Token) => {
     setActiveToken(token)
     setToken(token.address)
   }
-
-  useEffect(() => {
-    setAmount(parseUnits(input, activeToken.decimals))
-  }, [setAmount, input, activeToken.decimals])
 
   return (
     <div
@@ -63,11 +64,11 @@ function TokenInput(props: TokenInputProps) {
         placeholder="0"
         value={input}
         type="number"
-        onChange={(event) => setInput(event.target.value)}
+        onChange={(event) => setAmounts(event.target.value)}
         className="rounded-lg bg-[#3A3A3A] px-4 py-3 text-white text-xl"
       />
       {!noBalance ? (
-        <Balance setAmount={setInput} activeToken={activeToken} />
+        <Balance setAmount={setAmounts} activeToken={activeToken} />
       ) : (
         <div />
       )}
