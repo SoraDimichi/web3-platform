@@ -1,12 +1,18 @@
-import { DEFAULT_TOKEN, TOKENS_MAP } from "@/constants/tokens"
+import { PLACEHOLDER_TOKEN } from "@/constants/placeholder-token"
+import {
+  DEFAULT_TOKEN,
+  DEFAULT_TOKEN_ADDRESS,
+  TOKENS_MAP,
+} from "@/constants/tokens"
 import useLocalTokens from "@/hooks/use-local-tokens"
 import type { Token, Tokens } from "@/types/token"
 import { useState } from "react"
 import { type Address, getAddress } from "viem"
 
-export function useTokenManagement(chainId: number) {
-  const [activeToken, setActiveToken] = useState<Token>(DEFAULT_TOKEN)
+export function useTokenManagement(address: Address) {
   const [localTokens, addToken, deleteToken] = useLocalTokens()
+
+  const chainId = useChainId()
 
   const basicTokens = TOKENS_MAP[chainId]
   const allTokens: Tokens = new Map(

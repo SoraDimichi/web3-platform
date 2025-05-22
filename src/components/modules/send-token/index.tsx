@@ -1,4 +1,4 @@
-import TokenInput from "@/components/modules/send-token/token-input"
+import TokenInput from "@/components/modules/token-input"
 import { Button } from "@/components/ui"
 import { Form, FormField } from "@/components/ui/form.tsx"
 import { Input } from "@/components/ui/input"
@@ -76,7 +76,7 @@ function SendTokenInner() {
         <TokenInput
           setAmount={setAmount}
           setToken={setActiveToken}
-          isLoading={isSubmitting}
+          disabled={isSubmitting}
         />
         <FormField
           control={control}

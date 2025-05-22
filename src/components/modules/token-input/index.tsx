@@ -1,10 +1,11 @@
-import DialogAddToken from "@/components/modules/send-token/dialog-add-token"
-import Dropdown from "@/components/modules/send-token/dropdown"
+import DialogAddToken from "./dialog-add-token"
+import Dropdown from "./dropdown"
 import { Button, Spinner } from "@/components/ui"
 import { Input } from "@/components/ui/input.tsx"
 import { DEFAULT_TOKEN_ADDRESS } from "@/constants/tokens"
 
-import { useTokenManagement } from "@/hooks/useTokenManagement.ts"
+import { useTokenManagement } from "@/hooks/use-token-management"
+import { cn } from "@/lib/utils"
 import type { Token } from "@/types/token.ts"
 import { type ChangeEvent, useState } from "react"
 import { formatUnits, parseUnits, type Address } from "viem"
@@ -13,7 +14,7 @@ import { useAccount, useBalance, useChainId } from "wagmi"
 export interface TokenInputProps {
   setAmount: (value: bigint) => void
   setToken: (token: Address) => void
-  isLoading: boolean
+  disabled: boolean
   noBalance?: boolean
   amount?: bigint
   token?: Address
@@ -23,11 +24,12 @@ function TokenInput(props: TokenInputProps) {
   const {
     setAmount,
     setToken,
-    isLoading,
-    amount: initial = 0n,
+    disabled,
+    amount: initialAmount = 0n,
+    token: initialToken = DEFAULT_TOKEN_ADDRESS,
     noBalance,
   } = props
-  const [amount, setLocalAmount] = useState<bigint>(initial)
+  const [amount, setLocalAmount] = useState<bigint>(initialAmount)
   const chainId = useChainId()
 
   const {
@@ -38,7 +40,7 @@ function TokenInput(props: TokenInputProps) {
     addToken,
     removeToken,
     setActiveToken,
-  } = useTokenManagement(chainId)
+  } = useTokenManagement(initialToken)
 
   const activate = (token: Token) => {
     setActiveToken(token)
@@ -57,7 +59,7 @@ function TokenInput(props: TokenInputProps) {
   }
 
   const { address } = useAccount()
-  const { data } = useBalance({
+  const { data, isLoading } = useBalance({
     address,
     ...(activeToken.address !== DEFAULT_TOKEN_ADDRESS
       ? { token: activeToken.address }
@@ -66,7 +68,12 @@ function TokenInput(props: TokenInputProps) {
   })
 
   return (
-    <div className="grid w-full grid-flow-col grid-cols-[1fr_130px] grid-rows-2 gap-x-2 gap-y-4 rounded-xl bg-[#515151] px-6 py-4">
+    <div
+      className={cn(
+        disabled && "pointer-events-none",
+        "grid w-full grid-flow-col grid-cols-[1fr_0.1fr] grid-rows-2 gap-x-2 gap-y-4 rounded-xl bg-[#515151] px-6 py-4",
+      )}
+    >
       <Input
         placeholder="0"
         value={formatUnits(amount, activeToken.decimals)}
@@ -76,7 +83,7 @@ function TokenInput(props: TokenInputProps) {
       />
       {!noBalance ? (
         <div className="flex flex-row items-center gap-[8px]">
-          <div className="flex items-center text-white">
+          <div className="flex items-center text-white text-xs">
             Balance:
             {isLoading ? (
               <Spinner size="small" />
