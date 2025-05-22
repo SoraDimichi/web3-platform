@@ -4,9 +4,11 @@ import { erc20Abi, type Address } from "viem"
 import { useEffect, useState } from "react"
 import { useAccount, useChainId, useWriteContract } from "wagmi"
 import { Button, Spinner } from "@/components/ui"
-import { TRADE_CONTRACT } from "@/constants/trade-contract"
 import { DEFAULT_TOKEN_ADDRESS, MAX_UINT256 } from "@/constants/tokens"
-import { useWriteTradeContractInitiateTrade } from "@/generated/wagmi.gen"
+import {
+  tradeContractAddress,
+  useWriteTradeContractInitiateTrade,
+} from "@/generated/wagmi.gen"
 import ContainerWithWarning from "./container-with-warning"
 import Header from "./header"
 import FinalScreen from "./final-screen"
@@ -42,7 +44,10 @@ function useAllowance(address: Address, enabled = false) {
     address: address,
     abi,
     functionName: "allowance",
-    args: [addressUser, TRADE_CONTRACT.address[chainId]],
+    args: [
+      addressUser,
+      tradeContractAddress[chainId as keyof typeof tradeContractAddress],
+    ],
     query: { enabled },
   })
 }
@@ -77,7 +82,7 @@ function NewOffer(p: NewOfferProps) {
       abi: erc20Abi,
       functionName: "approve",
       args: [
-        TRADE_CONTRACT.address[chainId],
+        tradeContractAddress[chainId as keyof typeof tradeContractAddress],
         infiniteApproved ? MAX_UINT256 : amountFrom,
       ],
     })
