@@ -92,6 +92,7 @@ function NewOffer(p: NewOfferProps) {
                 <TokenInput
                   disabled={isLoading}
                   amount={amountFrom}
+                  token={tokenFrom}
                   setAmount={setAmountFrom}
                   setToken={setTokenFrom}
                 />
@@ -101,6 +102,7 @@ function NewOffer(p: NewOfferProps) {
                 <TokenInput
                   disabled={isLoading}
                   amount={amountTo}
+                  token={tokenTo}
                   setAmount={setAmountTo}
                   setToken={setTokenTo}
                   noBalance
