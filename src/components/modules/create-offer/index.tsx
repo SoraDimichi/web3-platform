@@ -1,8 +1,8 @@
 import { AddressInput } from "@/components/modules/token-input/dialog-add-token/inputs"
 import TokenInput from "@/components/modules/token-input"
 import { erc20Abi, type Address } from "viem"
-import { useState } from "react"
-import { useChainId, useWriteContract } from "wagmi"
+import { useEffect, useState } from "react"
+import { useAccount, useChainId, useWriteContract } from "wagmi"
 import { Button } from "@/components/ui"
 import { TRADE_CONTRACT } from "@/constants/trade-contract"
 import { DEFAULT_TOKEN_ADDRESS, MAX_UINT256 } from "@/constants/tokens"
@@ -12,6 +12,8 @@ import Header from "./header"
 import FinalScreen from "./final-screen"
 import Rate from "./rate"
 import InfiniteApprove from "./infinite-approve"
+import { useReadContract } from "wagmi"
+import { erc20Abi as abi } from "viem"
 
 type NewOfferProps = {
   amountFrom?: bigint
@@ -19,6 +21,30 @@ type NewOfferProps = {
   amountTo?: bigint
   tokenTo?: Address
   optionalTaker?: Address
+}
+
+function useAllowance(address: Address, enabled = false) {
+  const { address: addressUser } = useAccount()
+
+  if (!addressUser) {
+    return {
+      data: null,
+      error: Error("No addressUser provided"),
+      isError: true,
+      isSuccess: false,
+      isLoading: false,
+    }
+  }
+
+  const chainId = useChainId()
+
+  return useReadContract({
+    address: address,
+    abi,
+    functionName: "allowance",
+    args: [addressUser, TRADE_CONTRACT.address[chainId]],
+    query: { enabled },
+  })
 }
 
 function NewOffer(p: NewOfferProps) {
@@ -58,21 +84,35 @@ function NewOffer(p: NewOfferProps) {
       .then(() => setStep(1))
       .catch((err) => setError(err.toString()))
 
+  const isNative = tokenFrom === DEFAULT_TOKEN_ADDRESS
+  const { data: allowance } = useAllowance(tokenFrom, !isNative)
+
+  const isMaxAllowance = allowance
+  const skip = isNative || isMaxAllowance
+
   const {
     writeContractAsync: create,
     data: tradeId,
     status: statusTrade,
   } = useWriteTradeContractInitiateTrade()
 
+  useEffect(() => {
+    if (skip) return setStep(1)
+    setStep(0)
+  }, [skip])
+
+  const args = [
+    tokenFrom,
+    tokenTo,
+    amountFrom,
+    amountTo,
+    optionalTaker || DEFAULT_TOKEN_ADDRESS,
+  ] as const
+
   const handleCreate = () =>
     create({
-      args: [
-        tokenFrom,
-        tokenTo,
-        amountFrom,
-        amountTo,
-        optionalTaker || DEFAULT_TOKEN_ADDRESS,
-      ],
+      args,
+      ...(tokenFrom === DEFAULT_TOKEN_ADDRESS && { value: amountFrom }),
     })
       .then(() => setStep(2))
       .catch((err) => setError(err.toString()))
@@ -82,9 +122,9 @@ function NewOffer(p: NewOfferProps) {
   return (
     <ContainerWithWarning>
       <Header step={step} />
-      <div className="mx-auto h-[452px] w-full rounded-xl border-2 p-4 font-sans">
+      <div className="mx-auto flex h-[452px] w-full flex-col rounded-xl border-2 p-4 font-sans">
         {step === 2 ? (
-          <FinalScreen tradeId={Number(tradeId)} />
+          <FinalScreen tradeId={tradeId} />
         ) : (
           <>
             <div className="mb-4 flex gap-8">
@@ -110,36 +150,44 @@ function NewOffer(p: NewOfferProps) {
                 />
               </div>
             </div>
-            <div className="mb-2 flex gap-4">
-              <Rate amountFrom={amountFrom} amountTo={amountTo} />
-              <AddressInput
-                className="w-full"
-                error={error}
-                setError={setError}
-                value={optionalTaker}
-                onChange={setOptionalTaker}
-              />
+            <div>
+              <div className="mb-2 flex gap-4">
+                <Rate amountFrom={amountFrom} amountTo={amountTo} />
+                <AddressInput
+                  className="w-full"
+                  error={error}
+                  setError={setError}
+                  value={optionalTaker}
+                  onChange={setOptionalTaker}
+                />
+              </div>
+              <div className="mb-2 text-sm">
+                Service fee 0.01% (0.02 WETH). Receiver will get 98.99 WETH
+              </div>
             </div>
-            <div className="mb-2 text-sm">
-              Service fee 0.01% (0.02 WETH). Receiver will get 98.99 WETH
-            </div>
-            <InfiniteApprove
-              infiniteApproved={infiniteApproved}
-              setInfiniteApproved={setInfiniteApproved}
-              disabled={step !== 0}
-            />
-            <div className="mb-4 text-sm">
-              To create an offer, you will have to sign two transactions:
-              Approve and Create
-            </div>
-            <div className="mb-2 flex gap-4">
-              <Button
-                className="flex-1"
-                disabled={step === 1 || isLoading}
-                onClick={handleApprove}
-              >
-                Approve Token
-              </Button>
+            {!skip && (
+              <div>
+                <InfiniteApprove
+                  infiniteApproved={isMaxAllowance || infiniteApproved}
+                  setInfiniteApproved={setInfiniteApproved}
+                  disabled={step !== 0}
+                />
+                <div className="mb-4 text-sm">
+                  To create an offer, you will have to sign two transactions:
+                  Approve and Create
+                </div>
+              </div>
+            )}
+            <div className="mt-auto mb-2 flex gap-4">
+              {!skip && (
+                <Button
+                  className="flex-1"
+                  disabled={step === 1 || isLoading}
+                  onClick={handleApprove}
+                >
+                  Approve Token
+                </Button>
+              )}
               <Button
                 onClick={handleCreate}
                 className="flex-1"

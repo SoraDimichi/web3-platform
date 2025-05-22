@@ -12,7 +12,7 @@ function Rate({ amountTo, amountFrom }: RateProps) {
         readOnly
         id="rate"
         type="number"
-        value={Number(amountTo) / Number(amountFrom) || 0}
+        value={Number(amountFrom) / Number(amountTo) || 0}
         className="col-span-3 uppercase opacity-50 focus:ring-0"
       />
     </div>
