@@ -1,43 +1,14 @@
 import type { Address } from "viem"
 import { useState } from "react"
-import { useAccount, useChainId } from "wagmi"
 import { Spinner } from "@/components/ui"
 import { DEFAULT_TOKEN_ADDRESS, MAX_UINT256 } from "@/constants/tokens"
-import { tradeContractAddress } from "@/generated/wagmi.gen"
 import ContainerWithWarning from "./container-with-warning"
 import Header from "./header"
 import FinalScreen from "./final-screen"
-import { useReadContract } from "wagmi"
-import { erc20Abi as abi } from "viem"
 import { useLayoutEffect } from "@tanstack/react-router"
 import Step0 from "./step-0"
 import Step1 from "./step-1"
-
-function useAllowance(address: Address, enabled = false) {
-  const { address: addressUser } = useAccount()
-  if (!addressUser) {
-    return {
-      data: null,
-      error: Error("No addressUser provided"),
-      isError: true,
-      isSuccess: false,
-      isLoading: false,
-    }
-  }
-
-  const chainId = useChainId()
-
-  return useReadContract({
-    address: address,
-    abi,
-    functionName: "allowance",
-    args: [
-      addressUser,
-      tradeContractAddress[chainId as keyof typeof tradeContractAddress],
-    ],
-    query: { enabled },
-  })
-}
+import useAllowance from "@/hooks/use-allowance"
 
 type NewOfferProps = {
   amountFrom?: bigint
