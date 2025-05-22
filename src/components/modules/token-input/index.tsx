@@ -6,7 +6,7 @@ import { DEFAULT_TOKEN_ADDRESS } from "@/constants/tokens"
 import { useTokenManagement } from "@/hooks/use-token-management"
 import { cn } from "@/lib/utils"
 import type { Token } from "@/types/token.ts"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { formatUnits, parseUnits, type Address } from "viem"
 import Balance from "./balance"
 
@@ -43,9 +43,9 @@ function TokenInput(props: TokenInputProps) {
     formatUnits(amount, activeToken.decimals),
   )
 
-  const setAmounts = (amount: string) => {
-    setAmount(parseUnits(amount, activeToken.decimals))
-    setInput(amount)
+  const setAmounts = (value: string) => {
+    setAmount(parseUnits(value, activeToken.decimals))
+    setInput(value)
   }
 
   const activate = (token: Token) => {
