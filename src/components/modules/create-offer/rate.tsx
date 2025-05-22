@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label"
 type RateProps = { amountTo: bigint; amountFrom: bigint }
 function Rate({ amountTo, amountFrom }: RateProps) {
   return (
-    <div className="col-span-1 mb-6 flex flex-col gap-2">
+    <div className="col-span-1 mb-6 flex w-50 flex-col gap-2">
       <Label htmlFor="rate" className="text-right">
         Rate
       </Label>

@@ -3,12 +3,12 @@ import type { Dispatch, SetStateAction } from "react"
 
 type InfiniteApproveProps = {
   infiniteApproved: boolean
-  setInfiniteApproved: Dispatch<SetStateAction<boolean>>
+  setInfiniteApproved?: Dispatch<SetStateAction<boolean>>
   disabled: boolean
 }
 
 function InfiniteApprove(p: InfiniteApproveProps) {
-  const { disabled, infiniteApproved, setInfiniteApproved } = p
+  const { disabled, infiniteApproved, setInfiniteApproved = () => {} } = p
   const toggleApprove = () => setInfiniteApproved((previous) => !previous)
   return (
     <div className="mb-4 flex items-center">
