@@ -74,6 +74,7 @@ function SendTokenInner() {
     <Form {...form}>
       <form className="justife-center mx-auto flex w-[740px] flex-col items-center gap-4 rounded-xl bg-[#333] p-4">
         <TokenInput
+          amount={amount}
           setAmount={setAmount}
           setToken={setActiveToken}
           disabled={isSubmitting}

@@ -1,22 +1,21 @@
 import DialogAddToken from "./dialog-add-token"
 import Dropdown from "./dropdown"
-import { Button, Spinner } from "@/components/ui"
 import { Input } from "@/components/ui/input.tsx"
 import { DEFAULT_TOKEN_ADDRESS } from "@/constants/tokens"
 
 import { useTokenManagement } from "@/hooks/use-token-management"
 import { cn } from "@/lib/utils"
 import type { Token } from "@/types/token.ts"
-import { type ChangeEvent, useState } from "react"
+import type { ChangeEvent } from "react"
 import { formatUnits, parseUnits, type Address } from "viem"
-import { useAccount, useBalance, useChainId } from "wagmi"
+import Balance from "./balance"
 
 export interface TokenInputProps {
   setAmount: (value: bigint) => void
   setToken: (token: Address) => void
   disabled: boolean
   noBalance?: boolean
-  amount?: bigint
+  amount: bigint
   token?: Address
 }
 
@@ -25,12 +24,10 @@ function TokenInput(props: TokenInputProps) {
     setAmount,
     setToken,
     disabled,
-    amount: initialAmount = 0n,
+    amount = 0n,
     token: initialToken = DEFAULT_TOKEN_ADDRESS,
     noBalance,
   } = props
-  const [amount, setLocalAmount] = useState<bigint>(initialAmount)
-  const chainId = useChainId()
 
   const {
     localTokens,
@@ -47,25 +44,11 @@ function TokenInput(props: TokenInputProps) {
     setToken(token.address)
   }
 
-  const setGroupedAmount = (amount: bigint) => {
-    setLocalAmount(amount)
-    setAmount(amount)
-  }
-
   const setGroupedAmountAdapted = (e: ChangeEvent<HTMLInputElement>) => {
     const str = e.target.value
     const amount = parseUnits(str || "0", activeToken.decimals)
-    setGroupedAmount(amount)
+    setAmount(amount)
   }
-
-  const { address } = useAccount()
-  const { data, isLoading } = useBalance({
-    address,
-    ...(activeToken.address !== DEFAULT_TOKEN_ADDRESS
-      ? { token: activeToken.address }
-      : {}),
-    chainId,
-  })
 
   return (
     <div
@@ -82,19 +65,7 @@ function TokenInput(props: TokenInputProps) {
         className="rounded-lg bg-[#3A3A3A] px-4 py-3 text-white text-xl"
       />
       {!noBalance ? (
-        <div className="flex flex-row items-center gap-[8px]">
-          <div className="flex items-center text-white text-xs">
-            Balance:
-            {isLoading ? (
-              <Spinner size="small" />
-            ) : (
-              ` ${formatUnits(data?.value || 0n, data?.decimals || 18)}`
-            )}
-          </div>
-          <Button size="sm" onClick={() => setGroupedAmount(data?.value || 0n)}>
-            Max
-          </Button>
-        </div>
+        <Balance setAmount={setAmount} activeToken={activeToken} />
       ) : (
         <div />
       )}
