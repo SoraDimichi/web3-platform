@@ -6,7 +6,7 @@ import { DEFAULT_TOKEN_ADDRESS } from "@/constants/tokens"
 import { useTokenManagement } from "@/hooks/use-token-management"
 import { cn } from "@/lib/utils"
 import type { Token } from "@/types/token.ts"
-import type { ChangeEvent } from "react"
+import { useState } from "react"
 import { formatUnits, parseUnits, type Address } from "viem"
 import Balance from "./balance"
 
@@ -39,15 +39,18 @@ function TokenInput(props: TokenInputProps) {
     setActiveToken,
   } = useTokenManagement(initialToken)
 
+  const [input, setInput] = useState<string>(
+    formatUnits(amount, activeToken.decimals),
+  )
+
   const activate = (token: Token) => {
     setActiveToken(token)
     setToken(token.address)
   }
 
-  const setGroupedAmountAdapted = (e: ChangeEvent<HTMLInputElement>) => {
-    const str = e.target.value
-    const amount = parseUnits(str, activeToken.decimals)
-    setAmount(amount)
+  const setGroupedAmount = (amount: string) => {
+    setInput(amount)
+    setAmount(parseUnits(input, activeToken.decimals))
   }
 
   return (
@@ -59,13 +62,13 @@ function TokenInput(props: TokenInputProps) {
     >
       <Input
         placeholder="0"
-        value={formatUnits(amount, activeToken.decimals)}
+        value={input}
         type="number"
-        onChange={setGroupedAmountAdapted}
+        onChange={(event) => setGroupedAmount(event.target.value)}
         className="rounded-lg bg-[#3A3A3A] px-4 py-3 text-white text-xl"
       />
       {!noBalance ? (
-        <Balance setAmount={setAmount} activeToken={activeToken} />
+        <Balance setAmount={setGroupedAmount} activeToken={activeToken} />
       ) : (
         <div />
       )}
