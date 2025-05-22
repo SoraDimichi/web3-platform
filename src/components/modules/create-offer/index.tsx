@@ -18,7 +18,7 @@ type NewOfferProps = {
   tokenFrom?: Address
   amountTo?: bigint
   tokenTo?: Address
-  receiver?: Address
+  optionalTaker?: Address
 }
 
 function NewOffer(p: NewOfferProps) {
@@ -27,14 +27,15 @@ function NewOffer(p: NewOfferProps) {
     tokenFrom: tokenFromInitial = DEFAULT_TOKEN_ADDRESS,
     amountTo: amountToInititial = 0n,
     tokenTo: tokenToInitial = DEFAULT_TOKEN_ADDRESS,
-    receiver: receiverInitial = "" as Address,
+    optionalTaker: optionalTakerInitial = "" as Address,
   } = p
 
   const [amountFrom, setAmountFrom] = useState(amountFromInitial)
   const [tokenFrom, setTokenFrom] = useState(tokenFromInitial)
   const [amountTo, setAmountTo] = useState(amountToInititial)
   const [tokenTo, setTokenTo] = useState(tokenToInitial)
-  const [receiver, setReceiver] = useState<Address>(receiverInitial)
+  const [optionalTaker, setOptionalTaker] =
+    useState<Address>(optionalTakerInitial)
 
   const [step, setStep] = useState(0)
   const [error, setError] = useState("")
@@ -70,7 +71,7 @@ function NewOffer(p: NewOfferProps) {
         tokenTo,
         amountFrom,
         amountTo,
-        receiver || DEFAULT_TOKEN_ADDRESS,
+        optionalTaker || DEFAULT_TOKEN_ADDRESS,
       ],
     })
       .then(() => setStep(2))
@@ -115,8 +116,8 @@ function NewOffer(p: NewOfferProps) {
                 className="w-full"
                 error={error}
                 setError={setError}
-                value={receiver}
-                onChange={setReceiver}
+                value={optionalTaker}
+                onChange={setOptionalTaker}
               />
             </div>
             <div className="mb-2 text-sm">
