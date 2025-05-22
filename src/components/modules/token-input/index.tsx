@@ -46,7 +46,7 @@ function TokenInput(props: TokenInputProps) {
 
   const setGroupedAmountAdapted = (e: ChangeEvent<HTMLInputElement>) => {
     const str = e.target.value
-    const amount = parseUnits(str || "0", activeToken.decimals)
+    const amount = parseUnits(str, activeToken.decimals)
     setAmount(amount)
   }
 
