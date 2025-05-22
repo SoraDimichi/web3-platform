@@ -3,7 +3,7 @@ import TokenInput from "@/components/modules/token-input"
 import { erc20Abi, type Address } from "viem"
 import { useEffect, useState } from "react"
 import { useAccount, useChainId, useWriteContract } from "wagmi"
-import { Button } from "@/components/ui"
+import { Button, Spinner } from "@/components/ui"
 import { TRADE_CONTRACT } from "@/constants/trade-contract"
 import { DEFAULT_TOKEN_ADDRESS, MAX_UINT256 } from "@/constants/tokens"
 import { useWriteTradeContractInitiateTrade } from "@/generated/wagmi.gen"
@@ -63,7 +63,7 @@ function NewOffer(p: NewOfferProps) {
   const [optionalTaker, setOptionalTaker] =
     useState<Address>(optionalTakerInitial)
 
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(1)
   const [error, setError] = useState("")
   const [infiniteApproved, setInfiniteApproved] = useState(false)
   const chainId = useChainId()
@@ -85,9 +85,12 @@ function NewOffer(p: NewOfferProps) {
       .catch((err) => setError(err.toString()))
 
   const isNative = tokenFrom === DEFAULT_TOKEN_ADDRESS
-  const { data: allowance } = useAllowance(tokenFrom, !isNative)
+  const { data: allowance, isLoading: isLoadingAllowance } = useAllowance(
+    tokenFrom,
+    !isNative,
+  )
 
-  const isMaxAllowance = allowance
+  const isMaxAllowance = allowance === MAX_UINT256
   const skip = isNative || isMaxAllowance
 
   const {
@@ -165,37 +168,43 @@ function NewOffer(p: NewOfferProps) {
                 Service fee 0.01% (0.02 WETH). Receiver will get 98.99 WETH
               </div>
             </div>
-            {!skip && (
-              <div>
-                <InfiniteApprove
-                  infiniteApproved={isMaxAllowance || infiniteApproved}
-                  setInfiniteApproved={setInfiniteApproved}
-                  disabled={step !== 0}
-                />
-                <div className="mb-4 text-sm">
-                  To create an offer, you will have to sign two transactions:
-                  Approve and Create
+            {isLoadingAllowance ? (
+              <Spinner size="large" />
+            ) : (
+              <>
+                {!skip && (
+                  <div>
+                    <InfiniteApprove
+                      infiniteApproved={isMaxAllowance || infiniteApproved}
+                      setInfiniteApproved={setInfiniteApproved}
+                      disabled={step !== 0}
+                    />
+                    <div className="mb-4 text-sm">
+                      To create an offer, you will have to sign two
+                      transactions: Approve and Create
+                    </div>
+                  </div>
+                )}
+                <div className="mt-auto mb-2 flex gap-4">
+                  {!skip && (
+                    <Button
+                      className="flex-1"
+                      disabled={step === 1 || isLoading}
+                      onClick={handleApprove}
+                    >
+                      Approve Token
+                    </Button>
+                  )}
+                  <Button
+                    onClick={handleCreate}
+                    className="flex-1"
+                    disabled={step === 0 || isLoading}
+                  >
+                    Create Trade
+                  </Button>
                 </div>
-              </div>
+              </>
             )}
-            <div className="mt-auto mb-2 flex gap-4">
-              {!skip && (
-                <Button
-                  className="flex-1"
-                  disabled={step === 1 || isLoading}
-                  onClick={handleApprove}
-                >
-                  Approve Token
-                </Button>
-              )}
-              <Button
-                onClick={handleCreate}
-                className="flex-1"
-                disabled={step === 0 || isLoading}
-              >
-                Create Trade
-              </Button>
-            </div>
           </>
         )}
       </div>
