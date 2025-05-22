@@ -9,7 +9,7 @@ const CopyToClipboardButton: React.FC<{ text: string }> = ({ text }) => {
     navigator.clipboard.writeText(text).then(
       () => {
         setCopied(true)
-        setTimeout(() => setCopied(false), 2000) // Reset copied state after 2 seconds
+        setTimeout(() => setCopied(false), 2000)
       },
       (err) => {
         console.error("Failed to copy text: ", err)
