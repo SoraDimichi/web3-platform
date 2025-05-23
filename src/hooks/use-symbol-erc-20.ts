@@ -1,7 +1,7 @@
 import { useReadContract } from "wagmi"
 import { type Address, erc20Abi as abi } from "viem"
 
-export default function useSymbolERC20(address: Address, enabled = false) {
+export default function useSymbolERC20(address?: Address, enabled = false) {
   return useReadContract({
     address: address,
     abi,

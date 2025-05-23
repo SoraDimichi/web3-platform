@@ -14,28 +14,45 @@ export function shortenAddress(address: string, length = 4): string {
  * Форматирует BigInt значение токена в строку с учётом decimals
  */
 export function formatTokenAmount(
-  value: bigint,
+  value?: bigint,
   decimals = 18,
   precision = 6,
 ): string {
+  if (!value) return "-"
   const float = Number.parseFloat(formatUnits(value, decimals))
   return float.toFixed(precision)
 }
 
+/**
+ * Расчёт отношения обмениваемых токенов
+ */
 export function formatRate(
-  amountFrom: bigint,
-  amountTo: bigint,
-  fromDecimals = 18,
-  toDecimals = 18,
-  precision = 6,
+  amountFrom?: bigint,
+  amountTo?: bigint,
+  decimalsFrom?: number,
+  decimalsTo?: number,
+  digits = 6,
 ): string {
-  const from = Number.parseFloat(formatUnits(amountFrom, fromDecimals))
-  const to = Number.parseFloat(formatUnits(amountTo, toDecimals))
+  if (
+    amountFrom == null ||
+    amountTo == null ||
+    decimalsFrom == null ||
+    decimalsTo == null
+  ) {
+    return "-"
+  }
 
-  if (from === 0) return "0"
+  const fromFloat = Number(formatUnits(amountFrom, decimalsFrom))
+  const toFloat = Number(formatUnits(amountTo, decimalsTo))
 
-  const rate = to / from
-  return rate.toFixed(precision)
+  if (fromFloat === 0) return "∞"
+
+  const rate = fromFloat / toFloat
+
+  return rate.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: digits,
+  })
 }
 
 /**
@@ -66,9 +83,11 @@ function getLocalTokens(): TokensByChain {
  * Получает метаданные токена по адресу и chainId
  */
 export function getTokenMeta(
-  address: Address,
-  chainId: number,
+  address?: Address,
+  chainId?: number,
 ): TokenData | undefined {
+  if (!address || !chainId) return
+
   const localTokensByChain = getLocalTokens()
   const localTokens = localTokensByChain[chainId] ?? new Map()
   const constantTokens = TOKENS_MAP[chainId] ?? new Map()
