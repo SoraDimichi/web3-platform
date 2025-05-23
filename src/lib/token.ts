@@ -1,4 +1,5 @@
 import { MAIN_NET_ID, TOKENS_MAP } from "@/constants/tokens"
+import type { TradeOfferDetails } from "@/types/offer"
 import type { TokenData, Tokens, TokensByChain } from "@/types/token"
 import { type Address, formatUnits } from "viem"
 
@@ -98,4 +99,22 @@ export function getTokenMeta(
   ])
 
   return all.get(address)
+}
+
+/**
+ * Формирование полей для деталей оффера
+ */
+
+export function parseOfferDetails(offer?: TradeOfferDetails) {
+  return {
+    tokenFrom: offer?.[0],
+    tokenTo: offer?.[1],
+    amountFrom: offer?.[2],
+    amountTo: offer?.[3],
+    creator: offer?.[4],
+    fee: offer?.[5],
+    optionalTaker: offer?.[6],
+    active: offer?.[7],
+    completed: offer?.[8],
+  }
 }

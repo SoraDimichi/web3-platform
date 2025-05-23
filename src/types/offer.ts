@@ -11,3 +11,13 @@ type Outputs = AbiParametersToPrimitiveTypes<RawOutputs>
 export type TradeOffer = Outputs[0][number] & {
   id: string
 }
+
+// Извлекаем тип для метода получения деталей офера
+type FnOfferDetails = ExtractAbiFunction<
+  typeof tradeContractAbi,
+  "getOfferDetails"
+>
+
+export type TradeOfferDetails = AbiParametersToPrimitiveTypes<
+  FnOfferDetails["outputs"]
+>
