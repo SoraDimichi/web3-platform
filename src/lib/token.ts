@@ -48,7 +48,7 @@ export function formatRate(
 
   if (fromFloat === 0) return "∞"
 
-  const rate = fromFloat / toFloat
+  const rate = toFloat / fromFloat
 
   return rate.toLocaleString("en-US", {
     minimumFractionDigits: 2,

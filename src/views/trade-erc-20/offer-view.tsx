@@ -1,3 +1,4 @@
+import PageLoader from "@/components/layouts/page-loader"
 import { RateDisplay, TokenDisplay } from "@/components/modules/token"
 import { Button } from "@/components/ui"
 import {
@@ -11,40 +12,120 @@ import {
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
-import { useReadTradeContractGetOfferDetails } from "@/generated/wagmi.gen"
-import { parseOfferDetails } from "@/lib/token"
-import { cn } from "@/lib/utils"
+import {
+  useOfferActions,
+  useOfferDetails,
+  useTokenApproval,
+} from "@/hooks/offer"
+import { cn, getExplorerLink } from "@/lib/utils"
 import { getRouteApi } from "@tanstack/react-router"
-import { ArrowRightIcon, FuelIcon } from "lucide-react"
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  ExternalLinkIcon,
+  FuelIcon,
+} from "lucide-react"
+import { type ReactNode, useEffect } from "react"
+import type { Address } from "viem"
+import { useChainId } from "wagmi"
 
 const routeApi = getRouteApi("/trade-erc-20/$offer/")
 
 export function OfferView() {
   const params = routeApi.useParams()
+  const chainId = useChainId()
 
-  const { data: offerDetailsRaw } = useReadTradeContractGetOfferDetails({
-    args: [BigInt(params.offer)],
+  const {
+    tokenFrom,
+    tokenTo,
+    amountFrom,
+    amountTo,
+    completed,
+    detailsLoading,
+    isNativeTokenTo,
+    isUserOfferOwner,
+    optionalTaker,
+    isUserCanAcceptOffer,
+  } = useOfferDetails(params.offer)
+
+  const {
+    step,
+    setStep,
+    txHash,
+    infiniteApprove,
+    setInfiniteApprove,
+    handleApprove,
+    handleAcceptTrade,
+  } = useOfferActions({
+    chainId,
+    tokenTo,
+    amountTo,
+    offerId: params.offer,
   })
 
-  const { tokenFrom, tokenTo, amountFrom, amountTo, optionalTaker } =
-    parseOfferDetails(offerDetailsRaw)
+  const { data: approved, isLoading: isApproveLoading } = useTokenApproval({
+    requiredAmount: amountTo,
+    token: tokenTo,
+    enabled: !completed,
+  })
+
+  useEffect(() => {
+    if (approved || isNativeTokenTo) setStep("approved")
+  }, [approved, isNativeTokenTo, setStep])
+
+  const cardDescription =
+    isUserOfferOwner || !isUserCanAcceptOffer
+      ? "Offer exchange details:"
+      : "You will have to sign 2 transactions: Approval of token & Accept Trade"
+
+  if (detailsLoading || (isApproveLoading && approved !== undefined)) {
+    return <PageLoader />
+  }
+
+  if (step === "accepted" || completed)
+    return (
+      <OfferComplete
+        amountFrom={amountFrom}
+        amountTo={amountTo}
+        chainId={chainId}
+        tokenFrom={tokenFrom}
+        tokenTo={tokenTo}
+        txHash={txHash}
+      />
+    )
 
   return (
     <section className="container">
       <Card className="m-auto max-w-2xl">
         <CardHeader>
           <CardTitle>Offer ID #{params.offer}</CardTitle>
-          <CardDescription>
-            You will have to sign 2 transactions: Approval of token & Accept
-            Trade
-          </CardDescription>
+          <CardDescription>{cardDescription}</CardDescription>
         </CardHeader>
 
         <CardContent>
-          <div className="flex items-center gap-x-6">
-            <TokenDisplay address={tokenFrom} amount={amountFrom} />
-            <ArrowRightIcon />
-            <TokenDisplay address={tokenTo} amount={amountTo} />
+          <div className="flex items-center gap-x-12">
+            <div className="space-y-2">
+              <div className="mb-1 font-medium text-muted-foreground text-sm">
+                You give
+              </div>
+              <TokenDisplay
+                address={isUserOfferOwner ? tokenFrom : tokenTo}
+                amount={isUserOfferOwner ? amountFrom : amountTo}
+              />
+            </div>
+
+            <ArrowRightIcon className="mt-5" />
+
+            <div className="space-y-2">
+              <div className="mb-1 font-medium text-muted-foreground text-sm">
+                You get
+              </div>
+              <TokenDisplay
+                address={isUserOfferOwner ? tokenTo : tokenFrom}
+                amount={isUserOfferOwner ? amountTo : amountFrom}
+              />
+            </div>
+
             <RateDisplay
               address1={tokenFrom}
               address2={tokenTo}
@@ -65,34 +146,67 @@ export function OfferView() {
             </div>
           ) : null}
 
-          <Separator />
+          {isUserOfferOwner || !isUserCanAcceptOffer ? null : (
+            <>
+              <Separator />
 
-          <div className="my-6 flex items-center gap-2 text-muted-foreground">
-            <Checkbox id="infinite-approve" />
-            <Label htmlFor="infinite-approve">Infinite approve</Label>
-          </div>
-
-          <CardFooter className="flex-col px-0">
-            <div className="flex items-center gap-x-2">
-              <Button variant="secondary">Approve Token</Button>
-              <Button variant="outline" disabled>
-                Accept Trade
-              </Button>
-            </div>
-
-            <div className="my-4 flex w-full items-center justify-center">
-              <StepItem active step={1} />
-              <Separator className="max-w-4" />
-              <StepItem active={false} step={2} />
-            </div>
-
-            <div className="flex w-full items-center justify-between text-muted-foreground text-sm">
-              <div>Gas Price</div>
-              <div className="flex items-center gap-1">
-                <FuelIcon className="size-4" /> ~ 11.43 $
+              <div className="my-6 flex items-center gap-2 text-muted-foreground">
+                <Checkbox
+                  id="infinite-approve"
+                  disabled={!!approved}
+                  onCheckedChange={(v) => {
+                    setInfiniteApprove(!!v)
+                  }}
+                  checked={infiniteApprove}
+                />
+                <Label htmlFor="infinite-approve">Infinite approve</Label>
               </div>
-            </div>
-          </CardFooter>
+
+              <CardFooter className="flex-col px-0">
+                <div className="flex items-center gap-x-2">
+                  <Button
+                    variant="secondary"
+                    disabled={step !== "idle"}
+                    onClick={handleApprove}
+                  >
+                    {step === "approving" ? "Approving..." : "Approve Token"}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={step !== "approved"}
+                    onClick={handleAcceptTrade}
+                  >
+                    {step === "accepting" ? "Accepting..." : "Accept Trade"}
+                  </Button>
+                </div>
+
+                <div className="my-4 flex w-full items-center justify-center">
+                  <StepItem
+                    active={step === "idle" || step === "approving"}
+                    step={
+                      step === "approved" || step === "accepting" ? (
+                        <CheckIcon className="size-3" />
+                      ) : (
+                        1
+                      )
+                    }
+                  />
+                  <Separator className="max-w-4" />
+                  <StepItem
+                    active={step === "approved" || step === "accepting"}
+                    step={2}
+                  />
+                </div>
+
+                <div className="flex w-full items-center justify-between text-muted-foreground text-sm">
+                  <div>Gas Price</div>
+                  <div className="flex items-center gap-1">
+                    <FuelIcon className="size-4" /> ~ 11.43 $
+                  </div>
+                </div>
+              </CardFooter>
+            </>
+          )}
         </CardContent>
       </Card>
     </section>
@@ -100,7 +214,7 @@ export function OfferView() {
 }
 
 type StepItemProps = {
-  step: number
+  step: number | ReactNode
   active: boolean
 }
 function StepItem({ step, active }: StepItemProps) {
@@ -115,5 +229,67 @@ function StepItem({ step, active }: StepItemProps) {
     >
       {step}
     </div>
+  )
+}
+type OfferCompleteProps = {
+  tokenFrom?: Address
+  tokenTo?: Address
+  amountFrom?: bigint
+  amountTo?: bigint
+  txHash?: `0x${string}`
+  chainId: number
+}
+
+export function OfferComplete({
+  tokenFrom,
+  tokenTo,
+  amountFrom,
+  amountTo,
+  txHash,
+  chainId,
+}: OfferCompleteProps) {
+  return (
+    <section className="container">
+      <Card className="m-auto max-w-2xl">
+        <CardHeader>
+          <CardTitle>Trade Complete</CardTitle>
+          <CardDescription>
+            {txHash ? "You have successfully exchanged tokens" : ""}
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent>
+          <div className="flex items-center gap-x-6">
+            <TokenDisplay address={tokenFrom} amount={amountFrom} />
+            <ArrowRightIcon />
+            <TokenDisplay address={tokenTo} amount={amountTo} />
+            <RateDisplay
+              address1={tokenFrom}
+              address2={tokenTo}
+              amount1={amountFrom}
+              amount2={amountTo}
+            />
+          </div>
+
+          {txHash ? (
+            <>
+              <Separator className="my-6" />
+              <div className="flex items-center justify-between text-muted-foreground text-sm">
+                <span>Transaction</span>
+                <a
+                  href={getExplorerLink(chainId, txHash)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:underline"
+                >
+                  View on Explorer
+                  <ExternalLinkIcon className="h-4 w-4" />
+                </a>
+              </div>
+            </>
+          ) : null}
+        </CardContent>
+      </Card>
+    </section>
   )
 }

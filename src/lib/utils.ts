@@ -21,3 +21,13 @@ export function getStatusText(offer?: TradeOffer, address?: Address): string {
 
   return "-"
 }
+
+export function getExplorerLink(chainId: number, txHash: string) {
+  const explorers: Record<number, string> = {
+    1: "https://etherscan.io/tx/",
+    11155111: "https://sepolia.etherscan.io/tx/",
+    80002: "https://amoy.polygonscan.com/tx/",
+  }
+
+  return `${explorers[chainId] ?? "https://etherscan.io/tx/"}${txHash}`
+}
