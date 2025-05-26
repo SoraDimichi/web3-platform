@@ -31,6 +31,7 @@ import {
   useMemo,
   useState,
 } from "react"
+import useLocalStorage from "use-local-storage"
 import { useAccount } from "wagmi"
 import PageLoader from "../layouts/page-loader"
 import { DataTableToolbar } from "../modules/data-table-toolbar"
@@ -59,7 +60,10 @@ export function DataTable<TData extends { id: string }, TValue>({
 }: DataTableProps<TData, TValue>) {
   const { chainId } = useAccount()
 
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+  const [columnFilters, setColumnFilters] = useLocalStorage<ColumnFiltersState>(
+    "table-filters",
+    [],
+  )
   const [globalFilter, setGlobalFilter] = useState<string>("")
 
   const columns = useMemo<TableOptions<TData>["columns"]>(() => {
