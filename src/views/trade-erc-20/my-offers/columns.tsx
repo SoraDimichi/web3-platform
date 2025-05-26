@@ -3,6 +3,7 @@ import type { ColumnDef } from "@tanstack/react-table"
 import { OfferStatusBadge } from "@/components/modules/offer-status-badge"
 import { Avatar, AvatarImage } from "@/components/ui/avatar"
 import { MAIN_NET_ID, SEPOLIA } from "@/constants/tokens"
+import { useTokenManagement } from "@/hooks/useTokenManagement"
 import {
   formatRate,
   formatTokenAmount,
@@ -11,7 +12,8 @@ import {
 } from "@/lib/token"
 import { getStatusText } from "@/lib/utils"
 import type { TradeOffer } from "@/types/offer"
-import type { Address } from "viem"
+import { type Address, getAddress } from "viem"
+import { useChainId } from "wagmi"
 
 export const createOfferColumns = (
   chainId?: number,
@@ -25,40 +27,12 @@ export const createOfferColumns = (
   {
     accessorKey: "tokenFrom",
     header: "From Asset 1",
-    cell: ({ row }) => {
-      const { tokenFrom } = row.original
-
-      const tokenMeta = getTokenMeta(tokenFrom, chainId || MAIN_NET_ID)
-
-      return (
-        <div className="flex items-center gap-2">
-          <Avatar className="size-4">
-            <AvatarImage src={tokenMeta?.image} alt={tokenMeta?.name} />
-          </Avatar>
-
-          <div>{tokenMeta?.name}</div>
-        </div>
-      )
-    },
+    cell: ({ row }) => <TokenTable address={row.original.tokenFrom} />,
   },
   {
     accessorKey: "tokenTo",
     header: "To Asset 2",
-    cell: ({ row }) => {
-      const { tokenTo } = row.original
-
-      const tokenMeta = getTokenMeta(tokenTo, chainId || MAIN_NET_ID)
-
-      return (
-        <div className="flex items-center gap-2">
-          <Avatar className="size-4">
-            <AvatarImage src={tokenMeta?.image} alt={tokenMeta?.name} />
-          </Avatar>
-
-          <div>{tokenMeta?.name}</div>
-        </div>
-      )
-    },
+    cell: ({ row }) => <TokenTable address={row.original.tokenTo} />,
   },
   {
     accessorKey: "amountFrom",
@@ -147,3 +121,19 @@ export const createOfferColumns = (
     },
   },
 ]
+
+function TokenTable({ address }: { address: Address }) {
+  const chainId = useChainId()
+  const { allTokens } = useTokenManagement(chainId)
+  const tokenMeta = allTokens.get(getAddress(address))
+
+  return (
+    <div className="flex items-center gap-2">
+      <Avatar className="size-4">
+        <AvatarImage src={tokenMeta?.image} alt={tokenMeta?.name} />
+      </Avatar>
+
+      <div>{tokenMeta?.name}</div>
+    </div>
+  )
+}
