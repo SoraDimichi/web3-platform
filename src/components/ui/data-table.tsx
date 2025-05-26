@@ -2,6 +2,7 @@
 
 import {
   type ColumnDef,
+  type ColumnFilter,
   type ColumnFiltersState,
   type FilterFnOption,
   type RowSelectionState,
@@ -60,9 +61,9 @@ export function DataTable<TData extends { id: string }, TValue>({
 }: DataTableProps<TData, TValue>) {
   const { chainId } = useAccount()
 
-  const [columnFilters, setColumnFilters] = useLocalStorage<ColumnFiltersState>(
+  const [columnFilters, setColumnFilters] = useLocalStorage<ColumnFilter[]>(
     "table-filters",
-    [],
+    [] as ColumnFilter[],
   )
   const [globalFilter, setGlobalFilter] = useState<string>("")
 
@@ -112,6 +113,20 @@ export function DataTable<TData extends { id: string }, TValue>({
     return idMatches || tokenFromMatches || tokenToMatches
   }
 
+  const setSafeColumnFilters = (
+    updater: SetStateAction<ColumnFiltersState>,
+  ) => {
+    if (typeof updater === "function") {
+      // updater is a function like (prev) => next
+      const fn = updater as (
+        prevState: ColumnFiltersState,
+      ) => ColumnFiltersState
+      setColumnFilters((prev) => fn(prev ?? [])) // безопасно вызовем с дефолтным []
+    } else {
+      setColumnFilters(updater)
+    }
+  }
+
   const table = useReactTable({
     data,
     columns,
@@ -126,7 +141,7 @@ export function DataTable<TData extends { id: string }, TValue>({
     },
     globalFilterFn: customGlobalFilter,
     onRowSelectionChange: setSelectedRows,
-    onColumnFiltersChange: setColumnFilters,
+    onColumnFiltersChange: setSafeColumnFilters,
     onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
   })
