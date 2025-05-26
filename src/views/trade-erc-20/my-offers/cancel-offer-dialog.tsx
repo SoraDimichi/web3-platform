@@ -107,7 +107,7 @@ export function CancelOfferDialog({
             <div className="flex items-center justify-between pt-4 text-sm">
               <span>Gas price</span>
               <span className="flex items-center gap-1">
-                <Fuel className="h-4 w-4 text-muted-foreground" />~ 
+                <Fuel className="h-4 w-4 text-muted-foreground" />~
                 {isPending ? "..." : gasEstimate} USD
               </span>
             </div>
