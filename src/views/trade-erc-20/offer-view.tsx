@@ -12,9 +12,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
-import { Skeleton } from "@/components/ui/skeleton"
 import {
-  useEstimatedGasFee,
   useOfferActions,
   useOfferDetails,
   useTokenApproval,
@@ -70,8 +68,6 @@ export function OfferView() {
     token: tokenTo,
     enabled: !completed,
   })
-
-  const { gasFeeEth, isGasLoading } = useEstimatedGasFee(BigInt(params.offer))
 
   useEffect(() => {
     if (approved || isNativeTokenTo) setStep("approved")
@@ -205,13 +201,8 @@ export function OfferView() {
                 <div className="flex w-full items-center justify-between text-muted-foreground text-sm">
                   <div>Gas Price</div>
                   <div className="flex items-center gap-1">
-                    {isGasLoading ? (
-                      <Skeleton className="h-4 w-10" />
-                    ) : (
-                      <>
-                        <FuelIcon className="size-4" /> ~ {gasFeeEth} ETH
-                      </>
-                    )}
+                    <FuelIcon className="size-4" /> ~ It will be calculated in
+                    your wallet
                   </div>
                 </div>
               </CardFooter>
@@ -241,6 +232,7 @@ function StepItem({ step, active }: StepItemProps) {
     </div>
   )
 }
+
 type OfferCompleteProps = {
   tokenFrom?: Address
   tokenTo?: Address
