@@ -6,6 +6,10 @@ import { useAccount, useChainId } from "wagmi"
 const EMPTY_OPTIONAL_TAKER_ADDRESS =
   "0x0000000000000000000000000000000000000000"
 
+// Этот хук используется для:
+// 1. чтения сырых данных об офере из контракта
+// 2. перевод сырых данных в структуру объекта (вместо сырого кортежа)
+// 3. вывод некоторых полезных флагов
 export function useOfferDetails(offerId: string) {
   const chainId = useChainId()
   const { address: userAddress, chain } = useAccount()
@@ -29,13 +33,13 @@ export function useOfferDetails(offerId: string) {
   } = parsed
 
   const isUserOfferOwner = creator === userAddress
-  const isUserCanAcceptOffer =
+  const isUserHasPermissionsToAcceptOffer =
     optionalTaker === userAddress ||
     optionalTaker === EMPTY_OPTIONAL_TAKER_ADDRESS
 
   const tokenToSymbol = tokenTo ? allTokens.get(tokenTo)?.symbol : undefined
-  const isNativeTokenTo =
-    tokenTo && tokenToSymbol && chain?.nativeCurrency.symbol === tokenToSymbol
+  // сомнительная проверка на нативный токен
+  const isNativeTokenTo = chain?.nativeCurrency.symbol === tokenToSymbol
 
   return {
     detailsLoading,
@@ -48,6 +52,6 @@ export function useOfferDetails(offerId: string) {
     creator,
     isUserOfferOwner,
     isNativeTokenTo,
-    isUserCanAcceptOffer,
+    isUserHasPermissionsToAcceptOffer,
   }
 }

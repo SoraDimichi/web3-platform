@@ -1,6 +1,7 @@
 import PageLoader from "@/components/layouts/page-loader"
 import { RateDisplay, TokenDisplay } from "@/components/modules/token"
 import { Button } from "@/components/ui"
+import { Alert, AlertTitle } from "@/components/ui/alert"
 import {
   Card,
   CardContent,
@@ -14,8 +15,8 @@ import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import {
   useOfferActions,
+  useOfferAllowance,
   useOfferDetails,
-  useTokenApproval,
 } from "@/hooks/offer"
 import { cn, getExplorerLink } from "@/lib/utils"
 import { getRouteApi } from "@tanstack/react-router"
@@ -24,6 +25,7 @@ import {
   CheckIcon,
   ExternalLinkIcon,
   FuelIcon,
+  MessageSquareWarning,
 } from "lucide-react"
 import { type ReactNode, useEffect } from "react"
 import type { Address } from "viem"
@@ -45,7 +47,7 @@ export function OfferView() {
     isNativeTokenTo,
     isUserOfferOwner,
     optionalTaker,
-    isUserCanAcceptOffer,
+    isUserHasPermissionsToAcceptOffer,
   } = useOfferDetails(params.offer)
 
   const {
@@ -63,22 +65,29 @@ export function OfferView() {
     offerId: params.offer,
   })
 
-  const { data: approved, isLoading: isApproveLoading } = useTokenApproval({
-    requiredAmount: amountTo,
-    token: tokenTo,
-    enabled: !completed,
-  })
+  const { sufficientBalance, isAllowanceChecking, canAcceptOffer } =
+    useOfferAllowance({
+      tokenAddress: isNativeTokenTo ? undefined : tokenTo,
+      requiredAmount: amountTo,
+      enabled: !completed && !isUserOfferOwner,
+    })
 
   useEffect(() => {
-    if (approved || isNativeTokenTo) setStep("approved")
-  }, [approved, isNativeTokenTo, setStep])
+    if (
+      !isAllowanceChecking &&
+      step === "idle" &&
+      (canAcceptOffer || isNativeTokenTo)
+    ) {
+      setStep("approved")
+    }
+  }, [step, canAcceptOffer, isNativeTokenTo, setStep, isAllowanceChecking])
 
   const cardDescription =
-    isUserOfferOwner || !isUserCanAcceptOffer
+    isUserOfferOwner || !isUserHasPermissionsToAcceptOffer
       ? "Offer exchange details:"
       : "You will have to sign 2 transactions: Approval of token & Accept Trade"
 
-  if (detailsLoading || (isApproveLoading && approved !== undefined)) {
+  if (detailsLoading || isAllowanceChecking) {
     return <PageLoader />
   }
 
@@ -102,28 +111,29 @@ export function OfferView() {
           <CardDescription>{cardDescription}</CardDescription>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="space-y-6">
+          {!sufficientBalance && !isUserOfferOwner ? (
+            <Alert className="border-destructive text-destructive">
+              <MessageSquareWarning className="h-4 w-4" />
+              <AlertTitle>Insufficient balance!</AlertTitle>
+            </Alert>
+          ) : null}
+
           <div className="flex items-center gap-x-12">
             <div className="space-y-2">
               <div className="mb-1 font-medium text-muted-foreground text-sm">
-                You give
+                {isUserOfferOwner ? "You give" : "You get"}
               </div>
-              <TokenDisplay
-                address={isUserOfferOwner ? tokenFrom : tokenTo}
-                amount={isUserOfferOwner ? amountFrom : amountTo}
-              />
+              <TokenDisplay address={tokenFrom} amount={amountFrom} />
             </div>
 
             <ArrowRightIcon className="mt-5" />
 
             <div className="space-y-2">
               <div className="mb-1 font-medium text-muted-foreground text-sm">
-                You get
+                {isUserOfferOwner ? "You want" : "You pay"}
               </div>
-              <TokenDisplay
-                address={isUserOfferOwner ? tokenTo : tokenFrom}
-                amount={isUserOfferOwner ? amountTo : amountFrom}
-              />
+              <TokenDisplay address={tokenTo} amount={amountTo} />
             </div>
 
             <RateDisplay
@@ -134,26 +144,29 @@ export function OfferView() {
             />
           </div>
 
-          {optionalTaker ? (
-            <div className="my-6 flex items-center gap-x-4">
-              <div className="relative size-12">
-                <ArrowRightIcon className="absolute inset-0 m-auto" />
-              </div>
-              <div className="flex flex-col">
-                <div>{optionalTaker}</div>
-                <div className="text-muted-foreground text-sm">Receiver</div>
-              </div>
+          <div className="my-6 flex items-center gap-x-4">
+            <div className="relative size-12">
+              <ArrowRightIcon className="absolute inset-0 m-auto" />
             </div>
-          ) : null}
+            <div className="flex flex-col">
+              <div>{optionalTaker}</div>
+              <div className="text-muted-foreground text-sm">Receiver</div>
+            </div>
+          </div>
 
-          {isUserOfferOwner || !isUserCanAcceptOffer ? null : (
+          {isUserOfferOwner || !isUserHasPermissionsToAcceptOffer ? null : (
             <>
               <Separator />
 
               <div className="my-6 flex items-center gap-2 text-muted-foreground">
                 <Checkbox
                   id="infinite-approve"
-                  disabled={!!approved}
+                  disabled={
+                    step === "approved" ||
+                    step === "approving" ||
+                    step === "accepting" ||
+                    !sufficientBalance
+                  }
                   onCheckedChange={(v) => {
                     setInfiniteApprove(!!v)
                   }}
@@ -166,7 +179,7 @@ export function OfferView() {
                 <div className="flex items-center gap-x-2">
                   <Button
                     variant="secondary"
-                    disabled={step !== "idle"}
+                    disabled={step !== "idle" || !sufficientBalance}
                     onClick={handleApprove}
                   >
                     {step === "approving" ? "Approving..." : "Approve Token"}
@@ -183,17 +196,13 @@ export function OfferView() {
                 <div className="my-4 flex w-full items-center justify-center">
                   <StepItem
                     active={step === "idle" || step === "approving"}
-                    step={
-                      step === "approved" || step === "accepting" ? (
-                        <CheckIcon className="size-3" />
-                      ) : (
-                        1
-                      )
-                    }
+                    completed={step === "approved" || step === "accepting"}
+                    step={1}
                   />
                   <Separator className="max-w-4" />
                   <StepItem
                     active={step === "approved" || step === "accepting"}
+                    completed={false}
                     step={2}
                   />
                 </div>
@@ -201,7 +210,7 @@ export function OfferView() {
                 <div className="flex w-full items-center justify-between text-muted-foreground text-sm">
                   <div>Gas Price</div>
                   <div className="flex items-center gap-1">
-                    <FuelIcon className="size-4" /> ~ It will be calculated in
+                    <FuelIcon className="size-4" /> ~ Gas will be calculated in
                     your wallet
                   </div>
                 </div>
@@ -217,8 +226,9 @@ export function OfferView() {
 type StepItemProps = {
   step: number | ReactNode
   active: boolean
+  completed: boolean
 }
-function StepItem({ step, active }: StepItemProps) {
+function StepItem({ step, active, completed }: StepItemProps) {
   return (
     <div
       className={cn(
@@ -228,7 +238,7 @@ function StepItem({ step, active }: StepItemProps) {
           : "bg-transparent",
       )}
     >
-      {step}
+      {completed ? <CheckIcon /> : step}
     </div>
   )
 }
@@ -256,7 +266,11 @@ export function OfferComplete({
         <CardHeader>
           <CardTitle>Trade Complete</CardTitle>
           <CardDescription>
-            {txHash ? "You have successfully exchanged tokens" : ""}
+            <CardDescription>
+              {txHash
+                ? "You have successfully exchanged tokens"
+                : "This offer has already been completed."}
+            </CardDescription>
           </CardDescription>
         </CardHeader>
 

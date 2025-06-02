@@ -34,7 +34,7 @@ export function useOfferActions({
   const [txHash, setTxHash] = useState<Address>()
   const [infiniteApprove, setInfiniteApprove] = useState(false)
 
-  // хэндлер для аппрува
+  // 1. хэндлер для аппрува
   const handleApprove = useCallback(async () => {
     setStep("approving")
     try {
@@ -51,8 +51,22 @@ export function useOfferActions({
         args: [spender, approveAmount],
       })
 
-      await publicClient?.waitForTransactionReceipt({ hash })
-      toast.success("Successfully approved")
+      const approvingPromise = publicClient?.waitForTransactionReceipt({ hash })
+
+      // если promise не создался, то не продолжаем
+      if (!approvingPromise) {
+        return toast.error("Cannot request approve", {
+          description: "Please, try again later",
+        })
+      }
+
+      toast.promise(approvingPromise, {
+        loading: "Waiting for approval confirmation...",
+        success: "Successfully approved",
+        error: "Approval transaction failed",
+      })
+
+      await approvingPromise
 
       const allowance = await publicClient?.readContract({
         address: tokenTo,
@@ -85,7 +99,7 @@ export function useOfferActions({
     writeContractAsync,
   ])
 
-  // хэндлер для принятия оффера
+  // 2. хэндлер для принятия оффера
   const handleAcceptTrade = useCallback(async () => {
     setStep("accepting")
     toast.dismiss()
