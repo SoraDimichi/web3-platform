@@ -22,6 +22,7 @@ function Step1(props: Step1Props) {
     infiniteApproved,
     setTradeId,
     setError,
+    error,
     skipped,
   } = props
 
@@ -71,7 +72,11 @@ function Step1(props: Step1Props) {
             Approve Token
           </Button>
         )}
-        <Button onClick={handleCreate} className="flex-1" disabled={isLoading}>
+        <Button
+          onClick={handleCreate}
+          className="flex-1"
+          disabled={isLoading || !!error}
+        >
           Create Trade
         </Button>
       </div>

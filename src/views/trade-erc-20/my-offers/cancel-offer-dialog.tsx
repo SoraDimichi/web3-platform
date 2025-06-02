@@ -7,14 +7,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import type {TradeOffer} from "@/types/offer"
-import {useEffect, useState} from "react"
-import type {Address} from "viem"
-import {formatEther} from "viem"
-import {useAccount, useChainId, usePublicClient} from "wagmi"
-import {tradeContractAbi, tradeContractAddress} from "@/generated/wagmi.gen.ts";
-import {TokenRow} from "./token-row"
-import {Fuel} from 'lucide-react';
+import type { TradeOffer } from "@/types/offer"
+import { useEffect, useState } from "react"
+import type { Address } from "viem"
+import { formatEther } from "viem"
+import { useAccount, useChainId, usePublicClient } from "wagmi"
+import {
+  tradeContractAbi,
+  tradeContractAddress,
+} from "@/generated/wagmi.gen.ts"
+import { TokenRow } from "./token-row"
+import { Fuel } from "lucide-react"
 
 interface CancelOfferDialogProps {
   open: boolean
@@ -38,27 +41,27 @@ export function CancelOfferDialog({
   const chainId = useChainId()
   const publicClient = usePublicClient()
 
-
   const fetchGas = async () => {
     if (!account || !tradeId || !publicClient) return
 
     try {
       const [gasLimitRaw, feeData, ethPriceRes, block] = await Promise.all([
         publicClient.estimateContractGas({
-          address: tradeContractAddress[chainId as keyof typeof tradeContractAddress],
+          address:
+            tradeContractAddress[chainId as keyof typeof tradeContractAddress],
           abi: tradeContractAbi,
           functionName: "cancelTrade",
           args: [tradeId],
           account,
         }),
         publicClient.estimateFeesPerGas(),
-        fetch("https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd").then((res) =>
-          res.json()
-        ),
+        fetch(
+          "https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd",
+        ).then((res) => res.json()),
         publicClient.getBlock(),
       ])
 
-      const gasLimit = gasLimitRaw * 12n / 10n // 12% buffer
+      const gasLimit = (gasLimitRaw * 12n) / 10n // 12% buffer
       const baseFeePerGas = block.baseFeePerGas ?? 0n
       const effectiveGasPrice = baseFeePerGas + feeData.maxPriorityFeePerGas
       const gasCost = gasLimit * effectiveGasPrice
@@ -66,7 +69,6 @@ export function CancelOfferDialog({
       const ethUsd = Number(ethPriceRes?.ethereum?.usd ?? 0)
       const gasUsd = (gasEth * ethUsd).toFixed(6)
       setGasEstimate(gasUsd)
-
     } catch (err) {
       console.error("Gas estimate error:", err)
       setGasEstimate("~")
@@ -87,17 +89,26 @@ export function CancelOfferDialog({
           <div className="space-y-4 text-sm">
             <p>You are about to cancel the following offer:</p>
             <div className="flex flex-col gap-2 rounded-lg bg-muted p-3">
-              <TokenRow label="From" amount={selectedOffer.amountFrom} tokenAddress={selectedOffer.tokenFrom as Address} />
-              <TokenRow label="To" amount={selectedOffer.amountTo} tokenAddress={selectedOffer.tokenTo as Address} />
+              <TokenRow
+                label="From"
+                amount={selectedOffer.amountFrom}
+                tokenAddress={selectedOffer.tokenFrom as Address}
+              />
+              <TokenRow
+                label="To"
+                amount={selectedOffer.amountTo}
+                tokenAddress={selectedOffer.tokenTo as Address}
+              />
             </div>
             <p className="text-muted-foreground">
-              After cancelling, tokens from the offer will be returned to your wallet.
+              After cancelling, tokens from the offer will be returned to your
+              wallet.
             </p>
-            <div className="flex justify-between pt-4 text-sm items-center">
+            <div className="flex items-center justify-between pt-4 text-sm">
               <span>Gas price</span>
               <span className="flex items-center gap-1">
-                <Fuel className="w-4 h-4 text-muted-foreground" />
-                ~ {isPending ? "..." : gasEstimate} USD
+                <Fuel className="h-4 w-4 text-muted-foreground" />~{" "}
+                {isPending ? "..." : gasEstimate} USD
               </span>
             </div>
           </div>

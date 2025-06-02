@@ -9,20 +9,33 @@ import type { Token } from "@/types/token.ts"
 import { useState } from "react"
 import { formatUnits, parseUnits, type Address } from "viem"
 import Balance from "./balance"
+import { z } from "zod"
 
 export interface TokenInputProps {
   setAmount: (value: bigint) => void
   setToken: (token: Address) => void
+  setGlobalError?: (error: string) => void
   disabled: boolean
   noBalance?: boolean
   amount: bigint
   token?: Address
 }
 
+const positiveNumberSchema = z.string().refine(
+  (val) => {
+    const number = Number(val)
+    return !Number.isNaN(number) && number > 0
+  },
+  {
+    message: "Value must be a positive float",
+  },
+)
+
 function TokenInput(props: TokenInputProps) {
   const {
     setAmount,
     setToken,
+    setGlobalError,
     disabled,
     amount = 0n,
     token: initialToken = DEFAULT_TOKEN_ADDRESS,
@@ -42,15 +55,32 @@ function TokenInput(props: TokenInputProps) {
   const [input, setInput] = useState<string>(
     formatUnits(amount, activeToken.decimals),
   )
+  const [error, setLocalError] = useState<string>("")
 
-  const setAmounts = (value: string) => {
-    setAmount(parseUnits(value, activeToken.decimals))
+  const setError = (error: string) => {
+    setLocalError(error)
+    setGlobalError?.(error)
+  }
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value
     setInput(value)
+
+    const result = positiveNumberSchema.safeParse(value)
+    if (!result.success) return setError(result.error.errors[0].message)
+
+    setAmount(parseUnits(value, activeToken.decimals))
+    return setError("")
   }
 
   const activate = (token: Token) => {
     setActiveToken(token)
     setToken(token.address)
+  }
+
+  const setAmounts = (value: string) => {
+    setAmount(parseUnits(value, activeToken.decimals))
+    setInput(value)
   }
 
   return (
@@ -60,13 +90,20 @@ function TokenInput(props: TokenInputProps) {
         "grid w-full grid-flow-col grid-cols-[1fr_0.1fr] grid-rows-2 gap-x-2 gap-y-4 rounded-xl bg-[#515151] px-6 py-4",
       )}
     >
-      <Input
-        placeholder="0"
-        value={input}
-        type="number"
-        onChange={(event) => setAmounts(event.target.value)}
-        className="rounded-lg bg-[#3A3A3A] px-4 py-3 text-white text-xl"
-      />
+      <div className="relative">
+        <Input
+          placeholder="0"
+          value={input}
+          type="text"
+          onChange={handleChange}
+          className="rounded-lg bg-[#3A3A3A] text-white text-xl"
+        />
+        {error && (
+          <p className="absolute bottom-[-18px] left-0 mt-1 text-red-500 text-xs">
+            {error}
+          </p>
+        )}
+      </div>
       {!noBalance ? (
         <Balance setAmount={setAmounts} activeToken={activeToken} />
       ) : (

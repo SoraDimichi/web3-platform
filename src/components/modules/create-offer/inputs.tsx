@@ -2,6 +2,7 @@ import type { Address } from "viem"
 import TokenInput from "../token-input"
 import Rate from "./rate"
 import { AddressInput } from "../token-input/dialog-add-token/inputs"
+import { useState } from "react"
 
 export type InputsProps = {
   disabled: boolean
@@ -28,15 +29,16 @@ function Inputs(props: InputsProps) {
     disabledFrom,
     setAmountFrom,
     setTokenFrom,
+    setError,
     amountTo,
     tokenTo,
     setAmountTo,
     setTokenTo,
-    error,
-    setError,
     optionalTaker,
     setOptionalTaker,
   } = props
+
+  const [errorOptionalAddress, setErrorOptionalAddress] = useState("")
 
   return (
     <>
@@ -47,6 +49,7 @@ function Inputs(props: InputsProps) {
             disabled={disabledFrom || disabled}
             amount={amountFrom}
             token={tokenFrom}
+            setGlobalError={setError}
             setAmount={setAmountFrom}
             setToken={setTokenFrom}
           />
@@ -57,6 +60,7 @@ function Inputs(props: InputsProps) {
             disabled={disabled}
             amount={amountTo}
             token={tokenTo}
+            setGlobalError={setError}
             setAmount={setAmountTo}
             setToken={setTokenTo}
             noBalance
@@ -68,8 +72,8 @@ function Inputs(props: InputsProps) {
           <Rate amountFrom={amountFrom} amountTo={amountTo} />
           <AddressInput
             className="w-full"
-            error={error}
-            setError={setError}
+            error={errorOptionalAddress}
+            setError={setErrorOptionalAddress}
             value={optionalTaker}
             onChange={setOptionalTaker}
           />

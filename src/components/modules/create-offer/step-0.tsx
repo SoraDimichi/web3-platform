@@ -19,6 +19,7 @@ function Step0(props: Step0Props) {
     amountFrom,
     incrementStep,
     setError,
+    error,
     infiniteApproved,
     setInfiniteApproved,
   } = props
@@ -56,7 +57,11 @@ function Step0(props: Step0Props) {
         </div>
       </div>
       <div className="mt-auto mb-2 flex gap-4">
-        <Button className="flex-1" disabled={isLoading} onClick={handleApprove}>
+        <Button
+          className="flex-1"
+          disabled={isLoading || !!error}
+          onClick={handleApprove}
+        >
           Approve Token
         </Button>
         <Button className="flex-1" disabled={true}>

@@ -26,4 +26,3 @@ export function TokenRow({ label, amount, tokenAddress }: TokenRowProps) {
     </div>
   )
 }
-
