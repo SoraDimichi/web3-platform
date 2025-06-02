@@ -11,17 +11,12 @@ const Fee = ({ amount, tokenFrom }: { amount: bigint; tokenFrom: Address }) => {
       query: { staleTime: Number.POSITIVE_INFINITY },
     })
   const isNativeCurrency = tokenFrom !== DEFAULT_TOKEN_ADDRESS
-  const { data: decimal, isLoading: isLoadingDecimals } = useDecimalsERC20(
+  const { data: decimals = 18, isLoading: isLoadingDecimals } =
+    useDecimalsERC20(tokenFrom, isNativeCurrency)
+  const { data: symbol = "ETH", isLoading: isLoadingSymbol } = useSymbolERC20(
     tokenFrom,
     isNativeCurrency,
   )
-  const { data: sym, isLoading: isLoadingSymbol } = useSymbolERC20(
-    tokenFrom,
-    isNativeCurrency,
-  )
-
-  const symbol = sym || "ETH"
-  const decimals = decimal || 18
   const amountNumber = Number(formatUnits(amount, decimals))
   const basisPoints = Number(data || 0)
   const feeNumber = (amountNumber * basisPoints) / 100
