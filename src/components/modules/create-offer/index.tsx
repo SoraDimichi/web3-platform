@@ -1,7 +1,8 @@
 import type { Address } from "viem"
 import { useState } from "react"
 import { Spinner } from "@/components/ui"
-import { DEFAULT_TOKEN_ADDRESS, MAX_UINT256 } from "@/constants/tokens"
+import { DEFAULT_TOKEN_ADDRESS } from "@/constants/tokens"
+import { maxUint256 } from "viem"
 import ContainerWithWarning from "./container-with-warning"
 import Header from "./header"
 import FinalScreen from "./final-screen"
@@ -32,7 +33,7 @@ function NewOffer(props: NewOfferProps) {
     error,
   } = useAllowance(tokenFrom, !isNative)
 
-  const isMaxAllowance = allowance === MAX_UINT256
+  const isMaxAllowance = allowance === maxUint256
   const skipped = isNative || isMaxAllowance
 
   useLayoutEffect(() => {

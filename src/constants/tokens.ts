@@ -7,10 +7,6 @@ export const MAIN_NET_ID = mainnet.id
 export const SEPOLIA = sepolia.id
 export const AMOY = polygonAmoy.id
 
-export const MAX_UINT256 = BigInt(
-  "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-)
-
 export const TOKENS = {
   [MAIN_NET_ID]: {
     "0x0000000000000000000000000000000000000000": {

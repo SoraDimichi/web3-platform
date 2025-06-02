@@ -1,9 +1,8 @@
 import type { Dispatch, SetStateAction } from "react"
 import type { InputsProps } from "./inputs"
-import { erc20Abi } from "viem"
+import { erc20Abi, maxUint256 } from "viem"
 import { useChainId, useWriteContract } from "wagmi"
 import { tradeContractAddress } from "@/generated/wagmi.gen"
-import { MAX_UINT256 } from "@/constants/tokens"
 import Inputs from "./inputs"
 import InfiniteApprove from "./infinite-approve"
 import { Button } from "@/components/ui"
@@ -34,7 +33,7 @@ function Step0(props: Step0Props) {
       functionName: "approve",
       args: [
         tradeContractAddress[chainId as keyof typeof tradeContractAddress],
-        infiniteApproved ? MAX_UINT256 : amountFrom,
+        infiniteApproved ? maxUint256 : amountFrom,
       ],
     })
       .then(incrementStep)
