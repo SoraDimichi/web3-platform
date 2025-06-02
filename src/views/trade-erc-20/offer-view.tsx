@@ -238,7 +238,7 @@ function StepItem({ step, active, completed }: StepItemProps) {
           : "bg-transparent",
       )}
     >
-      {completed ? <CheckIcon /> : step}
+      {completed ? <CheckIcon className="size-3" /> : step}
     </div>
   )
 }
