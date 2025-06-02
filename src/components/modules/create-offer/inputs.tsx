@@ -3,6 +3,7 @@ import TokenInput from "../token-input"
 import Rate from "./rate"
 import { AddressInput } from "../token-input/dialog-add-token/inputs"
 import { useState } from "react"
+import Fee from "./fee"
 
 export type InputsProps = {
   disabled: boolean
@@ -78,9 +79,7 @@ function Inputs(props: InputsProps) {
             onChange={setOptionalTaker}
           />
         </div>
-        <div className="mb-2 text-sm">
-          Service fee 0.01% (0.02 WETH). Receiver will get 98.99 WETH
-        </div>
+        <Fee amount={amountFrom} tokenFrom={tokenFrom} />
       </div>
     </>
   )
