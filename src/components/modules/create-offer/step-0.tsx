@@ -1,11 +1,15 @@
 import type { Dispatch, SetStateAction } from "react"
 import type { InputsProps } from "./inputs"
 import { erc20Abi, maxUint256 } from "viem"
-import { useChainId, useWriteContract } from "wagmi"
-import { tradeContractAddress } from "@/generated/wagmi.gen"
+import { useWaitForTransactionReceipt, useWriteContract } from "wagmi"
 import Inputs from "./inputs"
 import InfiniteApprove from "./infinite-approve"
 import { Button } from "@/components/ui"
+import { ClockIcon } from "lucide-react"
+import { useLayoutEffect } from "@tanstack/react-router"
+import { useChainId } from "wagmi"
+import { tradeContractAddress } from "@/generated/wagmi.gen"
+import useAllowance from "@/hooks/use-allowance"
 
 type Step0Props = {
   incrementStep: () => void
@@ -23,24 +27,49 @@ function Step0(props: Step0Props) {
     infiniteApproved,
     setInfiniteApproved,
   } = props
-  const { writeContractAsync: approve, status: statusApprove } =
-    useWriteContract()
+  const {
+    data: hash,
+    writeContractAsync: approve,
+    status: statusApprove,
+  } = useWriteContract()
+
+  const { isLoading: isLoadingAllowance, refetch: checkAllowance } =
+    useAllowance(tokenFrom, false)
 
   const chainId = useChainId()
-  const handleApprove = () =>
-    approve({
-      address: tokenFrom,
-      abi: erc20Abi,
-      functionName: "approve",
-      args: [
-        tradeContractAddress[chainId as keyof typeof tradeContractAddress],
-        infiniteApproved ? maxUint256 : amountFrom,
-      ],
-    })
-      .then(incrementStep)
-      .catch((err) => setError(err.toString()))
 
-  const isLoading = statusApprove === "pending"
+  const handleApprove = async () => {
+    try {
+      const { data: allowance } = await checkAllowance({ throwOnError: true })
+
+      if (typeof allowance !== "bigint") return
+      if (!infiniteApproved && allowance >= amountFrom) return incrementStep()
+      const strictAllowance = amountFrom - allowance
+
+      return approve({
+        address: tokenFrom,
+        abi: erc20Abi,
+        functionName: "approve",
+        args: [
+          tradeContractAddress[chainId as keyof typeof tradeContractAddress],
+          infiniteApproved ? maxUint256 : strictAllowance,
+        ],
+      })
+    } catch (e: unknown) {
+      setError(String(e))
+    }
+  }
+
+  const { isLoading: isRecieptLoading, isSuccess } =
+    useWaitForTransactionReceipt({ hash, query: { enabled: !!hash } })
+
+  useLayoutEffect(() => {
+    if (!isSuccess) return
+    incrementStep()
+  })
+
+  const isLoading =
+    statusApprove === "pending" || isLoadingAllowance || isRecieptLoading
 
   return (
     <>
@@ -62,6 +91,7 @@ function Step0(props: Step0Props) {
           disabled={isLoading || !!error}
           onClick={handleApprove}
         >
+          {isLoading && <ClockIcon className="h-4 w-4 animate-spin" />}
           Approve Token
         </Button>
         <Button className="flex-1" disabled={true}>

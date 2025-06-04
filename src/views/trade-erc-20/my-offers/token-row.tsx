@@ -21,7 +21,7 @@ export function TokenRow({ label, amount, tokenAddress }: TokenRowProps) {
       <span>{label}:</span>
       <span className="flex gap-1 font-semibold">
         {formattedAmount}
-        <span className="text-primary">{tokenSymbol || `ETH`}</span>
+        <span className="text-primary">{tokenSymbol || "ETH"}</span>
       </span>
     </div>
   )

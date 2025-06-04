@@ -12,6 +12,13 @@ function useAllowance(address: Address, enabled = false) {
       isError: true,
       isSuccess: false,
       isLoading: false,
+      refetch: () => ({
+        data: null,
+        error: Error("No addressUser provided"),
+        isError: true,
+        isSuccess: false,
+        isLoading: false,
+      }),
     }
   }
 
