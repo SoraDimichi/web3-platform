@@ -1,26 +1,23 @@
 import { PLACEHOLDER_TOKEN } from "@/constants/placeholder-token"
-import {
-  DEFAULT_TOKEN,
-  DEFAULT_TOKEN_ADDRESS,
-  TOKENS_MAP,
-} from "@/constants/tokens"
-import useLocalTokens from "@/hooks/use-local-tokens"
-import type { Token, Tokens } from "@/types/token"
+import { DEFAULT_TOKEN, DEFAULT_TOKEN_ADDRESS } from "@/constants/tokens"
+import type { Token } from "@/types/token"
 import { useState } from "react"
-import { type Address, getAddress } from "viem"
+import type { Address } from "viem"
+import useTokenStore from "./use-token-store"
 
 export function useTokenManagement(address: Address) {
-  const [localTokens, addToken, deleteToken] = useLocalTokens()
+  const { localTokens, basicTokens, allTokens, addToken, deleteToken } =
+    useTokenStore()
+  const value = allTokens.get(address)
+  const defaultToken =
+    address === DEFAULT_TOKEN_ADDRESS
+      ? DEFAULT_TOKEN
+      : value
+        ? { address, ...value }
+        : PLACEHOLDER_TOKEN
 
-  const chainId = useChainId()
+  const [activeToken, setActiveToken] = useState<Token>(defaultToken)
 
-  const basicTokens = TOKENS_MAP[chainId]
-  const allTokens: Tokens = new Map(
-    [
-      ...Array.from(basicTokens.entries()),
-      ...Array.from(localTokens.entries()),
-    ].map(([address, token]) => [getAddress(address), token]),
-  )
   const removeToken = (address: Address) => {
     if (activeToken.address === address) setActiveToken(DEFAULT_TOKEN)
     deleteToken(address)
