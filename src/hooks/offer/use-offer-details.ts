@@ -1,10 +1,10 @@
+import { DEFAULT_TOKEN_ADDRESS } from "@/constants/tokens"
 import { useReadTradeContractGetOfferDetails } from "@/generated/wagmi.gen"
 import { useTokenManagement } from "@/hooks/useTokenManagement"
 import { parseOfferDetails } from "@/lib/token"
 import { useAccount, useChainId } from "wagmi"
 
-const EMPTY_OPTIONAL_TAKER_ADDRESS =
-  "0x0000000000000000000000000000000000000000"
+const EMPTY_OPTIONAL_TAKER_ADDRESS = DEFAULT_TOKEN_ADDRESS
 
 // Этот хук используется для:
 // 1. чтения сырых данных об офере из контракта
