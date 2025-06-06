@@ -64,7 +64,7 @@ function DialogAddToken({ activate, tokens, add }: DialogAddTokenProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="xs">
-          + Add a custom token
+          + Add a token
         </Button>
       </DialogTrigger>
       <DialogInner {...props}>

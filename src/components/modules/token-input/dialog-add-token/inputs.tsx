@@ -6,6 +6,7 @@ import type { Address } from "viem"
 import { PLACEHOLDER_TOKEN } from "@/constants/placeholder-token"
 import addressSchema from "@/lib/schema-address"
 import { useState } from "react"
+import { cn } from "@/lib/utils"
 
 export function Decimals(props: ReturnType<typeof useDecimalsERC20>) {
   const decimals = props.data ?? PLACEHOLDER_TOKEN.decimals
@@ -50,10 +51,10 @@ type AddressInputProps = {
   onChange: (value: Address) => void
   error: string
   setError: (error: string) => void
+  className?: string
 }
 export const AddressInput = (props: AddressInputProps) => {
-  const { value, onChange, error, setError } = props
-
+  const { value, onChange, error, setError, className } = props
   const [touched, setTouched] = useState(false)
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -76,7 +77,7 @@ export const AddressInput = (props: AddressInputProps) => {
   }
 
   return (
-    <div className="col-span-4 mb-3 flex flex-col">
+    <div className={cn("col-span-4 mb-3 flex flex-col", className)}>
       <Label className="mb-2">Token contract address</Label>
       <Input
         className={`border ${error && touched ? "border-red-500" : "border-gray-300"} rounded px-3 py-2`}

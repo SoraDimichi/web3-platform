@@ -1,9 +1,8 @@
 import { DEFAULT_IMAGE_PATH } from "@/constants/placeholder-token"
 import useDecimalsERC20 from "@/hooks/use-decimals-erc-20"
 import useSymbolERC20 from "@/hooks/use-symbol-erc-20"
-import { useTokenManagement } from "@/hooks/useTokenManagement"
+import useTokenStore from "@/hooks/use-token-store"
 import { type Address, formatUnits } from "viem"
-import { useChainId } from "wagmi"
 
 type TokenDisplayProps = {
   address?: Address
@@ -14,8 +13,7 @@ export function TokenDisplay({
   address,
   amount = BigInt(0),
 }: TokenDisplayProps) {
-  const chainId = useChainId()
-  const { allTokens } = useTokenManagement(chainId)
+  const { allTokens } = useTokenStore()
 
   const staticMeta = address ? allTokens.get(address) : undefined
 

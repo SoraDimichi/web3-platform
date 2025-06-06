@@ -1,3 +1,4 @@
+import addressSchema from "@/lib/schema-address"
 import { isAddress } from "viem"
 import type { Address } from "viem"
 import { z } from "zod"
@@ -16,22 +17,9 @@ export const tokenSchema = z.object({
 })
 
 export const schema = z.object({
-  to: z.string().refine((val) => isAddress(val), {
-    message: "Invalid wallet address format",
-  }) as z.ZodType<Address>, // хотел заменить на addressSchema, но тс начал ругаться в форме добавления токенов, оставил так, запишу на техдолг:(
-  amount: z
-    .string()
-    .min(1, "Amount is required")
-    .refine((val) => {
-      const num = Number(val)
-      return !Number.isNaN(num) && num > 0
-    }, "Amount must be greater than 0")
-    .refine((val) => {
-      // Проверка на допустимое количество знаков после запятой
-      const parts = val.split(".")
-      return parts.length === 1 || parts[1]?.length <= 18
-    }, "Too many decimal places"),
-  token: tokenSchema,
+  to: addressSchema,
+  amount: z.bigint(),
+  token: addressSchema,
 })
 
 export type SendTokenFormValues = z.infer<typeof schema>

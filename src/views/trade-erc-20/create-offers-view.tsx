@@ -1,3 +1,3 @@
-export function CreateOfferView() {
-  return <section className="container">Hello, Create Offer View!</section>
-}
+import CreateOfferView from "@/components/modules/create-offer"
+
+export default CreateOfferView

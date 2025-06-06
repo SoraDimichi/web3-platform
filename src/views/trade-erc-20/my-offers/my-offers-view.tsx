@@ -1,26 +1,17 @@
 import { DataTable } from "@/components/ui/data-table"
-
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import {
   useReadTradeContractGetOptionalTakerTrades,
   useReadTradeContractGetUserTrades,
+  useWriteTradeContractCancelTrade,
 } from "@/generated/wagmi.gen"
 import type { TradeOffer } from "@/types/offer"
 import { useNavigate } from "@tanstack/react-router"
 import type { RowSelectionState } from "@tanstack/react-table"
 import { XIcon } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import type { Address } from "viem"
-import { useAccount, useChainId } from "wagmi"
+import { useAccount, useChainId, useWaitForTransactionReceipt } from "wagmi"
+import { CancelOfferDialog } from "./cancel-offer-dialog"
 import { createOfferColumns } from "./columns"
 
 export function MyOffersView() {
@@ -38,19 +29,23 @@ export function MyOffersView() {
     ? [address]
     : undefined
 
-  const { data: userOffers, isLoading: isUserOffersLoading } =
-    useReadTradeContractGetUserTrades({
-      // functionName: "getUserTrades",
-      args: queryArgs,
-      query: queryOptions,
-    })
+  const {
+    data: userOffers,
+    isLoading: isUserOffersLoading,
+    refetch: refetchUserOffers,
+  } = useReadTradeContractGetUserTrades({
+    args: queryArgs,
+    query: queryOptions,
+  })
 
-  const { data: takerOffers, isLoading: isTakerOffersLoading } =
-    useReadTradeContractGetOptionalTakerTrades({
-      // functionName: "getOptionalTakerTrades",
-      args: queryArgs,
-      query: queryOptions,
-    })
+  const {
+    data: takerOffers,
+    isLoading: isTakerOffersLoading,
+    refetch: refetchTakerOffers,
+  } = useReadTradeContractGetOptionalTakerTrades({
+    args: queryArgs,
+    query: queryOptions,
+  })
 
   // еще можно сделать так, пока не знаю какой вариант лучше
   // заметных преимуществ по стилю кода не увидел, но название хука манит использовать именно его
@@ -101,9 +96,68 @@ export function MyOffersView() {
   const selectedOfferId = Object.keys(selectedRows).at(0)
 
   const [showCancelOfferDialog, setShowCancelOfferDialog] = useState(false)
+  const [txHash, setTxHash] = useState<Address | undefined>()
+  const [pendingCancelOffers, setPendingCancelOffers] = useState<Set<string>>(
+    new Set(),
+  )
+
+  const selectedOffer = offers.find((o) => o.id === selectedOfferId)
 
   const toggleShowCancelOfferDialog = () =>
     setShowCancelOfferDialog((prev) => !prev)
+
+  const { writeContractAsync: cancelTrade, isPending: isCancelingTrade } =
+    useWriteTradeContractCancelTrade()
+
+  const { isSuccess: isConfirmed, isError: isTransactionFailed } =
+    useWaitForTransactionReceipt({
+      hash: txHash,
+      confirmations: 1,
+    })
+
+  useEffect(() => {
+    if (isConfirmed && txHash) {
+      const updateData = async () => {
+        await Promise.all([refetchUserOffers(), refetchTakerOffers()])
+
+        setPendingCancelOffers(new Set())
+        setSelectedRows({})
+      }
+      updateData()
+    }
+  }, [isConfirmed, txHash, refetchUserOffers, refetchTakerOffers])
+
+  useEffect(() => {
+    if (isTransactionFailed && txHash) {
+      setPendingCancelOffers(new Set())
+      setTxHash(undefined)
+    }
+  }, [isTransactionFailed, txHash])
+
+  const handleCancelOffer = async () => {
+    if (!selectedOfferId) return
+
+    try {
+      const result = await cancelTrade({
+        args: [BigInt(selectedOfferId)],
+      })
+      setPendingCancelOffers((prev) => {
+        const newSet = new Set(prev)
+        newSet.add(selectedOfferId)
+        return newSet
+      })
+
+      setTxHash(result)
+      setShowCancelOfferDialog(false)
+    } catch (error) {
+      console.error("Failed to cancel offer:", error)
+      setPendingCancelOffers((prev) => {
+        const newSet = new Set(prev)
+        newSet.delete(selectedOfferId)
+        return newSet
+      })
+    }
+  }
 
   return (
     <section className="container mb-14 flex h-full flex-1 flex-col overflow-hidden rounded-lg bg-muted/50 p-4">
@@ -122,6 +176,9 @@ export function MyOffersView() {
           data={offers}
           selectedRows={selectedRows}
           setSelectedRows={setSelectedRows}
+          pendingCancelOffers={pendingCancelOffers}
+          isCancelingTrade={isCancelingTrade}
+          cancelingOfferId={selectedOfferId}
           actions={[
             {
               id: "cancel-offer",
@@ -138,24 +195,15 @@ export function MyOffersView() {
         />
       </div>
 
-      <AlertDialog
-        onOpenChange={toggleShowCancelOfferDialog}
-        open={showCancelOfferDialog}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete your
-              account and remove your data from our servers.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction>Continue</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {selectedOffer && (
+        <CancelOfferDialog
+          open={showCancelOfferDialog}
+          onOpenChange={toggleShowCancelOfferDialog}
+          selectedOffer={selectedOffer}
+          onConfirm={handleCancelOffer}
+          isPending={isCancelingTrade}
+        />
+      )}
     </section>
   )
 }

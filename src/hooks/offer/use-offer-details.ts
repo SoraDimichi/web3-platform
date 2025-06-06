@@ -1,8 +1,8 @@
 import { DEFAULT_TOKEN_ADDRESS } from "@/constants/tokens"
 import { useReadTradeContractGetOfferDetails } from "@/generated/wagmi.gen"
-import { useTokenManagement } from "@/hooks/useTokenManagement"
+import useTokenStore from "@/hooks/use-token-store"
 import { parseOfferDetails } from "@/lib/token"
-import { useAccount, useChainId } from "wagmi"
+import { useAccount } from "wagmi"
 
 const EMPTY_OPTIONAL_TAKER_ADDRESS = DEFAULT_TOKEN_ADDRESS
 
@@ -11,9 +11,8 @@ const EMPTY_OPTIONAL_TAKER_ADDRESS = DEFAULT_TOKEN_ADDRESS
 // 2. перевод сырых данных в структуру объекта (вместо сырого кортежа)
 // 3. вывод некоторых полезных флагов
 export function useOfferDetails(offerId: string) {
-  const chainId = useChainId()
   const { address: userAddress, chain } = useAccount()
-  const { allTokens } = useTokenManagement(chainId)
+  const { allTokens } = useTokenStore()
 
   const { data: offerDetailsRaw, isLoading: detailsLoading } =
     useReadTradeContractGetOfferDetails({

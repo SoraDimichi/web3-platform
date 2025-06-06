@@ -1,8 +1,8 @@
-import { useTokenManagement } from "@/hooks/useTokenManagement"
+import useTokenStore from "@/hooks/use-token-store"
 import { formatRate } from "@/lib/token"
 import type { Address } from "abitype"
 import { erc20Abi as abi } from "viem"
-import { useChainId, useReadContracts } from "wagmi"
+import { useReadContracts } from "wagmi"
 
 type RateDisplayProps = {
   address1?: Address
@@ -17,8 +17,7 @@ export function RateDisplay({
   amount1,
   amount2,
 }: RateDisplayProps) {
-  const chainId = useChainId()
-  const { allTokens } = useTokenManagement(chainId)
+  const { allTokens } = useTokenStore()
 
   const staticMeta1 = address1 ? allTokens.get(address1) : undefined
   const staticMeta2 = address2 ? allTokens.get(address2) : undefined
