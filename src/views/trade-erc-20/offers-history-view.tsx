@@ -2,11 +2,6 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DataTable } from "@/components/ui/data-table"
 import { DEFAULT_TOKEN_ADDRESS } from "@/constants/tokens"
-import {
-  tradeContractAddress,
-  useWriteTradeContractInitiateTrade,
-} from "@/generated/wagmi.gen"
-import useAllowance from "@/hooks/use-allowance"
 import useLocalTokens from "@/hooks/use-local-tokens"
 import {
   type HistoryFilter,
@@ -14,12 +9,11 @@ import {
   useTradeHistory,
 } from "@/hooks/use-trade-history"
 import { cn } from "@/lib/utils"
+import { useNavigate } from "@tanstack/react-router"
 import type { ColumnDef, RowSelectionState } from "@tanstack/react-table"
 import { RotateCcwIcon } from "lucide-react"
 import { useMemo, useState } from "react"
-import { toast } from "sonner"
-import { erc20Abi } from "viem"
-import { useAccount, useChainId, useWriteContract } from "wagmi"
+import { useAccount, useChainId } from "wagmi"
 import { createHistoryColumns } from "./history-columns"
 
 const FILTER_TABS = [
@@ -31,6 +25,7 @@ const FILTER_TABS = [
 export function OffersHistoryView() {
   const { address } = useAccount()
   const chainId = useChainId()
+  const navigate = useNavigate()
   const [localTokens] = useLocalTokens()
 
   const [activeFilter, setActiveFilter] = useState<HistoryFilter>("all")
@@ -42,72 +37,24 @@ export function OffersHistoryView() {
   )
 
   const [selectedRows, setSelectedRows] = useState<RowSelectionState>({})
-  const [isReopening, setIsReopening] = useState(false)
   const selectedOfferId = Object.keys(selectedRows).at(0)
   const selectedOffer = historyOffers.find((o) => o.id === selectedOfferId)
 
-  const isNativeToken = selectedOffer?.tokenFrom === DEFAULT_TOKEN_ADDRESS
-  const { data: allowance } = useAllowance(
-    selectedOffer?.tokenFrom || DEFAULT_TOKEN_ADDRESS,
-    !!selectedOffer && !isNativeToken,
-  )
-  const { writeContractAsync: approve } = useWriteContract()
-  const { writeContractAsync: createOffer } =
-    useWriteTradeContractInitiateTrade()
-
-  const handleReopenOffer = async () => {
-    if (!selectedOffer || isReopening) return
-
-    setIsReopening(true)
-    try {
-      if (isNativeToken) {
-        await createTradeOffer()
-        setSelectedRows({})
-        toast.success("Оффер успешно переоткрыт!")
-        return
-      }
-
-      const hasEnoughAllowance =
-        allowance && allowance >= selectedOffer.amountFrom
-
-      if (!hasEnoughAllowance) {
-        await approve({
-          address: selectedOffer.tokenFrom,
-          abi: erc20Abi,
-          functionName: "approve",
-          args: [
-            tradeContractAddress[chainId as keyof typeof tradeContractAddress],
-            selectedOffer.amountFrom,
-          ],
-        })
-      }
-
-      await createTradeOffer()
-
-      setSelectedRows({})
-      toast.success("Оффер успешно переоткрыт!")
-    } catch (error) {
-      console.error("Error reopening offer:", error)
-      toast.error("Ошибка при переоткрытии оффера")
-    } finally {
-      setIsReopening(false)
-    }
-  }
-
-  const createTradeOffer = async () => {
+  const handleReopenOffer = () => {
     if (!selectedOffer) return
 
-    await createOffer({
-      args: [
-        selectedOffer.tokenFrom,
-        selectedOffer.tokenTo,
-        selectedOffer.amountFrom,
-        selectedOffer.amountTo,
-        selectedOffer.optionalTaker !== DEFAULT_TOKEN_ADDRESS
-          ? selectedOffer.optionalTaker
-          : DEFAULT_TOKEN_ADDRESS,
-      ],
-      ...(isNativeToken && { value: selectedOffer.amountFrom }),
+    navigate({
+      to: "/trade-erc-20/create-offer",
+      search: {
+        tokenFrom: selectedOffer.tokenFrom,
+        tokenTo: selectedOffer.tokenTo,
+        amountFrom: selectedOffer.amountFrom.toString(),
+        amountTo: selectedOffer.amountTo.toString(),
+        optionalTaker:
+          selectedOffer.optionalTaker !== DEFAULT_TOKEN_ADDRESS
+            ? selectedOffer.optionalTaker
+            : undefined,
+      },
     })
   }
 
@@ -131,8 +78,7 @@ export function OffersHistoryView() {
     cancelled: allData.filter((offer) => offer.status === "cancelled").length,
   }
 
-  const canReopen =
-    selectedOffer?.status === "cancelled" && selectedOffer?.isMyOffer
+  const canReopen = selectedOffer?.isMyOffer
 
   return (
     <section className="container mb-14 flex h-full flex-1 flex-col overflow-hidden rounded-lg bg-muted/50 p-4">
@@ -179,11 +125,11 @@ export function OffersHistoryView() {
             {
               id: "reopen-offer",
               onClick: handleReopenOffer,
-              disabled: !canReopen || isReopening,
+              disabled: !canReopen,
               children: (
                 <span className="flex items-center gap-2">
                   <RotateCcwIcon className="h-4 w-4" />
-                  {isReopening ? "Reopening..." : "Re-open"}
+                  Re-open
                 </span>
               ),
             },
