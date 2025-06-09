@@ -1,12 +1,12 @@
 import { Button } from "@/components/ui"
-import InfiniteApprove from "./infinite-approve"
-import Inputs, { type InputsProps } from "./inputs"
-import { useWriteTradeContractInitiateTrade } from "@/generated/wagmi.gen"
 import { DEFAULT_TOKEN_ADDRESS } from "@/constants/tokens"
+import { useWriteTradeContractInitiateTrade } from "@/generated/wagmi.gen"
+import useAllowance from "@/hooks/use-allowance"
+import { useLayoutEffect } from "@tanstack/react-router"
 import { ClockIcon } from "lucide-react"
 import { useWaitForTransactionReceipt } from "wagmi"
-import { useLayoutEffect } from "@tanstack/react-router"
-import useAllowance from "@/hooks/use-allowance"
+import InfiniteApprove from "./infinite-approve"
+import Inputs, { type InputsProps } from "./inputs"
 
 type Step1Props = {
   setTradeId: (id: string) => void
@@ -45,9 +45,12 @@ function Step1(props: Step1Props) {
   const { isLoading: isRecieptLoading, isSuccess } =
     useWaitForTransactionReceipt({ hash, query: { enabled: !!hash } })
 
+  const isNative = tokenFrom === DEFAULT_TOKEN_ADDRESS
+
   const handleCreate = async () => {
-    refetch()
-    if (allowance && allowance < amountFrom) {
+    if (!isNative) await refetch()
+
+    if (isNative || (allowance && allowance >= amountFrom)) {
       create({
         args: [
           tokenFrom,

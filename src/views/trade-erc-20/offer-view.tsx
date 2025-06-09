@@ -186,7 +186,7 @@ export function OfferView() {
                   </Button>
                   <Button
                     variant="outline"
-                    disabled={step !== "approved"}
+                    disabled={step !== "approved" || !sufficientBalance}
                     onClick={handleAcceptTrade}
                   >
                     {step === "accepting" ? "Accepting..." : "Accept Trade"}
