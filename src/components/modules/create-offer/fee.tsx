@@ -22,8 +22,18 @@ const Fee = ({ amount, tokenFrom }: { amount: bigint; tokenFrom: Address }) => {
   const feeNumber = (amountNumber * basisPoints) / 100
   const netReceivedNumber = amountNumber - feeNumber
 
-  const fee = parseUnits(feeNumber.toString(), decimals)
-  const netReceived = parseUnits(netReceivedNumber.toString(), decimals)
+  // Безопасное преобразование чисел в строки без экспоненциальной записи
+  const safeNumberToString = (num: number, decimals: number): string => {
+    if (num === 0) return "0"
+    
+    // Приводим к фиксированному количеству знаков после запятой
+    const fixed = num.toFixed(decimals)
+    // Удаляем лишние нули справа
+    return fixed.replace(/\.?0+$/, '')
+  }
+
+  const fee = parseUnits(safeNumberToString(feeNumber, decimals), decimals)
+  const netReceived = parseUnits(safeNumberToString(netReceivedNumber, decimals), decimals)
 
   const isLoading = isLoadingDecimals || isLoadingSymbol || isLoadingFeeBasis
 

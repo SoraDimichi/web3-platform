@@ -20,8 +20,21 @@ type NewOfferProps = {
 }
 
 function NewOffer(props: NewOfferProps) {
-  const { tokenFrom: tokenFromInitial = DEFAULT_TOKEN_ADDRESS, ...otherProps } =
-    props
+  const { 
+    tokenFrom: tokenFromInitial = DEFAULT_TOKEN_ADDRESS, 
+    amountFrom: amountFromInitial,
+    amountTo: amountToInitial,
+    tokenTo: tokenToInitial,
+    optionalTaker: optionalTakerInitial,
+  } = props
+  
+  // Безопасно обрабатываем переданные параметры
+  const safeProps = {
+    amountFrom: amountFromInitial || 0n,
+    amountTo: amountToInitial || 0n,
+    tokenTo: tokenToInitial || DEFAULT_TOKEN_ADDRESS,
+    optionalTaker: optionalTakerInitial || ("" as Address),
+  }
 
   const [tokenFrom, setTokenFrom] = useState(tokenFromInitial)
   const [step, setStep] = useState(1)
@@ -56,7 +69,7 @@ function NewOffer(props: NewOfferProps) {
             setTokenFrom={setTokenFrom}
             incrementStep={incrementStep}
             tokenFrom={tokenFrom}
-            {...otherProps}
+            {...safeProps}
           />
         )}
       </div>

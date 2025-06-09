@@ -47,6 +47,9 @@
 					"fix": "safe"
 				}
 			},
+				"complexity": {
+				"noForEach": "off"
+			},
 			"nursery": {
 				"useSortedClasses": {
 					"level": "warn",
