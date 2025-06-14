@@ -20,14 +20,14 @@ type NewOfferProps = {
 }
 
 function NewOffer(props: NewOfferProps) {
-  const { 
-    tokenFrom: tokenFromInitial = DEFAULT_TOKEN_ADDRESS, 
+  const {
+    tokenFrom: tokenFromInitial = DEFAULT_TOKEN_ADDRESS,
     amountFrom: amountFromInitial,
     amountTo: amountToInitial,
     tokenTo: tokenToInitial,
     optionalTaker: optionalTakerInitial,
   } = props
-  
+
   // Безопасно обрабатываем переданные параметры
   const safeProps = {
     amountFrom: amountFromInitial || 0n,

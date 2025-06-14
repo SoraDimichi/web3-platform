@@ -338,7 +338,7 @@ export const DEFAULT_TOKEN = {
   name: "Ether",
   symbol: "ETH",
   decimals: 18,
-  image: "https://cryptach.org/crypto-logo/ethereum-eth-logo.svg",
+  image: "https://assets.coingecko.com/coins/images/279/large/ethereum.png",
 }
 
 export const TOKENS_MAP = Object.fromEntries(

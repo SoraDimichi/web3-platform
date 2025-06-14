@@ -1,3 +1,3 @@
-export function NFTCollectionView() {
-  return <section className="container">Hello, NFT view!</section>
-}
+import NFTCollectionHomeView from "@/components/modules/nft-home"
+
+export default NFTCollectionHomeView
