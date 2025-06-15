@@ -1,13 +1,13 @@
 import { defineConfig } from "@wagmi/cli"
 import { etherscan, react } from "@wagmi/cli/plugins"
-import { polygonAmoy, sepolia } from "wagmi/chains"
+import { arbitrumSepolia, polygonAmoy, sepolia } from "wagmi/chains"
 
 export default defineConfig({
   out: "src/generated/wagmi.gen.ts",
   plugins: [
     etherscan({
       // biome-ignore lint/style/noNonNullAssertion: we must have api key to use wagmi generator
-      apiKey: "QATW7YQCHJFWJR4A3TRYSS81UGYJ68FPXE",
+      apiKey: process.env.ETHERSCAN_API_KEY!,
       chainId: sepolia.id,
       contracts: [
         {
