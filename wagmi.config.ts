@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [
     etherscan({
       // biome-ignore lint/style/noNonNullAssertion: we must have api key to use wagmi generator
-      apiKey: process.env.ETHERSCAN_API_KEY!,
+      apiKey: "QATW7YQCHJFWJR4A3TRYSS81UGYJ68FPXE",
       chainId: sepolia.id,
       contracts: [
         {

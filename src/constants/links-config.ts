@@ -12,6 +12,24 @@ type LinkType = {
   icon?: LucideIcon
 }
 
+export const NFT_SIDEBAR_LINKS = [
+  {
+    name: "AirDrop",
+    functionName: "airDrop" as const,
+    to: "/nft-collection/user/airdrop",
+  },
+  {
+    name: "Private Presale",
+    functionName: "whiteListSale",
+    to: "/nft-collection/user/private-presale",
+  },
+  {
+    name: "Public Sale",
+    functionName: "publicSale",
+    to: "/nft-collection/user/public-sale",
+  },
+] as const
+
 export const HEADER_LINKS: LinkType[] = [
   {
     to: "/send-erc-20",
