@@ -43,7 +43,7 @@ function SidebarLinkWithStatus({
       {!isLoading && (
         <span className="absolute top-[-30px] right-[0] w-[0] whitespace-nowrap">
           <span
-            className={`transform whitespace-nowrap rounded-full border border-current px-2 py-0.5 text-current text-xs ${cn(available && "!border-[#6CFF47] bg-blue-400 opacity-100 text-white")}`}
+            className={`transform whitespace-nowrap rounded-full border border-current px-2 py-0.5 text-current text-xs ${cn(available && "!border-[#6CFF47] bg-blue-400 text-white opacity-100")}`}
           >
             {available ? "Available now" : "Soon"}
           </span>

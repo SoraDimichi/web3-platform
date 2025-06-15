@@ -1,6 +1,6 @@
 import { defineConfig } from "@wagmi/cli"
 import { etherscan, react } from "@wagmi/cli/plugins"
-import { arbitrumSepolia, polygonAmoy, sepolia } from "wagmi/chains"
+import { polygonAmoy, sepolia } from "wagmi/chains"
 
 export default defineConfig({
   out: "src/generated/wagmi.gen.ts",

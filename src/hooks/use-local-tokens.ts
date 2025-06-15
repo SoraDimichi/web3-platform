@@ -12,13 +12,13 @@ import { useChainId } from "wagmi"
 const serializer = (value?: TokensByChain) =>
   value
     ? JSON.stringify(
-      Object.fromEntries(
-        Object.entries(value).map(([chain, map]) => [
-          chain,
-          [...map.entries()],
-        ]),
-      ),
-    )
+        Object.fromEntries(
+          Object.entries(value).map(([chain, map]) => [
+            chain,
+            [...map.entries()],
+          ]),
+        ),
+      )
     : ""
 
 const parser = (str: string): TokensByChain =>
