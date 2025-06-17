@@ -7,14 +7,13 @@ import {
 } from "lucide-react"
 
 type LinkType = {
-  to: LinkOptions["to"]
+  to: NonNullable<LinkOptions["to"]>
   title: string
   icon?: LucideIcon
 }
 
-export type SidebarLinkType = Pick<LinkType, "title"> & {
+export type SidebarLinkType = Omit<LinkType, "icon"> & {
   functionName: "airDrop" | "whiteListSale" | "publicSale"
-  to: NonNullable<LinkOptions["to"]>
 }
 
 export const NFT_SIDEBAR_LINKS: SidebarLinkType[] = [
