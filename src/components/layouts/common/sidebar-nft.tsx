@@ -6,27 +6,25 @@ import {
 } from "@/constants/nft-contract"
 import { useReadContract } from "wagmi"
 import { cn } from "@/lib/utils"
-import { NFT_SIDEBAR_LINKS } from "@/constants/links-config"
+import {
+  NFT_SIDEBAR_LINKS,
+  type SidebarLinkType,
+} from "@/constants/links-config"
 
-type SidebarLinkProps = PropsWithChildren<{ name: string; to: string }>
-function SidebarLink({ name, to, children }: SidebarLinkProps) {
+type SidebarLinkProps = PropsWithChildren<Omit<SidebarLinkType, "functionName">>
+function SidebarLink({ title, to, children }: SidebarLinkProps) {
   return (
     <Link
       to={to}
       className="relative w-min whitespace-nowrap text-[34px] text-gray-400 hover:text-white [&.active]:text-white"
     >
       {children}
-      {name}
+      {title}
     </Link>
   )
 }
 
-type SidebarLinkWithStatusProps = (typeof NFT_SIDEBAR_LINKS)[number]
-function SidebarLinkWithStatus({
-  name,
-  to,
-  functionName,
-}: SidebarLinkWithStatusProps) {
+function SidebarLinkWithStatus({ title, to, functionName }: SidebarLinkType) {
   const { data, isLoading } = useReadContract({
     abi,
     address,
@@ -39,7 +37,7 @@ function SidebarLinkWithStatus({
   const available = data !== 0
 
   return (
-    <SidebarLink to={to} name={name}>
+    <SidebarLink to={to} title={title}>
       {!isLoading && (
         <span className="absolute top-[-30px] right-[0] w-[0] whitespace-nowrap">
           <span
@@ -64,10 +62,10 @@ export function SidebarNFT({ children }: PropsWithChildren) {
         <div className="w-full text-center">27/100 NFT are already minted</div>
       </div>
       <nav className="mb-auto flex w-80 flex-col space-y-6 rounded-lg border border-gray-300 bg-gray-900 p-6">
-        {Object.entries(NFT_SIDEBAR_LINKS).map(([name, data]) => (
-          <SidebarLinkWithStatus {...data} key={name} />
+        {NFT_SIDEBAR_LINKS.map((data) => (
+          <SidebarLinkWithStatus {...data} key={data.functionName} />
         ))}
-        <SidebarLink name="My NFTs" to="/nft-collection/user/my-nfts" />
+        <SidebarLink title="My NFTs" to="/nft-collection/user/my-nfts" />
       </nav>
       <div className="col-start-2 row-start-2 self-stretch">{children}</div>
     </div>

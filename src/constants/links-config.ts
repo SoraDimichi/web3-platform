@@ -12,19 +12,24 @@ type LinkType = {
   icon?: LucideIcon
 }
 
-export const NFT_SIDEBAR_LINKS = [
+export type SidebarLinkType = Pick<LinkType, "title"> & {
+  functionName: "airDrop" | "whiteListSale" | "publicSale"
+  to: NonNullable<LinkOptions["to"]>
+}
+
+export const NFT_SIDEBAR_LINKS: SidebarLinkType[] = [
   {
-    name: "AirDrop",
-    functionName: "airDrop" as const,
+    title: "AirDrop",
+    functionName: "airDrop",
     to: "/nft-collection/user/airdrop",
   },
   {
-    name: "Private Presale",
+    title: "Private Presale",
     functionName: "whiteListSale",
     to: "/nft-collection/user/private-presale",
   },
   {
-    name: "Public Sale",
+    title: "Public Sale",
     functionName: "publicSale",
     to: "/nft-collection/user/public-sale",
   },
