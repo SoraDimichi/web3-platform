@@ -57,7 +57,7 @@ export function SidebarNFT({ children }: PropsWithChildren) {
   const { isStaff } = useUserRoles()
 
   return (
-    <div className="container grid h-screen grid-cols-[auto_minmax(min-content,1fr)] grid-rows-[auto_minmax(min-content,1fr)] gap-x-26 gap-y-24">
+    <div className="container grid h-full grid-cols-[auto_minmax(min-content,1fr)] grid-rows-[auto_minmax(min-content,1fr)] gap-x-26 gap-y-24">
       <div className="relative col-span-2 row-start-1 flex h-7 w-full items-center overflow-hidden rounded-full bg-gray-800">
         <div
           className="absolute top-0 left-0 h-full bg-gray-500"
