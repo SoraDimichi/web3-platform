@@ -1,15 +1,17 @@
-import { Link } from "@tanstack/react-router"
-import type { PropsWithChildren } from "react"
-import {
-  nftContractAbi as abi,
-  nftContract as address,
-} from "@/constants/nft-contract"
-import { useReadContract } from "wagmi"
-import { cn } from "@/lib/utils"
+import { Separator } from "@/components/ui/separator"
 import {
   NFT_SIDEBAR_LINKS,
   type SidebarLinkType,
 } from "@/constants/links-config"
+import {
+  nftContractAbi as abi,
+  nftContract as address,
+} from "@/constants/nft-contract"
+import { useUserRoles } from "@/hooks/nft"
+import { cn } from "@/lib/utils"
+import { Link } from "@tanstack/react-router"
+import type { PropsWithChildren } from "react"
+import { useReadContract } from "wagmi"
 
 type SidebarLinkProps = PropsWithChildren<Omit<SidebarLinkType, "functionName">>
 function SidebarLink({ title, to, children }: SidebarLinkProps) {
@@ -52,6 +54,8 @@ function SidebarLinkWithStatus({ title, to, functionName }: SidebarLinkType) {
 }
 
 export function SidebarNFT({ children }: PropsWithChildren) {
+  const { isStaff } = useUserRoles()
+
   return (
     <div className="container grid h-screen grid-cols-[auto_minmax(min-content,1fr)] grid-rows-[auto_minmax(min-content,1fr)] gap-x-26 gap-y-24">
       <div className="relative col-span-2 row-start-1 flex h-7 w-full items-center overflow-hidden rounded-full bg-gray-800">
@@ -66,6 +70,12 @@ export function SidebarNFT({ children }: PropsWithChildren) {
           <SidebarLinkWithStatus {...data} key={data.functionName} />
         ))}
         <SidebarLink title="My NFTs" to="/nft-collection/user/my-nfts" />
+        {isStaff ? (
+          <>
+            <Separator />
+            <SidebarLink title="Admin Panel" to="/nft-collection/admin" />
+          </>
+        ) : null}
       </nav>
       <div className="col-start-2 row-start-2 self-stretch">{children}</div>
     </div>
