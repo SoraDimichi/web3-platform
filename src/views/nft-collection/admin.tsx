@@ -1,5 +1,5 @@
 const AdminView = () => {
-  return <div>AdminPanelView</div>
+  return <section className="container">AdminPanelView</section>
 }
 
 export default AdminView
