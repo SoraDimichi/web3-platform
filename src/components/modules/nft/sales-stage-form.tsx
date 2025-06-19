@@ -10,7 +10,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { STAGE_OPTIONS } from "@/constants/nft-contract"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
+import { type DefaultValues, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 
@@ -18,15 +18,20 @@ const salesStageFormSchema = z.object({
   stage: z.number(),
 })
 type SalesStageFormValues = z.infer<typeof salesStageFormSchema>
+type DefaultStageFormValues = Partial<DefaultValues<SalesStageFormValues>>
 
 type SalesStageFormProps = {
   title: string
+  defaultValues: DefaultStageFormValues
 }
 
-export const SalesStageForm = ({ title }: SalesStageFormProps) => {
+export const SalesStageForm = ({
+  title,
+  defaultValues,
+}: SalesStageFormProps) => {
   const form = useForm<SalesStageFormValues>({
     resolver: zodResolver(salesStageFormSchema),
-    defaultValues: { stage: 0 },
+    defaultValues: defaultValues,
   })
 
   function onSubmit(data: SalesStageFormValues) {
