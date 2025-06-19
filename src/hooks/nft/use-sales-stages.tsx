@@ -8,7 +8,7 @@ type StageState = Record<StageKeys, number>
 export const useSalesStage = () => {
   const salesStageFns = NFT_SIDEBAR_LINKS.map((el) => el.functionName)
 
-  const { data, isLoading, isError, refetch } = useReadContracts({
+  const { data, ...rest } = useReadContracts({
     contracts: salesStageFns.map((fn) => ({
       address: nftContract,
       abi: nftContractAbi,
@@ -26,8 +26,6 @@ export const useSalesStage = () => {
 
   return {
     ...stages,
-    isLoading,
-    isError,
-    refetch,
+    ...rest,
   }
 }

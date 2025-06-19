@@ -31,9 +31,6 @@ function SidebarLinkWithStatus({ title, to, functionName }: SidebarLinkType) {
     abi,
     address,
     functionName,
-    query: {
-      staleTime: 1000 * 60 * 60 * 24 * 7,
-    },
   })
 
   const available = data !== 0

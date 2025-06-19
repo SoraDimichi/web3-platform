@@ -11,6 +11,7 @@ export const useUserRoles = () => {
   const { address } = useAccount()
 
   const roleKeys = Object.keys(ROLE_LABELS) as RoleKeys[]
+  const rolesValues = Object.values(ROLE_LABELS)
 
   const { data, isLoading, isError, refetch } = useReadContracts({
     contracts: roleKeys.map((role) => ({
@@ -22,7 +23,7 @@ export const useUserRoles = () => {
     query: { enabled: !!address },
   })
 
-  const roles = roleKeys.reduce<Record<RoleKeys, boolean>>(
+  const roles = rolesValues.reduce<Record<RoleKeys, boolean>>(
     (acc, key, i) => {
       acc[key] = Boolean(data?.[i]?.result)
       return acc

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
+import { useUserRoles } from "@/hooks/nft"
 import { PlusIcon, XIcon } from "lucide-react"
 import { isAddress } from "viem"
 
@@ -54,6 +55,8 @@ export function WhiteListForm({ title }: WhiteListFormProps) {
     })
   }
 
+  const { isWhitelistManager } = useUserRoles()
+
   return (
     <Form {...form}>
       <div className="w-1/2 space-y-8">
@@ -65,26 +68,33 @@ export function WhiteListForm({ title }: WhiteListFormProps) {
             <span className="font-bold">{title}</span> whitelist
           </h5>
 
-          <FormField
-            control={form.control}
-            name="address"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>User address</FormLabel>
-                <FormControl>
-                  <Input placeholder="0xabc123..." {...field} />
-                </FormControl>
-                <FormDescription>
-                  This user will be added to the whitelist
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <fieldset disabled={!isWhitelistManager} className="w-full space-y-6">
+            <FormField
+              control={form.control}
+              name="address"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>User address</FormLabel>
+                  <FormControl>
+                    <Input placeholder="0xabc123..." {...field} />
+                  </FormControl>
+                  <FormDescription>
+                    This user will be added to the whitelist
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <Button type="submit" variant="secondary" size="sm" className="w-24">
-            <PlusIcon className="size-4" /> Add
-          </Button>
+            <Button
+              type="submit"
+              variant="secondary"
+              size="sm"
+              className="w-24"
+            >
+              <PlusIcon className="size-4" /> Add
+            </Button>
+          </fieldset>
         </form>
 
         <Separator className="opacity-30" />
@@ -109,8 +119,10 @@ const WhiteList = () => {
     "0x09",
   ]
 
+  const { isWhitelistManager } = useUserRoles()
+
   return (
-    <div className="w-full space-y-3">
+    <fieldset className="w-full space-y-3" disabled={!isWhitelistManager}>
       <h5 className="font-medium text-sm">Participants:</h5>
 
       <ul className="flex max-h-[400px] flex-col gap-y-2 overflow-y-auto pr-2 text-sm">
@@ -127,6 +139,6 @@ const WhiteList = () => {
           </li>
         ))}
       </ul>
-    </div>
+    </fieldset>
   )
 }

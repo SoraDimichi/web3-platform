@@ -1,5 +1,4 @@
 import { SalesStageForm, WhiteListForm } from "@/components/modules/nft"
-import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSalesStage } from "@/hooks/nft/use-sales-stages"
 import { cn } from "@/lib/utils"
@@ -9,23 +8,29 @@ export const AdminView = () => {
   const { airDrop, whiteListSale, publicSale, isLoading } = useSalesStage()
 
   return (
-    <section className="container flex h-full flex-1 flex-col items-center gap-y-10 py-12">
+    <section className="container flex flex-1 flex-col items-center gap-y-10 py-12">
       <AdminSection loading={isLoading}>
-        <SalesStageForm title="Airdrop" defaultValues={{ stage: airDrop }} />
+        <SalesStageForm
+          title="Airdrop"
+          defaultValues={{ status: airDrop }}
+          toggleFunctionName="toggleAirDrop"
+        />
         <SalesStageForm
           title="Private pre-sale"
-          defaultValues={{ stage: whiteListSale }}
+          defaultValues={{ status: whiteListSale }}
+          toggleFunctionName="toggleWhiteListSale"
         />
         <SalesStageForm
           title="Public sale"
-          defaultValues={{ stage: publicSale }}
+          defaultValues={{ status: publicSale }}
+          toggleFunctionName="togglePublicSale"
         />
       </AdminSection>
 
       <AdminSection className="flex">
         <WhiteListForm title="Airdrop" />
 
-        <Separator orientation="vertical" className="opacity-30" />
+        <div className="w-px self-stretch bg-border opacity-30" />
 
         <WhiteListForm title="Private Pre-sale" />
       </AdminSection>
@@ -43,7 +48,7 @@ export const AdminSection = (
     <div
       {...props}
       className={cn(
-        "flex min-h-full w-full max-w-5xl items-center justify-between gap-x-6 rounded-2xl border bg-muted/50 p-6 shadow-2xl shadow-primary",
+        "flex h-full w-full max-w-5xl items-stretch justify-between gap-x-6 rounded-2xl border bg-muted/50 p-6 shadow-2xl shadow-primary",
         props.className,
       )}
     />
