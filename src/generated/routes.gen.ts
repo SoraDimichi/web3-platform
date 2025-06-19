@@ -18,6 +18,7 @@ import { Route as TradeErc20OffersHistoryRouteImport } from "./../routes/trade-e
 import { Route as TradeErc20MyOffersRouteImport } from "./../routes/trade-erc-20/my-offers"
 import { Route as TradeErc20CreateOfferRouteImport } from "./../routes/trade-erc-20/create-offer"
 import { Route as NftCollectionUserLayoutRouteImport } from "./../routes/nft-collection/user/layout"
+import { Route as NftCollectionAdminLayoutRouteImport } from "./../routes/nft-collection/admin/layout"
 import { Route as TradeErc20OfferIndexRouteImport } from "./../routes/trade-erc-20/$offer.index"
 import { Route as NftCollectionUserIndexRouteImport } from "./../routes/nft-collection/user/index"
 import { Route as NftCollectionAdminIndexRouteImport } from "./../routes/nft-collection/admin/index"
@@ -71,6 +72,12 @@ const NftCollectionUserLayoutRoute = NftCollectionUserLayoutRouteImport.update({
   path: "/nft-collection/user",
   getParentRoute: () => rootRouteImport,
 } as any)
+const NftCollectionAdminLayoutRoute =
+  NftCollectionAdminLayoutRouteImport.update({
+    id: "/nft-collection/admin",
+    path: "/nft-collection/admin",
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const TradeErc20OfferIndexRoute = TradeErc20OfferIndexRouteImport.update({
   id: "/$offer/",
   path: "/$offer/",
@@ -82,9 +89,9 @@ const NftCollectionUserIndexRoute = NftCollectionUserIndexRouteImport.update({
   getParentRoute: () => NftCollectionUserLayoutRoute,
 } as any)
 const NftCollectionAdminIndexRoute = NftCollectionAdminIndexRouteImport.update({
-  id: "/nft-collection/admin/",
-  path: "/nft-collection/admin/",
-  getParentRoute: () => rootRouteImport,
+  id: "/",
+  path: "/",
+  getParentRoute: () => NftCollectionAdminLayoutRoute,
 } as any)
 const NftCollectionUserPublicSaleRoute =
   NftCollectionUserPublicSaleRouteImport.update({
@@ -113,6 +120,7 @@ const NftCollectionUserAirdropRoute =
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
   "/trade-erc-20": typeof TradeErc20LayoutRouteWithChildren
+  "/nft-collection/admin": typeof NftCollectionAdminLayoutRouteWithChildren
   "/nft-collection/user": typeof NftCollectionUserLayoutRouteWithChildren
   "/trade-erc-20/create-offer": typeof TradeErc20CreateOfferRoute
   "/trade-erc-20/my-offers": typeof TradeErc20MyOffersRoute
@@ -124,7 +132,7 @@ export interface FileRoutesByFullPath {
   "/nft-collection/user/my-nfts": typeof NftCollectionUserMyNftsRoute
   "/nft-collection/user/private-presale": typeof NftCollectionUserPrivatePresaleRoute
   "/nft-collection/user/public-sale": typeof NftCollectionUserPublicSaleRoute
-  "/nft-collection/admin": typeof NftCollectionAdminIndexRoute
+  "/nft-collection/admin/": typeof NftCollectionAdminIndexRoute
   "/nft-collection/user/": typeof NftCollectionUserIndexRoute
   "/trade-erc-20/$offer": typeof TradeErc20OfferIndexRoute
 }
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   "/": typeof IndexRoute
   "/trade-erc-20": typeof TradeErc20LayoutRouteWithChildren
+  "/nft-collection/admin": typeof NftCollectionAdminLayoutRouteWithChildren
   "/nft-collection/user": typeof NftCollectionUserLayoutRouteWithChildren
   "/trade-erc-20/create-offer": typeof TradeErc20CreateOfferRoute
   "/trade-erc-20/my-offers": typeof TradeErc20MyOffersRoute
@@ -168,6 +177,7 @@ export interface FileRouteTypes {
   fullPaths:
     | "/"
     | "/trade-erc-20"
+    | "/nft-collection/admin"
     | "/nft-collection/user"
     | "/trade-erc-20/create-offer"
     | "/trade-erc-20/my-offers"
@@ -179,7 +189,7 @@ export interface FileRouteTypes {
     | "/nft-collection/user/my-nfts"
     | "/nft-collection/user/private-presale"
     | "/nft-collection/user/public-sale"
-    | "/nft-collection/admin"
+    | "/nft-collection/admin/"
     | "/nft-collection/user/"
     | "/trade-erc-20/$offer"
   fileRoutesByTo: FileRoutesByTo
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | "__root__"
     | "/"
     | "/trade-erc-20"
+    | "/nft-collection/admin"
     | "/nft-collection/user"
     | "/trade-erc-20/create-offer"
     | "/trade-erc-20/my-offers"
@@ -221,10 +232,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   TradeErc20LayoutRoute: typeof TradeErc20LayoutRouteWithChildren
+  NftCollectionAdminLayoutRoute: typeof NftCollectionAdminLayoutRouteWithChildren
   NftCollectionUserLayoutRoute: typeof NftCollectionUserLayoutRouteWithChildren
   NftCollectionIndexRoute: typeof NftCollectionIndexRoute
   SendErc20IndexRoute: typeof SendErc20IndexRoute
-  NftCollectionAdminIndexRoute: typeof NftCollectionAdminIndexRoute
 }
 
 declare module "@tanstack/react-router" {
@@ -292,6 +303,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof NftCollectionUserLayoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/nft-collection/admin": {
+      id: "/nft-collection/admin"
+      path: "/nft-collection/admin"
+      fullPath: "/nft-collection/admin"
+      preLoaderRoute: typeof NftCollectionAdminLayoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/trade-erc-20/$offer/": {
       id: "/trade-erc-20/$offer/"
       path: "/$offer"
@@ -308,10 +326,10 @@ declare module "@tanstack/react-router" {
     }
     "/nft-collection/admin/": {
       id: "/nft-collection/admin/"
-      path: "/nft-collection/admin"
-      fullPath: "/nft-collection/admin"
+      path: "/"
+      fullPath: "/nft-collection/admin/"
       preLoaderRoute: typeof NftCollectionAdminIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof NftCollectionAdminLayoutRoute
     }
     "/nft-collection/user/public-sale": {
       id: "/nft-collection/user/public-sale"
@@ -363,6 +381,20 @@ const TradeErc20LayoutRouteChildren: TradeErc20LayoutRouteChildren = {
 const TradeErc20LayoutRouteWithChildren =
   TradeErc20LayoutRoute._addFileChildren(TradeErc20LayoutRouteChildren)
 
+interface NftCollectionAdminLayoutRouteChildren {
+  NftCollectionAdminIndexRoute: typeof NftCollectionAdminIndexRoute
+}
+
+const NftCollectionAdminLayoutRouteChildren: NftCollectionAdminLayoutRouteChildren =
+  {
+    NftCollectionAdminIndexRoute: NftCollectionAdminIndexRoute,
+  }
+
+const NftCollectionAdminLayoutRouteWithChildren =
+  NftCollectionAdminLayoutRoute._addFileChildren(
+    NftCollectionAdminLayoutRouteChildren,
+  )
+
 interface NftCollectionUserLayoutRouteChildren {
   NftCollectionUserAirdropRoute: typeof NftCollectionUserAirdropRoute
   NftCollectionUserMyNftsRoute: typeof NftCollectionUserMyNftsRoute
@@ -388,10 +420,10 @@ const NftCollectionUserLayoutRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   TradeErc20LayoutRoute: TradeErc20LayoutRouteWithChildren,
+  NftCollectionAdminLayoutRoute: NftCollectionAdminLayoutRouteWithChildren,
   NftCollectionUserLayoutRoute: NftCollectionUserLayoutRouteWithChildren,
   NftCollectionIndexRoute: NftCollectionIndexRoute,
   SendErc20IndexRoute: SendErc20IndexRoute,
-  NftCollectionAdminIndexRoute: NftCollectionAdminIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

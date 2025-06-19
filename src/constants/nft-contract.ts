@@ -16,6 +16,21 @@ export const ROLE_LABELS = {
   [WHITE_LIST_MANAGER_ROLE]: "isWhitelistManager",
 } as const
 
+export const STAGE_OPTIONS = [
+  {
+    label: "Soon",
+    value: 0,
+  },
+  {
+    label: "Available",
+    value: 1,
+  },
+  {
+    label: "Finished",
+    value: 2,
+  },
+] as const
+
 export const nftContractAbi: Abi = [
   {
     inputs: [
