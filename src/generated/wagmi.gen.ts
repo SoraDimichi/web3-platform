@@ -1,3 +1,5 @@
+import type { Abi } from "viem"
+
 import {
   createUseReadContract,
   createUseWriteContract,
@@ -12,7 +14,7 @@ import {
 /**
  * [__View Contract on Arbitrum Sepolia Arbiscan__](https://sepolia.arbiscan.io/address/0x0b6E5e56D41a978b93ACDab0e9f1d1C67AdadE25)
  */
-export const nftContractAbi = [
+export const nftContractAbi: Abi = [
   {
     type: 'constructor',
     inputs: [
