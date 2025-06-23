@@ -1,6 +1,37 @@
-import type { Address } from "viem"
+import type { Abi, Address } from "viem"
 
-export const nftContractAbi = [
+export const DEFAULT_ADMIN_ROLE =
+  "0x0000000000000000000000000000000000000000000000000000000000000000"
+export const PRICE_MANAGER_ROLE =
+  "0x3515f38d031dcbca5f1dac4c5afc1efca2020e42efdd9c5806ae7e963d18435a"
+export const SELL_PHASE_MANAGER_ROLE =
+  "0x97d6fdc3ae489aa531f5e814ba618970ea8b329d8f3eda451a6194ffb022b3f5"
+export const WHITE_LIST_MANAGER_ROLE =
+  "0xc75fc0428491f4bf421288dab02b2cef48d12da9a01aee87f9bebef756f37c27"
+
+export const ROLE_LABELS = {
+  [DEFAULT_ADMIN_ROLE]: "isAdmin",
+  [PRICE_MANAGER_ROLE]: "isPriceManager",
+  [SELL_PHASE_MANAGER_ROLE]: "isSellPhaseManager",
+  [WHITE_LIST_MANAGER_ROLE]: "isWhitelistManager",
+} as const
+
+export const STAGE_OPTIONS = [
+  {
+    label: "Soon",
+    value: 0,
+  },
+  {
+    label: "Available",
+    value: 1,
+  },
+  {
+    label: "Finished",
+    value: 2,
+  },
+] as const
+
+export const nftContractAbi: Abi = [
   {
     inputs: [
       { internalType: "address", name: "priceManager", type: "address" },

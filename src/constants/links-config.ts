@@ -12,9 +12,11 @@ type LinkType = {
   icon?: LucideIcon
 }
 
-export type SidebarLinkType = Omit<LinkType, "icon"> & {
+export type Stage = {
   functionName: "airDrop" | "whiteListSale" | "publicSale"
 }
+
+export type SidebarLinkType = Omit<LinkType, "icon"> & Stage
 
 export const NFT_SIDEBAR_LINKS: SidebarLinkType[] = [
   {
