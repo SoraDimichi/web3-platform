@@ -70,7 +70,12 @@ function Inputs(props: InputsProps) {
       </div>
       <div>
         <div className="mb-2 flex gap-4">
-          <Rate amountFrom={amountFrom} amountTo={amountTo} />
+          <Rate
+            amountFrom={amountFrom}
+            amountTo={amountTo}
+            tokenTo={tokenTo}
+            tokenFrom={tokenFrom}
+          />
           <AddressInput
             className="w-full"
             error={errorOptionalAddress}

@@ -1,15 +1,15 @@
-import type { Dispatch, SetStateAction } from "react"
-import type { InputsProps } from "./inputs"
-import { erc20Abi, maxUint256 } from "viem"
-import { useWaitForTransactionReceipt, useWriteContract } from "wagmi"
-import Inputs from "./inputs"
-import InfiniteApprove from "./infinite-approve"
 import { Button } from "@/components/ui"
-import { ClockIcon } from "lucide-react"
-import { useLayoutEffect } from "@tanstack/react-router"
-import { useChainId } from "wagmi"
 import { tradeContractAddress } from "@/generated/wagmi.gen"
 import useAllowance from "@/hooks/use-allowance"
+import { useLayoutEffect } from "@tanstack/react-router"
+import { ClockIcon } from "lucide-react"
+import type { Dispatch, SetStateAction } from "react"
+import { erc20Abi, maxUint256 } from "viem"
+import { useWaitForTransactionReceipt, useWriteContract } from "wagmi"
+import { useChainId } from "wagmi"
+import InfiniteApprove from "./infinite-approve"
+import type { InputsProps } from "./inputs"
+import Inputs from "./inputs"
 
 type Step0Props = {
   incrementStep: () => void
@@ -44,7 +44,6 @@ function Step0(props: Step0Props) {
 
       if (typeof allowance !== "bigint") return
       if (!infiniteApproved && allowance >= amountFrom) return incrementStep()
-      const strictAllowance = amountFrom - allowance
 
       return approve({
         address: tokenFrom,
@@ -52,7 +51,7 @@ function Step0(props: Step0Props) {
         functionName: "approve",
         args: [
           tradeContractAddress[chainId as keyof typeof tradeContractAddress],
-          infiniteApproved ? maxUint256 : strictAllowance,
+          infiniteApproved ? maxUint256 : amountFrom,
         ],
       })
     } catch (e: unknown) {

@@ -7,10 +7,32 @@ import {
 } from "lucide-react"
 
 type LinkType = {
-  to: LinkOptions["to"]
+  to: NonNullable<LinkOptions["to"]>
   title: string
   icon?: LucideIcon
 }
+
+export type SidebarLinkType = Omit<LinkType, "icon"> & {
+  functionName: "airDrop" | "whiteListSale" | "publicSale"
+}
+
+export const NFT_SIDEBAR_LINKS: SidebarLinkType[] = [
+  {
+    title: "AirDrop",
+    functionName: "airDrop",
+    to: "/nft-collection/user/airdrop",
+  },
+  {
+    title: "Private Presale",
+    functionName: "whiteListSale",
+    to: "/nft-collection/user/private-presale",
+  },
+  {
+    title: "Public Sale",
+    functionName: "publicSale",
+    to: "/nft-collection/user/public-sale",
+  },
+] as const
 
 export const HEADER_LINKS: LinkType[] = [
   {
