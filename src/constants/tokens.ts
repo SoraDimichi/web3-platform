@@ -1,13 +1,22 @@
 import type { TokensByChain } from "@/types/token"
 import type { Address } from "viem"
 
-import { mainnet, polygonAmoy, sepolia } from "wagmi/chains"
+import { arbitrumSepolia, mainnet, polygonAmoy, sepolia } from "wagmi/chains"
 
 export const MAIN_NET_ID = mainnet.id
 export const SEPOLIA = sepolia.id
 export const AMOY = polygonAmoy.id
+export const ARBITRUM_SEPOLIA = arbitrumSepolia.id
 
 export const TOKENS = {
+  [ARBITRUM_SEPOLIA]: {
+    "0x0000000000000000000000000000000000000000": {
+      name: "Ethereum",
+      symbol: "ETH",
+      image: "https://assets.coingecko.com/coins/images/279/large/ethereum.png",
+      decimals: 18,
+    },
+  },
   [MAIN_NET_ID]: {
     "0x0000000000000000000000000000000000000000": {
       name: "Ethereum",
@@ -338,7 +347,7 @@ export const DEFAULT_TOKEN = {
   name: "Ether",
   symbol: "ETH",
   decimals: 18,
-  image: "https://cryptach.org/crypto-logo/ethereum-eth-logo.svg",
+  image: "https://assets.coingecko.com/coins/images/279/large/ethereum.png",
 }
 
 export const TOKENS_MAP = Object.fromEntries(
