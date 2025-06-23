@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/"
 import { useConnectModal } from "@rainbow-me/rainbowkit"
 
-export function Guest() {
+export function NftHome() {
   const { openConnectModal } = useConnectModal()
 
   return (
@@ -41,3 +41,5 @@ export function Guest() {
     </div>
   )
 }
+
+export default NftHome
