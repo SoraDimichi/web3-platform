@@ -12,7 +12,7 @@ export default defineConfig(() => {
     out: "src/generated/wagmi.gen.ts",
     plugins: [
       etherscan({
-        apiKey: env.ETHERSCAN_API_KEY,
+        apiKey: env.VITE_ETHERSCAN_API_KEY,
         chainId: sepolia.id,
         contracts: [
           {
@@ -25,7 +25,7 @@ export default defineConfig(() => {
         ],
       }),
       etherscan({
-        apiKey: env.ETHERSCAN_API_KEY,
+        apiKey: env.VITE_ETHERSCAN_API_KEY,
         chainId: arbitrumSepolia.id,
         contracts: [
           {

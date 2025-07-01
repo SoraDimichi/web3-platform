@@ -1,6 +1,6 @@
 import { SalesStageForm, WhiteListForm } from "@/components/modules/nft"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useSalesStage } from "@/hooks/nft/use-sales-stages"
+import { useSalesStage } from "@/hooks/nft"
 import { cn } from "@/lib/utils"
 import type { ComponentPropsWithoutRef } from "react"
 

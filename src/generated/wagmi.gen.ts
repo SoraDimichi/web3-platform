@@ -14,7 +14,7 @@ import {
 /**
  * [__View Contract on Arbitrum Sepolia Arbiscan__](https://sepolia.arbiscan.io/address/0x0b6E5e56D41a978b93ACDab0e9f1d1C67AdadE25)
  */
-export const nftContractAbi: Abi = [
+export const nftContractAbi = [
   {
     type: 'constructor',
     inputs: [
@@ -1031,7 +1031,7 @@ export const nftContractAbi: Abi = [
     outputs: [],
     stateMutability: 'nonpayable',
   },
-] as const
+] as const satisfies Abi
 
 /**
  * [__View Contract on Arbitrum Sepolia Arbiscan__](https://sepolia.arbiscan.io/address/0x0b6E5e56D41a978b93ACDab0e9f1d1C67AdadE25)
