@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 import { Link } from "@tanstack/react-router"
 import type { PropsWithChildren } from "react"
 import { useReadContract } from "wagmi"
+import { useReadNftContractTotalSupply } from "@/generated/wagmi.gen"
 
 type SidebarLinkProps = PropsWithChildren<Omit<SidebarLinkType, "functionName">>
 function SidebarLink({ title, to, children }: SidebarLinkProps) {
@@ -50,18 +51,40 @@ function SidebarLinkWithStatus({ title, to, functionName }: SidebarLinkType) {
   )
 }
 
+function ProgresBar() {
+  const { data: current, isLoading: isTotalSupplyLoading } =
+    useReadNftContractTotalSupply()
+
+  const { data: max, isLoading: isMaxSupplyLoading } = useReadContract({
+    abi,
+    address,
+    functionName: "MAX_SUPPLY" as const,
+    query: {
+      staleTime: Number.POSITIVE_INFINITY,
+    },
+  })
+
+  return (
+    <div className="relative col-span-2 row-start-1 flex h-7 w-full items-center overflow-hidden rounded-full bg-gray-800">
+      {!(isTotalSupplyLoading && isMaxSupplyLoading) && (
+        <>
+          <div
+            className="absolute top-0 left-0 h-full bg-gray-500"
+            style={{ width: `${(Number(current) / Number(max)) * 100}%` }}
+          />
+          <div className="w-full text-center">{`${current}/${max} NFT are already minted`}</div>
+        </>
+      )}
+    </div>
+  )
+}
+
 export function SidebarNFT({ children }: PropsWithChildren) {
   const { isStaff } = useUserRoles()
 
   return (
     <div className="container grid h-full grid-cols-[auto_minmax(min-content,1fr)] grid-rows-[auto_minmax(min-content,1fr)] gap-x-26 gap-y-24">
-      <div className="relative col-span-2 row-start-1 flex h-7 w-full items-center overflow-hidden rounded-full bg-gray-800">
-        <div
-          className="absolute top-0 left-0 h-full bg-gray-500"
-          style={{ width: "27%" }}
-        />
-        <div className="w-full text-center">27/100 NFT are already minted</div>
-      </div>
+      <ProgresBar />
       <nav className="mb-auto flex w-80 flex-col space-y-6 rounded-lg border border-gray-300 bg-gray-900 p-6">
         {NFT_SIDEBAR_LINKS.map((data) => (
           <SidebarLinkWithStatus {...data} key={data.functionName} />
