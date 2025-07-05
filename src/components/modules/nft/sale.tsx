@@ -18,8 +18,11 @@ import { useAccount, useBalance } from "wagmi";
 import { Distribution } from "@/types/distribution";
 import { nameDistribution } from "@/lib/utils";
 
-type SaleProps = { distribution: Exclude<Distribution, "airDrop"> };
-function Sale({ distribution }: SaleProps) {
+type SaleProps = {
+  distribution: Exclude<Distribution, "airDrop">;
+  whitelisted?: boolean;
+};
+function Sale({ distribution, whitelisted = true }: SaleProps) {
   const name = nameDistribution(distribution);
 
   const { address } = useAccount();
@@ -97,32 +100,20 @@ function Sale({ distribution }: SaleProps) {
     return <PageLoader />;
   }
 
-  if (stage === 0) {
-    return (
-      <div className="rounded-2xl bg-yellow-100 p-4 text-yellow-800 shadow-md">
-        <strong>{name} Soon:</strong> Prepare in advance — the {name} will begin
-        soon.
-      </div>
-    );
-  }
-
-  if (stage === 2) {
-    return (
-      <div className="rounded-2xl bg-gray-100 p-4 text-gray-600 shadow-md">
-        <strong>{name} Finished:</strong> The {name} is completed. Follow the
-        news.
-      </div>
-    );
-  }
+  const available = stage === 1 && whitelisted;
 
   return (
     <section className="container">
       <div className="flex items-start justify-between">
         <div className="space-y-12">
           <div className="space-y-8">
-            <h1 className="font-bold text-4xl">Mint NFTs now!</h1>
+            <h1 className="font-bold text-4xl">
+              {available ? "Mint NFTs now!" : "Don't miss out!"}
+            </h1>
             <h2 className="text-muted-foreground text-xl">
-              You can mint up to 10 NFTs for the market price
+              {available
+                ? `You can mint up to ${Number(remaining)} NFTs`
+                : `Follow our social networks now, and we'll tell you when the ${name} starts.`}
             </h2>
           </div>
 
@@ -135,66 +126,70 @@ function Sale({ distribution }: SaleProps) {
               totalSupplyRefetching
             }
           >
-            <MintDataGrid.Row title="Your balance">
-              {displayNativeAmount(balanceEth)} ETH ({displayUsd(balanceUsd)})
-            </MintDataGrid.Row>
-
             <MintDataGrid.Row title="Pre-sale Price">
               {displayNativeAmount(pricePerTokenEth)} ETH (
               {displayUsd(priceUsd)})
             </MintDataGrid.Row>
 
-            <MintDataGrid.Row title="Amount of NFT">
-              {reached ? (
-                <span className="text-amber-200">
-                  You have reached the mint limit.
-                </span>
-              ) : (
-                <Counter
-                  number={count}
-                  setNumber={setCount}
-                  total={Number(remaining)}
-                />
-              )}
-            </MintDataGrid.Row>
-
-            <MintDataGrid.Row title="Total Cost">
-              <div>
-                {displayNativeAmount(totalCostEth)} ETH (
-                {displayUsd(totalCostUsd)})
-              </div>
-              <div>
-                {!hasEnoughBalance && (
-                  <span className="text-destructive text-sm">
-                    Insufficient balance
-                  </span>
-                )}
-              </div>
-            </MintDataGrid.Row>
-
-            {reached ? null : (
-              <MintDataGrid.Row className="col-span-2">
-                <Button
-                  disabled={
-                    catLoading ||
-                    signaturePending ||
-                    isPending ||
-                    count === 0 ||
-                    !hasEnoughBalance ||
-                    remaining === 0n
-                  }
-                  variant="secondary"
-                  size="lg"
-                  className="w-fit"
-                  onClick={handleMint}
-                >
-                  {catLoading || signaturePending || isPending ? (
-                    <Spinner />
+            {available && (
+              <>
+                <MintDataGrid.Row title="Your balance">
+                  {displayNativeAmount(balanceEth)} ETH (
+                  {displayUsd(balanceUsd)})
+                </MintDataGrid.Row>
+                <MintDataGrid.Row title="Amount of NFT">
+                  {reached ? (
+                    <span className="text-amber-200">
+                      You have reached the mint limit.
+                    </span>
                   ) : (
-                    `Mint ${count} NFT`
+                    <Counter
+                      number={count}
+                      setNumber={setCount}
+                      total={Number(remaining)}
+                    />
                   )}
-                </Button>
-              </MintDataGrid.Row>
+                </MintDataGrid.Row>
+
+                <MintDataGrid.Row title="Total Cost">
+                  <div>
+                    {displayNativeAmount(totalCostEth)} ETH (
+                    {displayUsd(totalCostUsd)})
+                  </div>
+                  <div>
+                    {!hasEnoughBalance && (
+                      <span className="text-destructive text-sm">
+                        Insufficient balance
+                      </span>
+                    )}
+                  </div>
+                </MintDataGrid.Row>
+
+                {reached ? null : (
+                  <MintDataGrid.Row className="col-span-2">
+                    <Button
+                      disabled={
+                        catLoading ||
+                        signaturePending ||
+                        isPending ||
+                        count === 0 ||
+                        !hasEnoughBalance ||
+                        remaining === 0n
+                      }
+                      variant="secondary"
+                      size="lg"
+                      className="w-fit"
+                      onClick={handleMint}
+                    >
+                      {catLoading || signaturePending || isPending ? (
+                        <Spinner />
+                      ) : (
+                        `Mint ${count} NFT`
+                      )}
+                    </Button>
+                  </MintDataGrid.Row>
+                )}
+              </>
             )}
           </MintDataGrid>
         </div>

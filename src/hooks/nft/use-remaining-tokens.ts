@@ -9,7 +9,7 @@ const contract = {
 
 const functionNames = {
   publicSale: "allowedToWhiteListMintAmount",
-  whiteListSale: "allowedToWhiteListMintAmount",
+  whiteListSale: "allowedToPublicMintAmount",
   airDrop: "allowedToClaimDropAmount",
 } as const;
 
