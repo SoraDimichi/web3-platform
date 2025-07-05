@@ -1,40 +1,24 @@
-import { nftContractConfig } from "@/generated/wagmi.gen"
-import { useAccount, useReadContracts } from "wagmi"
+import { nftContractAbi, nftContractConfig } from "@/generated/wagmi.gen";
+import { Distribution } from "@/types/distribution";
+import { useAccount, useReadContract, useReadContracts } from "wagmi";
 
 const contract = {
-  abi: nftContractConfig.abi,
+  abi: nftContractAbi,
   address: nftContractConfig.address[421614],
-}
+};
 
-export const useRemainingTokens = () => {
-  const { address } = useAccount()
+const functionNames = {
+  publicSale: "allowedToWhiteListMintAmount",
+  whiteListSale: "allowedToWhiteListMintAmount",
+  airDrop: "allowedToClaimDropAmount",
+} as const;
 
-  const { data, ...rest } = useReadContracts({
-    contracts: [
-      {
-        ...contract,
-        functionName: "allowedToClaimDropAmount",
-        args: address ? [address] : undefined,
-      },
-      {
-        ...contract,
-        functionName: "allowedToWhiteListMintAmount",
-        args: address ? [address] : undefined,
-      },
-      {
-        ...contract,
-        functionName: "allowedToPublicMintAmount",
-        args: address ? [address] : undefined,
-      },
-    ],
-  })
+export const useRemainingTokens = (distribution: Distribution) => {
+  const { address } = useAccount();
 
-  return {
-    remaining: {
-      airDrop: data?.[0].result ?? 0n,
-      whiteList: data?.[1].result ?? 0n,
-      public: data?.[2].result ?? 0n,
-    },
-    ...rest,
-  }
-}
+  return useReadContract({
+    ...contract,
+    functionName: functionNames[distribution],
+    args: address ? [address] : undefined,
+  });
+};
