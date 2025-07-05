@@ -1,69 +1,69 @@
-import { Counter } from "@/components/animate-ui/counter";
-import PageLoader from "@/components/layouts/page-loader";
-import { MintDataGrid, NFTCard } from "@/components/modules/nft";
-import { Button, Spinner } from "@/components/ui";
-import { useReadNftContractTotalSupply } from "@/generated/wagmi.gen";
+import { Counter } from "@/components/animate-ui/counter"
+import PageLoader from "@/components/layouts/page-loader"
+import { MintDataGrid, NFTCard } from "@/components/modules/nft"
+import { Button, Spinner } from "@/components/ui"
+import { useReadNftContractTotalSupply } from "@/generated/wagmi.gen"
 import {
   useNativeTokenLastPrice,
   useMint,
   useRemainingTokens,
   useSalesStage,
-} from "@/hooks/nft";
-import { usePrice } from "@/hooks/nft/use-price";
-import { displayNativeAmount, displayUsd } from "@/lib/price-display";
-import { useMemo, useState } from "react";
-import { toast } from "sonner";
-import { formatEther } from "viem";
-import { useAccount, useBalance } from "wagmi";
-import type { Distribution } from "@/types/distribution";
+} from "@/hooks/nft"
+import { usePrice } from "@/hooks/nft/use-price"
+import { displayNativeAmount, displayUsd } from "@/lib/price-display"
+import { useMemo, useState } from "react"
+import { toast } from "sonner"
+import { formatEther } from "viem"
+import { useAccount, useBalance } from "wagmi"
+import type { Distribution } from "@/types/distribution"
 
 const nameDistribution = (distribution: Distribution): string =>
   distribution
     .split(/(?=[A-Z])/)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
+    .join(" ")
 
 type SaleProps = {
-  distribution: Exclude<Distribution, "airDrop">;
-  whitelisted?: boolean;
-};
+  distribution: Exclude<Distribution, "airDrop">
+  whitelisted?: boolean
+}
 function Sale({ distribution, whitelisted = true }: SaleProps) {
-  const saleName = nameDistribution(distribution);
+  const saleName = nameDistribution(distribution)
 
-  const { address } = useAccount();
+  const { address } = useAccount()
   const {
     data: balance,
     isLoading: balanceLoading,
     refetch: refetchBalance,
     isRefetching: balanceRefetching,
-  } = useBalance({ address });
+  } = useBalance({ address })
 
-  const { data: price = 0n, isLoading } = usePrice(distribution);
+  const { data: price = 0n, isLoading } = usePrice(distribution)
   const { mintNft, signaturePending, catLoading, isPending } =
-    useMint(distribution);
+    useMint(distribution)
   const {
     data: remaining,
     refetch: refetchRemaining,
     isRefetching: remainingRefetching,
-  } = useRemainingTokens(distribution);
-  const { lastPrice } = useNativeTokenLastPrice();
+  } = useRemainingTokens(distribution)
+  const { lastPrice } = useNativeTokenLastPrice()
   const {
     data: totalSupply = 0n,
     isLoading: totalSupplyLoading,
     refetch: totalSupplyRefetch,
     isRefetching: totalSupplyRefetching,
-  } = useReadNftContractTotalSupply();
+  } = useReadNftContractTotalSupply()
 
   // States
-  const [count, setCount] = useState(1);
-  const [isMinting, setIsMinting] = useState(false);
+  const [count, setCount] = useState(1)
+  const [isMinting, setIsMinting] = useState(false)
 
   // Numbers
-  const balanceEth = Number(formatEther(balance?.value ?? 0n));
-  const pricePerTokenEth = Number(formatEther(price));
-  const ethToUsd = Number(lastPrice?.result.ethusd ?? 0);
+  const balanceEth = Number(formatEther(balance?.value ?? 0n))
+  const pricePerTokenEth = Number(formatEther(price))
+  const ethToUsd = Number(lastPrice?.result.ethusd ?? 0)
 
-  const totalCostEth = pricePerTokenEth * count;
+  const totalCostEth = pricePerTokenEth * count
 
   // Prices in USD
   const { balanceUsd, totalCostUsd, priceUsd } = useMemo(() => {
@@ -71,41 +71,41 @@ function Sale({ distribution, whitelisted = true }: SaleProps) {
       balanceUsd: balanceEth * ethToUsd,
       priceUsd: pricePerTokenEth * ethToUsd,
       totalCostUsd: totalCostEth * ethToUsd,
-    };
-  }, [balanceEth, pricePerTokenEth, totalCostEth, ethToUsd]);
+    }
+  }, [balanceEth, pricePerTokenEth, totalCostEth, ethToUsd])
 
   // Flags
-  const hasEnoughBalance = balanceEth >= totalCostEth;
-  const reached = remaining === 0n;
+  const hasEnoughBalance = balanceEth >= totalCostEth
+  const reached = remaining === 0n
 
   // Handlers
   const handleMint = async () => {
-    setIsMinting(true);
+    setIsMinting(true)
 
     try {
-      await mintNft(BigInt(count));
-      await refetchRemaining();
-      await refetchBalance();
-      await totalSupplyRefetch();
+      await mintNft(BigInt(count))
+      await refetchRemaining()
+      await refetchBalance()
+      await totalSupplyRefetch()
     } catch (error) {
-      if (error instanceof Error && error.message.includes("rejected")) return;
+      if (error instanceof Error && error.message.includes("rejected")) return
 
-      toast.error("An error occurred during the mint :(");
-      console.error(error);
+      toast.error("An error occurred during the mint :(")
+      console.error(error)
     } finally {
-      setIsMinting(false);
+      setIsMinting(false)
     }
-  };
-
-  const { isLoading: stageLoading, ...result } = useSalesStage();
-
-  const stage = result[distribution];
-
-  if (stageLoading) {
-    return <PageLoader />;
   }
 
-  const available = stage === 1 && whitelisted;
+  const { isLoading: stageLoading, ...result } = useSalesStage()
+
+  const stage = result[distribution]
+
+  if (stageLoading) {
+    return <PageLoader />
+  }
+
+  const available = stage === 1 && whitelisted
 
   return (
     <section className="container">
@@ -208,7 +208,7 @@ function Sale({ distribution, whitelisted = true }: SaleProps) {
         </NFTCard>
       </div>
     </section>
-  );
+  )
 }
 
-export default Sale;
+export default Sale
