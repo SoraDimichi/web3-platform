@@ -199,11 +199,13 @@ function Sale({ distribution }: SaleProps) {
           </MintDataGrid>
         </div>
 
-        <NFTCard
-          image="/nft-placeholder.png"
-          price={pricePerTokenEth}
-          number={Number(totalSupply) + 1}
-        />
+        <NFTCard price={pricePerTokenEth} id={Number(totalSupply) + 1}>
+          <img
+            src="/nft-placeholder.png"
+            alt="NFT Pic"
+            className="size-fit w-full bg-purple-300"
+          />
+        </NFTCard>
       </div>
     </section>
   );
