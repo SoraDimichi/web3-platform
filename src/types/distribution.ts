@@ -1,1 +1,1 @@
-export type Distribution = "publicSale" | "whiteListSale" | "airDrop";
+export type Distribution = "publicSale" | "whiteListSale" | "airDrop"

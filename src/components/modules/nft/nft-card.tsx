@@ -1,11 +1,11 @@
-import type { PropsWithChildren } from "react";
-import { DEFAULT_TOKEN } from "@/constants/tokens";
-import { Skeleton } from "@/components/ui/skeleton";
+import type { PropsWithChildren } from "react"
+import { DEFAULT_TOKEN } from "@/constants/tokens"
+import { Skeleton } from "@/components/ui/skeleton"
 
 type NFTCardProps = PropsWithChildren<{
-  price?: number;
-  id: number;
-}>;
+  price?: number
+  id: number
+}>
 
 export function NFTCard({ price, id, children }: NFTCardProps) {
   return (
@@ -27,5 +27,5 @@ export function NFTCard({ price, id, children }: NFTCardProps) {
         )}
       </div>
     </div>
-  );
+  )
 }

@@ -1,5 +1,5 @@
-import Sale from "@/components/modules/nft/sale";
+import Sale from "@/components/modules/nft/sale"
 
-const Public = () => <Sale distribution="publicSale" />;
+const Public = () => <Sale distribution="publicSale" />
 
-export default Public;
+export default Public

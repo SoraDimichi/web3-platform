@@ -1,63 +1,61 @@
-import PageLoader from "@/components/layouts/page-loader";
-import { MintDataGrid, NFTCard } from "@/components/modules/nft";
-import { Button, Spinner } from "@/components/ui";
-import { useReadNftContractTotalSupply } from "@/generated/wagmi.gen";
-import { useMint, useRemainingTokens, useSalesStage } from "@/hooks/nft";
-import { useState } from "react";
-import { toast } from "sonner";
-import { useAccount, useBalance } from "wagmi";
-import { nameDistribution } from "@/lib/utils";
+import PageLoader from "@/components/layouts/page-loader"
+import { MintDataGrid, NFTCard } from "@/components/modules/nft"
+import { Button, Spinner } from "@/components/ui"
+import { useReadNftContractTotalSupply } from "@/generated/wagmi.gen"
+import { useMint, useRemainingTokens, useSalesStage } from "@/hooks/nft"
+import { useState } from "react"
+import { toast } from "sonner"
+import { useAccount } from "wagmi"
 
-const AIRDROP = "airDrop" as const;
+const AIRDROP = "airDrop" as const
 
 function Airdrop({ whitelisted }: { whitelisted: boolean }) {
-  const name = nameDistribution(AIRDROP);
-  const { address } = useAccount();
+  const { address } = useAccount()
 
-  if (!address) return;
+  if (!address) return
 
-  const [isMinting, setIsMinting] = useState(false);
+  const [isMinting, setIsMinting] = useState(false)
 
-  const { mintNft, signaturePending, catLoading, isPending } = useMint(AIRDROP);
+  const { mintNft, signaturePending, catLoading, isPending } = useMint(AIRDROP)
   const {
     data: remaining,
     refetch: refetchRemaining,
     isRefetching: remainingRefetching,
-  } = useRemainingTokens(AIRDROP);
-  const { isLoading: stageLoading, ...result } = useSalesStage();
-  const reached = remaining === 0n;
+  } = useRemainingTokens(AIRDROP)
+  const { isLoading: stageLoading, ...result } = useSalesStage()
+  const reached = remaining === 0n
 
   const {
     data: totalSupply = 0n,
     isLoading: totalSupplyLoading,
     refetch: totalSupplyRefetch,
     isRefetching: totalSupplyRefetching,
-  } = useReadNftContractTotalSupply();
+  } = useReadNftContractTotalSupply()
 
-  const stage = result[AIRDROP];
+  const stage = result[AIRDROP]
 
   const handleMint = async () => {
-    setIsMinting(true);
+    setIsMinting(true)
 
     try {
-      await mintNft(remaining);
-      await refetchRemaining();
-      await totalSupplyRefetch();
+      await mintNft(remaining)
+      await refetchRemaining()
+      await totalSupplyRefetch()
     } catch (error) {
-      if (error instanceof Error && error.message.includes("rejected")) return;
+      if (error instanceof Error && error.message.includes("rejected")) return
 
-      toast.error("An error occurred during the mint :(");
-      console.error(error);
+      toast.error("An error occurred during the mint :(")
+      console.error(error)
     } finally {
-      setIsMinting(false);
+      setIsMinting(false)
     }
-  };
-
-  if (stageLoading) {
-    return <PageLoader />;
   }
 
-  const available = stage === 1 && whitelisted;
+  if (stageLoading) {
+    return <PageLoader />
+  }
+
+  const available = stage === 1 && whitelisted
 
   return (
     <section className="container">
@@ -69,8 +67,8 @@ function Airdrop({ whitelisted }: { whitelisted: boolean }) {
             </h1>
             <h2 className="text-muted-foreground text-xl">
               {available
-                ? `Your wallet has been whitelisted!  Claim your NFT now!`
-                : `To participate in AirDrop please send us an information about your project`}
+                ? "Your wallet has been whitelisted! Claim your NFT now!"
+                : "To participate in AirDrop please send us an information about your project"}
             </h2>
           </div>
           <MintDataGrid
@@ -98,7 +96,7 @@ function Airdrop({ whitelisted }: { whitelisted: boolean }) {
                       {catLoading || signaturePending || isPending ? (
                         <Spinner />
                       ) : (
-                        `Claim NFT`
+                        "Claim NFT"
                       )}
                     </Button>
                   </MintDataGrid.Row>
@@ -114,7 +112,7 @@ function Airdrop({ whitelisted }: { whitelisted: boolean }) {
         </NFTCard>
       </div>
     </section>
-  );
+  )
 }
 
-export default Airdrop;
+export default Airdrop

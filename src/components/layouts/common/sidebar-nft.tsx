@@ -1,22 +1,20 @@
-import { Separator } from "@/components/ui/separator";
+import { Separator } from "@/components/ui/separator"
 import {
   NFT_SIDEBAR_LINKS,
   type SidebarLinkType,
-} from "@/constants/links-config";
+} from "@/constants/links-config"
 import {
   nftContractAbi as abi,
   nftContract as address,
-} from "@/constants/nft-contract";
-import { useUserRoles } from "@/hooks/nft";
-import { cn } from "@/lib/utils";
-import { Link } from "@tanstack/react-router";
-import type { PropsWithChildren } from "react";
-import { useReadContract } from "wagmi";
-import { useReadNftContractTotalSupply } from "@/generated/wagmi.gen";
+} from "@/constants/nft-contract"
+import { useUserRoles } from "@/hooks/nft"
+import { cn } from "@/lib/utils"
+import { Link } from "@tanstack/react-router"
+import type { PropsWithChildren } from "react"
+import { useReadContract } from "wagmi"
+import { useReadNftContractTotalSupply } from "@/generated/wagmi.gen"
 
-type SidebarLinkProps = PropsWithChildren<
-  Omit<SidebarLinkType, "functionName">
->;
+type SidebarLinkProps = PropsWithChildren<Omit<SidebarLinkType, "functionName">>
 function SidebarLink({ title, to, children }: SidebarLinkProps) {
   return (
     <Link
@@ -26,7 +24,7 @@ function SidebarLink({ title, to, children }: SidebarLinkProps) {
       {children}
       {title}
     </Link>
-  );
+  )
 }
 
 function SidebarLinkWithStatus({ title, to, functionName }: SidebarLinkType) {
@@ -34,9 +32,9 @@ function SidebarLinkWithStatus({ title, to, functionName }: SidebarLinkType) {
     abi,
     address,
     functionName,
-  });
+  })
 
-  const available = data !== 0;
+  const available = data !== 0
 
   return (
     <SidebarLink to={to} title={title}>
@@ -50,12 +48,12 @@ function SidebarLinkWithStatus({ title, to, functionName }: SidebarLinkType) {
         </span>
       )}
     </SidebarLink>
-  );
+  )
 }
 
 function ProgresBar() {
   const { data: current, isLoading: isTotalSupplyLoading } =
-    useReadNftContractTotalSupply();
+    useReadNftContractTotalSupply()
 
   const { data: max, isLoading: isMaxSupplyLoading } = useReadContract({
     abi,
@@ -64,7 +62,7 @@ function ProgresBar() {
     query: {
       staleTime: Number.POSITIVE_INFINITY,
     },
-  });
+  })
 
   return (
     <div className="relative col-span-2 row-start-1 flex h-7 w-full items-center overflow-hidden rounded-full bg-gray-800">
@@ -78,11 +76,11 @@ function ProgresBar() {
         </>
       )}
     </div>
-  );
+  )
 }
 
 export function SidebarNFT({ children }: PropsWithChildren) {
-  const { isStaff } = useUserRoles();
+  const { isStaff } = useUserRoles()
 
   return (
     <div className="container grid h-full grid-cols-[auto_minmax(min-content,1fr)] grid-rows-[auto_minmax(min-content,1fr)] gap-x-26 gap-y-24">
@@ -101,5 +99,5 @@ export function SidebarNFT({ children }: PropsWithChildren) {
       </nav>
       <div className="col-start-2 row-start-2 self-stretch">{children}</div>
     </div>
-  );
+  )
 }

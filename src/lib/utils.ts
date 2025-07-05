@@ -1,26 +1,25 @@
-import { Distribution } from "@/types/distribution";
-import type { TradeOffer } from "@/types/offer";
-import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
-import type { Address } from "viem";
+import type { TradeOffer } from "@/types/offer"
+import { type ClassValue, clsx } from "clsx"
+import { twMerge } from "tailwind-merge"
+import type { Address } from "viem"
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+  return twMerge(clsx(inputs))
 }
 
 export function getStatusText(offer?: TradeOffer, address?: Address): string {
-  if (!offer) return "-";
+  if (!offer) return "-"
 
   if (offer.active) {
-    if (offer.optionalTaker === address) return "For me";
-    if (!offer.completed) return "Open";
+    if (offer.optionalTaker === address) return "For me"
+    if (!offer.completed) return "Open"
   }
 
   if (!offer.active) {
-    return offer.completed ? "Completed" : "Canceled";
+    return offer.completed ? "Completed" : "Canceled"
   }
 
-  return "-";
+  return "-"
 }
 
 export function getExplorerLink(chainId: number, txHash: string) {
@@ -28,13 +27,7 @@ export function getExplorerLink(chainId: number, txHash: string) {
     1: "https://etherscan.io/tx/",
     11155111: "https://sepolia.etherscan.io/tx/",
     80002: "https://amoy.polygonscan.com/tx/",
-  };
+  }
 
-  return `${explorers[chainId] ?? "https://etherscan.io/tx/"}${txHash}`;
+  return `${explorers[chainId] ?? "https://etherscan.io/tx/"}${txHash}`
 }
-
-export const nameDistribution = (distribution: Distribution): string =>
-  distribution
-    .split(/(?=[A-Z])/)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
