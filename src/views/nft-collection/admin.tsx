@@ -27,7 +27,7 @@ export const AdminView = () => {
         />
       </AdminSection>
 
-      <AdminSection className="flex">
+      <AdminSection className="flex overflow-hidden">
         <WhiteListForm title="Airdrop" />
 
         <div className="w-px self-stretch bg-border opacity-30" />
@@ -38,10 +38,11 @@ export const AdminView = () => {
   )
 }
 
-export const AdminSection = (
-  props: ComponentPropsWithoutRef<"div"> & { loading?: boolean },
-) => {
-  if (props.loading)
+export const AdminSection = ({
+  loading,
+  ...props
+}: ComponentPropsWithoutRef<"div"> & { loading?: boolean }) => {
+  if (loading)
     return <Skeleton className="h-57.5 w-full max-w-5xl rounded-2xl" />
 
   return (

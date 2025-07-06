@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 
+import { Spinner } from "@/components/ui"
 import { Button } from "@/components/ui/button"
 import {
   Form,
@@ -15,9 +16,10 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
-import { useUserRoles } from "@/hooks/nft"
+import { useFetchMerkleRoot } from "@/hooks/ipfs"
+import { useManageWhitelist, useUserRoles } from "@/hooks/nft"
 import { PlusIcon, XIcon } from "lucide-react"
-import { isAddress } from "viem"
+import { type Address, isAddress } from "viem"
 
 const whiteListSchema = z
   .object({
@@ -39,25 +41,32 @@ export function WhiteListForm({ title }: WhiteListFormProps) {
   const form = useForm<WhiteListFormValues>({
     resolver: zodResolver(whiteListSchema),
     defaultValues: {
-      address: "",
+      address: "0xd488eA02A4A0D19069ff342F89Fb75117f6793a0",
     },
   })
 
-  function onSubmit(data: WhiteListFormValues) {
-    toast("You submitted the following values", {
-      description: (
-        <pre className="mt-2 w-[320px] rounded-md bg-neutral-950 p-4">
-          <code className="text-white">{JSON.stringify(data, null, 2)}</code>
-        </pre>
-      ),
-    })
+  const { addUserToWhitelist } = useManageWhitelist()
+
+  async function onSubmit(data: WhiteListFormValues) {
+    if (!isAddress(data.address)) return
+
+    try {
+      await addUserToWhitelist(data.address)
+      toast.success("User successfully added")
+    } catch (error) {
+      console.error(error)
+      toast.error("Couldn't add user")
+      throw "Error while adding user to Airdrop"
+    }
   }
 
   const { isWhitelistManager } = useUserRoles()
 
+  const anyPending = false
+
   return (
     <Form {...form}>
-      <div className="w-1/2 space-y-8">
+      <div className="w-1/2 space-y-8 overflow-hidden">
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="w-full space-y-6"
@@ -90,7 +99,13 @@ export function WhiteListForm({ title }: WhiteListFormProps) {
               size="sm"
               className="w-24"
             >
-              <PlusIcon className="size-4" /> Add
+              {anyPending ? (
+                <Spinner />
+              ) : (
+                <>
+                  <PlusIcon className="size-4" /> Add
+                </>
+              )}
             </Button>
           </fieldset>
         </form>
@@ -104,35 +119,44 @@ export function WhiteListForm({ title }: WhiteListFormProps) {
 }
 
 const WhiteList = () => {
-  const participants = [
-    "0x00",
-    "0x01",
-    "0x02",
-    "0x03",
-    "0x04",
-    "0x05",
-    "0x06",
-    "0x07",
-    "0x08",
-    "0x09",
-  ]
-
   const { isWhitelistManager } = useUserRoles()
 
+  const { proofs } = useFetchMerkleRoot()
+  const participants = proofs?.airdrop?.map((entry) => entry.address)
+
+  const { removeUserFromWhitelist, updatePending } = useManageWhitelist()
+  const handleRemoveAddress = async (address: Address) => {
+    try {
+      await removeUserFromWhitelist(address)
+      toast.success("Address successfully removed")
+    } catch (error) {
+      toast.error("Some error happened while removing user")
+      console.error(error)
+      throw "Cannot remove this address"
+    }
+  }
+
   return (
-    <fieldset className="w-full space-y-3" disabled={!isWhitelistManager}>
+    <fieldset className="space-y-3" disabled={!isWhitelistManager}>
       <h5 className="font-medium text-sm">Participants:</h5>
 
-      <ul className="flex max-h-[400px] flex-col gap-y-2 overflow-y-auto pr-2 text-sm">
-        {participants.map((p) => (
-          <li key={p} className="inline-flex items-center gap-x-2.5">
-            <span className="grow">{p}</span>
+      <ul className="flex max-h-[400px] max-w-full flex-col gap-y-2 overflow-y-auto pr-2 text-sm">
+        {participants?.map((p) => (
+          <li key={p} className="inline-flex items-center gap-x-2.5 truncate">
+            <div className="w-full max-w-1/2 grow truncate">{p}</div>
             <Button
               size="icon"
-              className="size-3 shrink-0"
+              className="size-3 shrink-0 cursor-pointer"
               aria-label="Remove address"
+              onClick={() => {
+                handleRemoveAddress(p)
+              }}
             >
-              <XIcon className="size-2" />
+              {updatePending ? (
+                <Spinner className="size-2" />
+              ) : (
+                <XIcon className="size-2" />
+              )}
             </Button>
           </li>
         ))}
