@@ -14,8 +14,6 @@ export const useFetchMerkleRoot = () => {
     functionName: "getMerkleProofs",
   });
 
-  console.log(uri);
-
   const {
     data: proofs,
     isLoading,

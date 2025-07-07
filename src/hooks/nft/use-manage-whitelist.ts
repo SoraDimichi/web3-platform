@@ -3,6 +3,12 @@ import { useCallback } from "react";
 import type { Address } from "viem";
 import { useFetchMerkleRoot, useUpdateMerkleRoot } from "../ipfs";
 import { Distribution } from "@/types/distribution";
+import { phaseResolver } from "@/lib/merkle/update-proofs";
+
+const functionName = {
+  whiteListSale: "setMerkleRootWhiteList",
+  airDrop: "setMerkleRootAirDrop",
+} as const;
 
 export function useManageWhitelist({
   ipfsUri,
@@ -12,7 +18,8 @@ export function useManageWhitelist({
   distribution?: Exclude<Distribution, "publicSale">;
 }) {
   const { proofs, refetch } = useFetchMerkleRoot();
-  const currentWhitelist = proofs?.airdrop?.map((el) => el.address) || [];
+  const currentWhitelist =
+    proofs?.[phaseResolver[distribution]]?.map((el) => el.address) || [];
 
   const { updateMerkleRoot } = useUpdateMerkleRoot(distribution);
   const { writeContractAsync } = useWriteNftContract();
@@ -26,7 +33,7 @@ export function useManageWhitelist({
 
       await writeContractAsync({
         args: [updatedRoot],
-        functionName: "setMerkleRootAirDrop",
+        functionName: functionName[distribution],
       });
 
       refetch();
