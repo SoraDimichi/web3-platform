@@ -63,6 +63,7 @@ export const useCheckWhitelisted = (
 
   return {
     whitelisted: !!whitelisted,
+    proof,
     isLoading: !isReady || isLoading,
   };
 };

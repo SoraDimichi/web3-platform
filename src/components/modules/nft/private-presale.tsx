@@ -5,9 +5,9 @@ import { Button, Spinner } from "@/components/ui";
 import { useReadNftContractTotalSupply } from "@/generated/wagmi.gen";
 import {
   useNativeTokenLastPrice,
-  useMint,
   useRemainingTokens,
   useSalesStage,
+  usePrivateMint,
 } from "@/hooks/nft";
 import { usePrice } from "@/hooks/nft/use-price";
 import { displayNativeAmount, displayUsd } from "@/lib/price-display";
@@ -17,13 +17,17 @@ import { formatEther } from "viem";
 import { useAccount, useBalance } from "wagmi";
 import type { Distribution } from "@/types/distribution";
 import { nameDistribution } from "@/lib/utils";
+import { Address } from "thirdweb";
 
 type SaleProps = {
   distribution: Exclude<Distribution, "airDrop">;
-  whitelisted?: boolean;
+  whitelisted: boolean;
+  proof: Address[];
 };
 
-function Sale({ distribution, whitelisted = true }: SaleProps) {
+const distribution = "whiteListSale";
+
+function PrivatePreSale({ whitelisted = true, proof }: SaleProps) {
   const saleName = nameDistribution(distribution);
 
   const { address } = useAccount();
@@ -36,7 +40,7 @@ function Sale({ distribution, whitelisted = true }: SaleProps) {
 
   const { data: price = 0n, isLoading } = usePrice(distribution);
   const { mintNft, signaturePending, catLoading, isPending } =
-    useMint(distribution);
+    usePrivateMint(proof);
   const {
     data: remaining,
     refetch: refetchRemaining,
@@ -207,4 +211,4 @@ function Sale({ distribution, whitelisted = true }: SaleProps) {
   );
 }
 
-export default Sale;
+export default PrivatePreSale;

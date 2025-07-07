@@ -1,4 +1,4 @@
-import Sale from "@/components/modules/nft/sale";
+import Sale from "@/components/modules/nft/private-presale";
 
 import { useCheckWhitelisted } from "@/hooks/nft";
 import { nameDistribution } from "@/lib/utils";
@@ -7,7 +7,7 @@ import { Loader2 } from "lucide-react";
 const DISTRIBUTION = "whiteListSale" as const;
 
 const PrivatePresale = () => {
-  const { whitelisted, isLoading } = useCheckWhitelisted(DISTRIBUTION);
+  const { whitelisted, isLoading, proof } = useCheckWhitelisted(DISTRIBUTION);
 
   if (isLoading) {
     return (
@@ -21,7 +21,9 @@ const PrivatePresale = () => {
     );
   }
 
-  return <Sale whitelisted={whitelisted} distribution={DISTRIBUTION} />;
+  return (
+    <Sale whitelisted={whitelisted} distribution={DISTRIBUTION} proof={proof} />
+  );
 };
 
 export default PrivatePresale;
