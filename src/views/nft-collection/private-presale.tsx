@@ -1,5 +1,8 @@
-function PrivatePresaleView() {
-  return <div>PrivatePresale</div>
-}
+import Sale from "@/components/modules/nft/sale"
 
-export default PrivatePresaleView
+const WHITELISTED_MOCK = true
+const PrivatePresale = () => (
+  <Sale distribution="whiteListSale" whitelisted={WHITELISTED_MOCK} />
+)
+
+export default PrivatePresale

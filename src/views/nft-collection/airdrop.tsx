@@ -1,3 +1,6 @@
-import { AirDrop } from "@/components/modules/airdrop"
+import AirDrop from "@/components/modules/nft/airdrop"
 
-export default AirDrop
+const WHITELISTED_MOCK = true
+const Airdrop = () => <AirDrop whitelisted={WHITELISTED_MOCK} />
+
+export default Airdrop

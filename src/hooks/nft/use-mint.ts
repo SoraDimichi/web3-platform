@@ -1,6 +1,5 @@
 import {
   useReadNftContractCat,
-  useReadNftContractPublicSalePrice,
   useWriteNftContractMint,
 } from "@/generated/wagmi.gen"
 import { useCallback } from "react"
@@ -8,20 +7,22 @@ import { toast } from "sonner"
 import { toBytes } from "viem"
 import { arbitrumSepolia } from "viem/chains"
 import { useAccount, usePublicClient, useSignMessage } from "wagmi"
+import { usePrice } from "./use-price"
+import type { Distribution } from "@/types/distribution"
 
-export const usePublicMint = () => {
+export const useMint = (distribution: Distribution) => {
   const publicClient = usePublicClient()
   const { address } = useAccount()
   const { signMessageAsync, isPending: signaturePending } = useSignMessage()
 
   const { data: catMessage, isLoading: catLoading } = useReadNftContractCat()
   const { writeContractAsync: mint, ...rest } = useWriteNftContractMint()
-  const { data: publicPriceRaw } = useReadNftContractPublicSalePrice()
+  const { data: price } = usePrice(distribution)
 
   const mintNft = useCallback(
     async (quantity = 1n) => {
       if (!catMessage) throw new Error("CAT message not loaded")
-      if (!publicPriceRaw) throw new Error("Cannot get public price")
+      if (!price) throw new Error("Cannot get public price")
       if (!publicClient) throw new Error("Public client not found")
 
       try {
@@ -32,7 +33,7 @@ export const usePublicMint = () => {
 
         const hash = await mint({
           args: [quantity, signature],
-          value: publicPriceRaw * quantity,
+          value: price * quantity,
           account: address,
           chainId: arbitrumSepolia.id,
         })
@@ -53,7 +54,7 @@ export const usePublicMint = () => {
         throw error
       }
     },
-    [mint, catMessage, address, signMessageAsync, publicPriceRaw, publicClient],
+    [mint, catMessage, address, signMessageAsync, price, publicClient],
   )
 
   return { mintNft, signaturePending, catLoading, ...rest }
