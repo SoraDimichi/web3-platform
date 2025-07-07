@@ -4,6 +4,7 @@ import { Distribution } from "@/types/distribution";
 import { useCallback } from "react";
 import type { Address } from "viem";
 import { usePublicClient } from "wagmi";
+import { useFetchMerkleRoot } from "./use-fetch-merkle-root";
 
 // 1. Загружает в IPFS
 // 2. Обновляет proofs в смарт-контракте
@@ -13,8 +14,9 @@ export const useUpdateMerkleRoot = (
   distribution: Exclude<Distribution, "publicSale"> = "airDrop",
 ) => {
   const { writeContractAsync, isPending } = useWriteNftContract();
-  const publicClient = usePublicClient();
+  const { proofs: prevProofs } = useFetchMerkleRoot();
 
+  const publicClient = usePublicClient();
   const update = useCallback(
     async ({
       addresses,
@@ -24,6 +26,7 @@ export const useUpdateMerkleRoot = (
       currentIpfsUri?: string;
     }) => {
       const { root, ipfsHash } = await updateMerkleProofsInIPFS({
+        prevProofs,
         ipfsUri: currentIpfsUri,
         addresses,
         distribution,

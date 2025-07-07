@@ -61,7 +61,7 @@ export function WhiteListForm({
     } catch (error) {
       console.error(error);
       toast.error("Couldn't add user");
-      throw `Error while adding user to ${nameDistribution(distribution)}`;
+      throw `Error while adding user to drop`;
     }
   }
 

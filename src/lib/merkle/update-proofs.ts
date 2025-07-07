@@ -15,6 +15,7 @@ type Phase = "airdrop" | "private";
 type UpdateMerkleProofsInIPFSProps = {
   ipfsUri?: string;
   addresses: Address[];
+  prevProofs?: ProofsByPhase;
   distribution?: Exclude<Distribution, "publicSale">;
 };
 
@@ -24,7 +25,7 @@ export const phaseResolver = {
 } as const;
 
 async function updateMerkleProofsInIPFS(p: UpdateMerkleProofsInIPFSProps) {
-  const { ipfsUri, addresses, distribution = "airDrop" } = p;
+  const { ipfsUri, prevProofs, addresses, distribution = "airDrop" } = p;
   // Генерируем новые данные
   const { root, proofs } = generateMerkleTree(addresses);
 
@@ -47,6 +48,7 @@ async function updateMerkleProofsInIPFS(p: UpdateMerkleProofsInIPFSProps) {
   // Обновляем нужную фазу
   const updatedData: ProofsByPhase = {
     ...existingData,
+    ...prevProofs,
     [phaseResolver[distribution]]: proofs,
   };
 

@@ -1,61 +1,65 @@
-import PageLoader from "@/components/layouts/page-loader"
-import { MintDataGrid, NFTCard } from "@/components/modules/nft"
-import { Button, Spinner } from "@/components/ui"
-import { useReadNftContractTotalSupply } from "@/generated/wagmi.gen"
-import { useClaimAirDrop, useRemainingTokens, useSalesStage } from "@/hooks/nft"
-import { useState } from "react"
-import { toast } from "sonner"
-import { useAccount } from "wagmi"
+import PageLoader from "@/components/layouts/page-loader";
+import { MintDataGrid, NFTCard } from "@/components/modules/nft";
+import { Button, Spinner } from "@/components/ui";
+import { useReadNftContractTotalSupply } from "@/generated/wagmi.gen";
+import {
+  useClaimAirDrop,
+  useRemainingTokens,
+  useSalesStage,
+} from "@/hooks/nft";
+import { useState } from "react";
+import { toast } from "sonner";
+import { useAccount } from "wagmi";
 
-const AIRDROP = "airDrop" as const
+const DISTRIBUTION = "airDrop" as const;
 
 function Airdrop({ whitelisted }: { whitelisted: boolean }) {
-  const { address } = useAccount()
+  const { address } = useAccount();
 
-  if (!address) return
+  if (!address) return;
 
-  const [isMinting, setIsMinting] = useState(false)
+  const [isMinting, setIsMinting] = useState(false);
 
-  const { claimAirdrop, isPending } = useClaimAirDrop()
+  const { claimAirdrop, isPending } = useClaimAirDrop();
   const {
     data: remaining,
     refetch: refetchRemaining,
     isRefetching: remainingRefetching,
-  } = useRemainingTokens(AIRDROP)
-  const { isLoading: stageLoading, ...result } = useSalesStage()
-  const reached = remaining === 0n
+  } = useRemainingTokens(DISTRIBUTION);
+  const { isLoading: stageLoading, ...result } = useSalesStage();
+  const reached = remaining === 0n;
 
   const {
     data: totalSupply = 0n,
     isLoading: totalSupplyLoading,
     refetch: totalSupplyRefetch,
     isRefetching: totalSupplyRefetching,
-  } = useReadNftContractTotalSupply()
+  } = useReadNftContractTotalSupply();
 
-  const stage = result[AIRDROP]
+  const stage = result[DISTRIBUTION];
 
   const handleMint = async () => {
-    setIsMinting(true)
+    setIsMinting(true);
 
     try {
-      await claimAirdrop()
-      await refetchRemaining()
-      await totalSupplyRefetch()
+      await claimAirdrop();
+      await refetchRemaining();
+      await totalSupplyRefetch();
     } catch (error) {
-      if (error instanceof Error && error.message.includes("rejected")) return
+      if (error instanceof Error && error.message.includes("rejected")) return;
 
-      toast.error("An error occurred during the mint :(")
-      console.error(error)
+      toast.error("An error occurred during the mint :(");
+      console.error(error);
     } finally {
-      setIsMinting(false)
+      setIsMinting(false);
     }
-  }
+  };
 
   if (stageLoading) {
-    return <PageLoader />
+    return <PageLoader />;
   }
 
-  const available = stage === 1 && whitelisted
+  const available = stage === 1 && whitelisted;
 
   return (
     <section className="container">
@@ -105,7 +109,7 @@ function Airdrop({ whitelisted }: { whitelisted: boolean }) {
         </NFTCard>
       </div>
     </section>
-  )
+  );
 }
 
-export default Airdrop
+export default Airdrop;
