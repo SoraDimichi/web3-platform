@@ -33,16 +33,14 @@ const client = createThirdwebClient({ clientId });
 
 // загрузка в IPFS
 const file = new File([JSON.stringify(proofs)], '1.json');
-const uri = await upload({
-  client,
-  files: [file],
-});
+const uri = await upload({ client, files: [file] });
 
 // После загрузки, полученный uri необходимо сохранить на контракте, вызвав метод setMerkleProofs. После этого можно будет в любой момент получить этот uri из контракта, вызвав метод getMerkleProofs и передать его в функцию download, как написано ниже.
 
-// получение данных из IPFS 
+// получение данных из IPFS
 const file = await download({
   client,
   uri,
 });
 ```
+

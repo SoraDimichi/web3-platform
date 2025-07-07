@@ -1,10 +1,10 @@
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import { toast } from "sonner"
-import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
 
-import { Spinner } from "@/components/ui"
-import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -13,13 +13,16 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { Separator } from "@/components/ui/separator"
-import { useFetchMerkleRoot } from "@/hooks/ipfs"
-import { useManageWhitelist, useUserRoles } from "@/hooks/nft"
-import { PlusIcon, XIcon } from "lucide-react"
-import { type Address, isAddress } from "viem"
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { useFetchMerkleRoot } from "@/hooks/ipfs";
+import { useManageWhitelist, useUserRoles } from "@/hooks/nft";
+import { PlusIcon, XIcon } from "lucide-react";
+import { type Address, isAddress } from "viem";
+import { Distribution } from "@/types/distribution";
+import { nameDistribution } from "@/lib/utils";
+import { phaseResolver } from "@/lib/merkle/update-proofs";
 
 const whiteListSchema = z
   .object({
@@ -30,39 +33,41 @@ const whiteListSchema = z
   .refine(({ address }) => isAddress(address), {
     message: "Invalid wallet address",
     path: ["address"],
-  })
-type WhiteListFormValues = z.infer<typeof whiteListSchema>
+  });
+type WhiteListFormValues = z.infer<typeof whiteListSchema>;
 
 type WhiteListFormProps = {
-  title: string
-}
+  distribution?: Exclude<Distribution, "publicSale">;
+};
 
-export function WhiteListForm({ title }: WhiteListFormProps) {
+export function WhiteListForm({
+  distribution = "airDrop",
+}: WhiteListFormProps) {
   const form = useForm<WhiteListFormValues>({
     resolver: zodResolver(whiteListSchema),
     defaultValues: {
       address: "0xd488eA02A4A0D19069ff342F89Fb75117f6793a0",
     },
-  })
+  });
 
-  const { addUserToWhitelist } = useManageWhitelist()
+  const { addUserToWhitelist } = useManageWhitelist({ distribution });
 
   async function onSubmit(data: WhiteListFormValues) {
-    if (!isAddress(data.address)) return
+    if (!isAddress(data.address)) return;
 
     try {
-      await addUserToWhitelist(data.address)
-      toast.success("User successfully added")
+      await addUserToWhitelist(data.address);
+      toast.success("User successfully added");
     } catch (error) {
-      console.error(error)
-      toast.error("Couldn't add user")
-      throw "Error while adding user to Airdrop"
+      console.error(error);
+      toast.error("Couldn't add user");
+      throw "Error while adding user to Airdrop";
     }
   }
 
-  const { isWhitelistManager } = useUserRoles()
+  const { isWhitelistManager } = useUserRoles();
 
-  const anyPending = false
+  const anyPending = false;
 
   return (
     <Form {...form}>
@@ -72,7 +77,8 @@ export function WhiteListForm({ title }: WhiteListFormProps) {
           className="w-full space-y-6"
         >
           <h5 className="font-heading text-2xl">
-            <span className="font-bold">{title}</span> whitelist
+            <span className="font-bold">{nameDistribution(distribution)} </span>
+            whitelist
           </h5>
 
           <fieldset disabled={!isWhitelistManager} className="w-full space-y-6">
@@ -112,29 +118,36 @@ export function WhiteListForm({ title }: WhiteListFormProps) {
 
         <Separator className="opacity-30" />
 
-        <WhiteList />
+        <WhiteList distribution={distribution} />
       </div>
     </Form>
-  )
+  );
 }
 
-const WhiteList = () => {
-  const { isWhitelistManager } = useUserRoles()
+const WhiteList = ({
+  distribution = "airDrop",
+}: NonNullable<WhiteListFormProps>) => {
+  const { isWhitelistManager } = useUserRoles();
 
-  const { proofs } = useFetchMerkleRoot()
-  const participants = proofs?.airdrop?.map((entry) => entry.address)
+  const { proofs } = useFetchMerkleRoot();
+  const participants = proofs?.[phaseResolver[distribution]]?.map(
+    (entry) => entry.address,
+  );
 
-  const { removeUserFromWhitelist, updatePending } = useManageWhitelist()
+  const { removeUserFromWhitelist, updatePending } = useManageWhitelist({
+    distribution,
+  });
+
   const handleRemoveAddress = async (address: Address) => {
     try {
-      await removeUserFromWhitelist(address)
-      toast.success("Address successfully removed")
+      await removeUserFromWhitelist(address);
+      toast.success("Address successfully removed");
     } catch (error) {
-      toast.error("Some error happened while removing user")
-      console.error(error)
-      throw "Cannot remove this address"
+      toast.error("Some error happened while removing user");
+      console.error(error);
+      throw "Cannot remove this address";
     }
-  }
+  };
 
   return (
     <fieldset className="space-y-3" disabled={!isWhitelistManager}>
@@ -149,7 +162,7 @@ const WhiteList = () => {
               className="size-3 shrink-0 cursor-pointer"
               aria-label="Remove address"
               onClick={() => {
-                handleRemoveAddress(p)
+                handleRemoveAddress(p);
               }}
             >
               {updatePending ? (
@@ -162,5 +175,5 @@ const WhiteList = () => {
         ))}
       </ul>
     </fieldset>
-  )
-}
+  );
+};
