@@ -7,3 +7,4 @@ export * from "./use-max-mint"
 
 export * from "./use-check-whitelisted"
 export * from "./use-manage-whitelist"
+export * from "./use-claim-airdrop"

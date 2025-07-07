@@ -2,7 +2,7 @@ import PageLoader from "@/components/layouts/page-loader"
 import { MintDataGrid, NFTCard } from "@/components/modules/nft"
 import { Button, Spinner } from "@/components/ui"
 import { useReadNftContractTotalSupply } from "@/generated/wagmi.gen"
-import { useMint, useRemainingTokens, useSalesStage } from "@/hooks/nft"
+import { useClaimAirDrop, useRemainingTokens, useSalesStage } from "@/hooks/nft"
 import { useState } from "react"
 import { toast } from "sonner"
 import { useAccount } from "wagmi"
@@ -16,7 +16,7 @@ function Airdrop({ whitelisted }: { whitelisted: boolean }) {
 
   const [isMinting, setIsMinting] = useState(false)
 
-  const { mintNft, signaturePending, catLoading, isPending } = useMint(AIRDROP)
+  const { claimAirdrop, isPending } = useClaimAirDrop()
   const {
     data: remaining,
     refetch: refetchRemaining,
@@ -38,7 +38,7 @@ function Airdrop({ whitelisted }: { whitelisted: boolean }) {
     setIsMinting(true)
 
     try {
-      await mintNft(remaining)
+      await claimAirdrop()
       await refetchRemaining()
       await totalSupplyRefetch()
     } catch (error) {
@@ -66,9 +66,11 @@ function Airdrop({ whitelisted }: { whitelisted: boolean }) {
               {available ? "Congratulations!" : "You're not whitelisted yet"}
             </h1>
             <h2 className="text-muted-foreground text-xl">
-              {available
-                ? "Your wallet has been whitelisted! Claim your NFT now!"
-                : "To participate in AirDrop please send us an information about your project"}
+              {remaining === 0n
+                ? "You successfully claimed your AirDrop"
+                : available
+                  ? "Your wallet has been whitelisted! Claim your NFT now!"
+                  : "To participate in AirDrop please send us an information about your project"}
             </h2>
           </div>
           <MintDataGrid
@@ -82,22 +84,13 @@ function Airdrop({ whitelisted }: { whitelisted: boolean }) {
               : available && (
                   <MintDataGrid.Row className="col-span-2">
                     <Button
-                      disabled={
-                        catLoading ||
-                        signaturePending ||
-                        isPending ||
-                        remaining === 0n
-                      }
+                      disabled={remaining === 0n}
                       variant="secondary"
                       size="lg"
                       className="w-fit"
                       onClick={handleMint}
                     >
-                      {catLoading || signaturePending || isPending ? (
-                        <Spinner />
-                      ) : (
-                        "Claim NFT"
-                      )}
+                      {isPending ? <Spinner /> : "Claim NFT"} ({remaining})
                     </Button>
                   </MintDataGrid.Row>
                 )}
