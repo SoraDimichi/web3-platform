@@ -1,7 +1,7 @@
-import { nftContractAbi, nftContractAddress } from "@/generated/wagmi.gen";
-import { fetchRootFromIPFS } from "@/lib/thirdweb";
-import { useQuery } from "@tanstack/react-query";
-import { useReadContract } from "wagmi";
+import { nftContractAbi, nftContractAddress } from "@/generated/wagmi.gen"
+import { fetchRootFromIPFS } from "@/lib/thirdweb"
+import { useQuery } from "@tanstack/react-query"
+import { useReadContract } from "wagmi"
 
 export const useFetchMerkleRoot = () => {
   const {
@@ -12,8 +12,7 @@ export const useFetchMerkleRoot = () => {
     abi: nftContractAbi,
     address: nftContractAddress[421614],
     functionName: "getMerkleProofs",
-  });
-
+  })
 
   const {
     data: proofs,
@@ -24,17 +23,17 @@ export const useFetchMerkleRoot = () => {
     queryKey: ["ipfs-proofs", uri],
     queryFn: () => fetchRootFromIPFS(uri),
     enabled: !!uri,
-  });
+  })
 
   const refetchProofs = async () => {
-    await refetchUri();
-    await refetchFile();
-  };
+    await refetchUri()
+    await refetchFile()
+  }
 
   return {
     proofs,
     proofsLoading: uriLoading || isLoading,
     refetch: refetchProofs,
     ...rest,
-  };
-};
+  }
+}
