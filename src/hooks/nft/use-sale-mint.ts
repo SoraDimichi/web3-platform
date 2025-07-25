@@ -1,0 +1,58 @@
+import { useReadNftContractCat } from "@/generated/wagmi.gen"
+import { useCallback } from "react"
+import { toast } from "sonner"
+import { useAccount, usePublicClient } from "wagmi"
+import { usePrice } from "./use-price"
+import type { Distribution } from "@/types/distribution"
+
+type MintHandler = (quantity: bigint) => Promise<`0x${string}`>
+
+type SaleMintConfig = {
+  distribution: Exclude<Distribution, "airDrop">
+  mintHandler: MintHandler
+  isPending: boolean
+}
+
+export const useSaleMint = ({ distribution, mintHandler, isPending }: SaleMintConfig) => {
+  const publicClient = usePublicClient()
+  const { address } = useAccount()
+
+  const { data: catMessage, isLoading: catLoading } = useReadNftContractCat()
+  const { data: price } = usePrice(distribution)
+
+  const mintNft = useCallback(
+    async (quantity = 1n) => {
+      if (!catMessage) throw new Error("CAT message not loaded")
+      if (!price) throw new Error(`Cannot get ${distribution} price`)
+      if (!publicClient) throw new Error("Public client not found")
+
+      try {
+        const hash = await mintHandler(quantity)
+
+        const waitPromise = publicClient.waitForTransactionReceipt({ hash })
+        toast.promise(waitPromise, {
+          loading: "Waiting for transaction receipt...",
+          success: "Transaction successfully accepted! 🥳",
+          error: "Transaction failed",
+        })
+
+        await waitPromise
+      } catch (error) {
+        if (error instanceof Error && error.message.includes("User rejected"))
+          return
+
+        toast.error("Something went wrong while minting")
+        throw error
+      }
+    },
+    [mintHandler, catMessage, price, publicClient, distribution],
+  )
+
+  return {
+    mintNft,
+    catLoading,
+    isPending,
+    price,
+    catMessage
+  }
+}
