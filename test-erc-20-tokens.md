@@ -1,6 +1,6 @@
-# Тестовые ERC-20 токены
+# Test ERC-20 tokens
 
-У каждого нижеперечисленного токена можно вызвать метод claim, который отправит на ваш баланс 10000 токенов.
+Use `claim` method to get 10000 tokens.
 
 ## Sepolia
 
@@ -45,4 +45,3 @@ USDT - [0x0a6DFA1eEf85B94E7e753bA222A6AcF2aE6C1a8b](https://amoy.polygonscan.com
 USDC - [0x6fD3B0bfB19Dc9C02f79E1e6E32444A390842700](https://amoy.polygonscan.com/address/0x6fD3B0bfB19Dc9C02f79E1e6E32444A390842700#code)
 
 WBTC - [0x36Ea22735269Cb7AA2A931Dd871a73c0a9124f2B](https://amoy.polygonscan.com/address/0x36Ea22735269Cb7AA2A931Dd871a73c0a9124f2B#code)
-
